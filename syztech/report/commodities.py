@@ -107,6 +107,24 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="d
         x.update(ticker=r.ticker, name=r.name, group=r.group, sub=r.sub, decimals=int(r.decimals) if r.decimals != "" else 2, weekly=wk)
         rows.append(x)
     D = pd.DataFrame(rows)
+    # the same rules on the data available 3, 6 and 9 months before the last close (for the map's date switch)
+    hist = []
+    for m in (9, 6, 3):
+        d0 = asof - pd.DateOffset(months=m)
+        hist.append((f"{m}m", f"{m} months ago", f"{d0.day} {d0:%B %Y}"))
+        b0 = bcom[bcom.index <= d0]
+        for i, x in enumerate(rows):
+            if x["group"] not in GROUPS:
+                continue
+            s0 = S[x["ticker"]]
+            s0 = s0[s0.index <= d0]
+            if len(s0) < 30 or (d0 - s0.index[-1]).days > STALE_DAYS:
+                continue
+            try:
+                y = read_weekly(s0, b0) if x["weekly"] else read(s0, b0)
+            except Exception:                                   # too short at that date: no reading
+                continue
+            x.setdefault("hist", {})[f"{m}m"] = [y.get("slope200"), y.get("rel_state"), y.get("verdict")]
     ratios = []
     for name, a, b_, la, lb in RATIOS:
         if a in S and b_ in S and len(S[a]) and len(S[b_]) and (S[a] > 0).all() and (S[b_] > 0).all():
@@ -177,8 +195,8 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="d
         return dict(t=x.ticker, n=x.name, g=_s(g("group")), sub=_s(g("sub")), v=_s(x.verdict), rule=_s(x.rule), s=_s(g("slope200")) or None,
                     rs=_s(g("rel_state")) or None, vs200=_f(g("vs200")), c1=_f(g("chg1m")), c3=_f(g("chg3m")), c12=_f(g("chg12m")), fh=_f(g("from_hi52")),
                     rs3=_f(g("rs3")), rs12=_f(g("rs12")), wk=bool(g("weekly")) if g("weekly") is not None else False, img=img.get(x.ticker),
-                    la=_s(g("lead_a")), lb=_s(g("lead_b")))
-    data = dict(asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, groups=GROUPS, subnames=SUB_NAMES, subidx=SUB_INDEX, groupidx=GROUP_INDEX,
+                    la=_s(g("lead_a")), lb=_s(g("lead_b")), h=next((r_.get("hist", {}) for r_ in rows if r_["ticker"] == x.ticker), {}))
+    data = dict(hist=[dict(k=k, label=l, date=d) for k, l, d in hist], asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, groups=GROUPS, subnames=SUB_NAMES, subidx=SUB_INDEX, groupidx=GROUP_INDEX,
                 rows=[row(x) for x in D.itertuples()], ratios=[row(x) for x in R.itertuples()], rot=rot, dropped=dropped, bench=BENCH)
     html = (ASSETS / "commodities.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
     page = out_dir / "index.html"

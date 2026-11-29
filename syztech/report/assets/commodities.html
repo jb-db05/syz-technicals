@@ -221,6 +221,12 @@ table.t { font-size: 12.5px } table.t th, table.t td { padding-left: 6px; paddin
 td.nm { white-space: normal; min-width: 180px } td.wrap { white-space: normal; font-size: 12px; color: var(--muted) }
 tr.gh td { background: var(--surface); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-size: 11.5px; color: var(--muted) }
 .wkt { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 0 6px; margin-left: 5px; border: 1.5px solid var(--line); color: var(--muted); white-space: nowrap }
+#map #h-sub { min-height: 3.2em } #map #h-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.cmap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start }
+.cmap .tw { border-radius: 12px } .cmap table.heat { min-width: 0; width: 100% } .cmap th:first-child { width: 42% }
+.cmap td.cn { font-weight: 700; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer }
+.cmap tr.sg td { height: 26px !important; background: var(--surface); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }
+@media (max-width: 900px) { .cmap { grid-template-columns: minmax(0, 1fr) } }
 .grid2c { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px }
 @media (max-width: 900px) { .kp { grid-template-columns: minmax(0, 1fr) } }
 </style>
@@ -243,7 +249,14 @@ tr.gh td { background: var(--surface); font-weight: 800; letter-spacing: .04em; 
     <div class="kp" id="r-cards"></div>
   </section>
   <section id="map">
-    <div class="sh"><span class="k">Commodity map</span><h2 id="o-title"></h2><p>Each line is a sub-group: breadth of its commodities, and the reading of its Bloomberg sub-index. Relative trend: against the Bloomberg Commodity Index (BCOM).</p></div>
+    <div class="sh"><span class="k">Commodity map</span><h2 id="h-title"></h2><p id="h-date"></p><p id="h-sub"></p></div>
+    <div class="tools" id="h-views" role="group" aria-label="Reading shown in the map" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-v="both" aria-pressed="true">Momentum | Relative trend</button><button class="chip" data-v="momentum" aria-pressed="false">Momentum (200-day)</button><button class="chip" data-v="relative" aria-pressed="false">Relative trend</button><button class="chip" data-v="verdict" aria-pressed="false">Verdict</button></div>
+    <div class="tools" id="h-asof" role="group" aria-label="Date of the map" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+    <div class="cmap" id="h-map"></div>
+    <p class="note" id="h-note"></p>
+  </section>
+  <section id="subs">
+    <div class="sh"><span class="k">Sub-groups</span><h2 id="o-title"></h2><p>Breadth of each sub-group, and the reading of its Bloomberg sub-index. Relative trend: against the Bloomberg Commodity Index (BCOM).</p></div>
     <div class="tw"><table class="t" id="o-table"></table></div>
   </section>
   <div id="groups"></div>
@@ -301,7 +314,7 @@ $("m-ed").textContent = `Data to ${D.asof}`;
 $("m-sub").textContent = `${C.length} commodities and freight series in ${D.groups.length} groups, against the Bloomberg Commodity Index. Prices in USD.`;
 $("m-counts").innerHTML = `<div class="count bull"><b>${nB}</b><span>Bullish</span></div><div class="count neu"><b>${nN}</b><span>Neutral</span></div><div class="count bear"><b>${nBe}</b><span>Bearish</span></div><div class="counts-note">Bloomberg Commodity Index: ${esc(D.vlabel[B.v] || "n/a")}, 200-day ${esc(B.s || ND)}, ${pct(B.vs200)} vs its 200-day</div>`;
 const GR = D.groups.filter(g => C.some(r => r.g === g));
-$("nav").innerHTML = [["readings", "Key readings"], ["map", "Commodity map"], ...GR.map(g => ["g-" + g, g]), ["ratios", "Ratios"], ["anchors", "Benchmark & drivers"], ["method", "Method"]].map(([a, l]) => `<a href="#${a}">${l}</a>`).join("");
+$("nav").innerHTML = [["readings", "Key readings"], ["map", "Commodity map"], ["subs", "Sub-groups"], ...GR.map(g => ["g-" + g, g]), ["ratios", "Ratios"], ["anchors", "Benchmark & drivers"], ["method", "Method"]].map(([a, l]) => `<a href="#${a}">${l}</a>`).join("");
 
 /* key readings */
 const gs = GR.map(g => ({ g, a: ok.filter(r => r.g === g) })).map(x => ({ ...x, b: share(x.a, isB), o: share(x.a, isO) }));
@@ -327,6 +340,40 @@ $("o-table").innerHTML = `<thead><tr class="grp"><th colspan="5"></th><th colspa
       return `<tr class="click" data-g="${esc(g)}" tabindex="0"><td><b>${esc(D.subnames[s] || s)}</b></td><td class="r">${a.length}</td><td>${bar(ao)}</td><td class="r">${p0(share(ao, isR))}</td><td class="r">${p0(share(a, isO))}</td>
         <td class="c">${ix ? badge(SLO, ix.s) : `<span class="dim">${ND}</span>`}</td><td class="c">${ix ? badge(REL, ix.rs) : `<span class="dim">${ND}</span>`}</td><td class="c">${ix ? pill(ix.v) : `<span class="dim">no sub-index</span>`}</td></tr>`; }).join("")).join("") + "</tbody>";
 $("o-table").onclick = e => { const tr = e.target.closest("tr.click"); if (tr) $("g-" + tr.dataset.g).scrollIntoView({ behavior: "smooth", block: "start" }); };
+
+/* commodity map: like the global sector map – each commodity split in two (200-day direction | relative trend vs BCOM), a date switch */
+const HIST = D.hist || []; let hView = "both", hAsof = "";
+try { const v = localStorage.getItem("syz-cmd-view"); if (["both", "momentum", "relative", "verdict"].includes(v)) hView = v; } catch (e) {}
+const stOf = (r, k) => k ? ((r.h || {})[k] || [null, null, null]) : [r.s, r.rs, r.v];
+const MAPG = GR, cntM = (k, f) => C.filter(r => f(stOf(r, k))).length;
+const when = () => { const h = HIST.find(x => x.k === hAsof); return h ? `${h.label[0].toUpperCase()}${h.label.slice(1)} – data to ${h.date}` : `Today – data to ${D.asof}`; };
+const halfC = (m, k) => m[k] ? `<span class="f-${m[k][2]}">${m[k][0]} ${m[k][1]}</span>` : `<span class="na" style="background:var(--surface);color:var(--muted)">${ND}</span>`;
+const HV2 = {
+  both: [() => `${cntM(hAsof, s => s[0] === "rising")} of ${C.length} with a rising 200-day, ${cntM(hAsof, s => s[1] === "Outperform")} Outperform the BCOM`, "In each line – left: momentum (direction of the 200-day average); right: relative trend against the Bloomberg Commodity Index. Click a line for its chart."],
+  momentum: [() => `Momentum: ${cntM(hAsof, s => s[0] === "rising")} of ${C.length} with a rising 200-day`, "Direction of the 200-day average over 20 trading days. Click a line for its chart."],
+  relative: [() => `Relative trend: ${cntM(hAsof, s => s[1] === "Outperform")} of ${C.length} Outperform the BCOM`, "Relative trend against the Bloomberg Commodity Index. Click a line for its chart."],
+  verdict: [() => `Verdict: ${cntM(hAsof, s => s[2] === "Bullish")} of ${C.length} Bullish`, "Trend verdict. Click a line for its chart."] };
+function mapCell(r) { const st = stOf(r, hAsof);
+  if (hView === "both") return `<td class="cell split" data-t="${esc(r.t)}"><div>${halfC(SLO, st[0])}${halfC(REL, st[1])}</div></td>`;
+  const m = hView === "momentum" ? (SLO[st[0]] ? [SLO[st[0]][2], `${SLO[st[0]][0]} ${SLO[st[0]][1]}`] : null) : hView === "relative" ? (REL[st[1]] ? [REL[st[1]][2], `${REL[st[1]][0]} ${REL[st[1]][1]}`] : null) : (hasV(st[2]) ? [fam(st[2]), `${GLY[st[2]]} ${D.vlabel[st[2]]}`] : null);
+  return m ? `<td class="cell f-${m[0]}" data-t="${esc(r.t)}">${esc(m[1])}</td>` : `<td class="cell na">${ND}</td>`; }
+function drawMap() {
+  $("h-title").textContent = HV2[hView][0](); $("h-sub").textContent = HV2[hView][1]; $("h-date").textContent = when();
+  document.querySelectorAll("#h-views .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === hView)));
+  document.querySelectorAll("#h-asof .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === hAsof)));
+  const head = g => hView === "both" ? `<th class="reg split" colspan="1"><div><span>200-day</span><span class="vs">vs BCOM</span></div></th>` : `<th class="reg">${{ momentum: "200-day", relative: "vs BCOM", verdict: "Verdict" }[hView]}</th>`;
+  $("h-map").innerHTML = MAPG.map(g => `<div class="tw"><table class="heat t"><thead><tr><th>${esc(g)}</th>${head(g)}</tr></thead><tbody>`
+    + subs(g).map(sb => `<tr class="sg"><td colspan="2">${esc(D.subnames[sb] || sb)}</td></tr>` + C.filter(r => r.sub === sb).map(r => `<tr><td class="cn" data-t="${esc(r.t)}" title="${esc(r.n)}">${esc(r.n)}${r.wk ? ` <span class="wkt">weekly</span>` : ""}</td>${mapCell(r)}</tr>`).join("")).join("")
+    + "</tbody></table></div>").join("");
+  try { localStorage.setItem("syz-cmd-view", hView); } catch (e) {}
+}
+$("h-asof").innerHTML = [["", "Today"], ...HIST.slice().reverse().map(h => [h.k, h.label])].map(([k, l]) => `<button class="chip" data-k="${k}" aria-pressed="${k === ""}">${l}</button>`).join("");
+$("h-asof").hidden = !HIST.length;
+$("h-views").onclick = e => { const b = e.target.closest(".chip"); if (b) { hView = b.dataset.v; drawMap(); } };
+$("h-asof").onclick = e => { const b = e.target.closest(".chip"); if (b) { hAsof = b.dataset.k; drawMap(); } };
+$("h-map").onclick = e => { const c = e.target.closest("[data-t]"); if (c) openOne(c.dataset.t, C.filter(r => r.img)); };
+$("h-note").textContent = "Momentum: 20-day change of the 200-day average above +0.20% rising, within ±0.20% flat, below –0.20% falling. Relative trend: direction of the 200-day average of commodity ÷ Bloomberg Commodity Index. 'weekly': published once a week, read on weekly closes (40-week average). Past dates: the same rules on the data available then.";
+drawMap();
 
 /* group sections */
 const TH = `<thead><tr class="grp"><th colspan="1"></th><th colspan="6"><span style="background:var(--navy)">Absolute momentum</span></th><th colspan="2"><span style="background:var(--orange)">vs BCOM</span></th><th><span style="background:var(--blueb)">Verdict</span></th></tr>
