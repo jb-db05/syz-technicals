@@ -221,7 +221,9 @@ table.t { font-size: 12.5px } table.t th, table.t td { padding-left: 6px; paddin
 td.nm { white-space: normal; min-width: 180px } td.wrap { white-space: normal; font-size: 12px; color: var(--muted) }
 tr.gh td { background: var(--surface); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-size: 11.5px; color: var(--muted) }
 .wkt { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 0 6px; margin-left: 5px; border: 1.5px solid var(--line); color: var(--muted); white-space: nowrap }
-#map #h-sub { min-height: 3.2em } #map #h-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#map #h-sub, #ratios #q-sub { min-height: 3.2em } @media (max-width: 600px) { #map #h-sub, #ratios #q-sub { min-height: 4.8em } } #ratios #q-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.qmap table.heat { min-width: 0; width: 100% } .qmap th:first-child { width: 34% } .qmap td.ld { font-weight: 700; font-size: 12.5px; white-space: nowrap } .qmap td.cn { font-weight: 700; font-size: 12.5px; cursor: pointer }
+.qmap tr.sg td { height: 26px !important; background: var(--surface); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted) } #map #h-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .cmap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start }
 .cmap .tw { border-radius: 12px } .cmap table.heat { min-width: 0; width: 100% } .cmap th:first-child { width: 42% }
 .cmap td.cn { font-weight: 700; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer }
@@ -261,8 +263,11 @@ tr.gh td { background: var(--surface); font-weight: 800; letter-spacing: .04em; 
   </section>
   <div id="groups"></div>
   <section id="ratios">
-    <div class="sh"><span class="k">Ratios</span><h2 id="q-title"></h2><p>The trend rules applied to each ratio (first-named ÷ second-named): Bullish = the first-named leads, Bearish = the second-named leads. Click a row for the chart.</p></div>
-    <div class="tw"><table class="t" id="q-table"></table></div>
+    <div class="sh"><span class="k">Ratios</span><h2 id="q-title"></h2><p id="q-date" style="font-weight:700;color:var(--orange,#FF6C0E)"></p><p id="q-sub"></p></div>
+    <div class="tools" id="q-views" role="group" aria-label="Reading shown in the ratio map" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-v="both" aria-pressed="true">Momentum | Ratio trend</button><button class="chip" data-v="momentum" aria-pressed="false">Momentum (200-day)</button><button class="chip" data-v="verdict" aria-pressed="false">Ratio trend</button></div>
+    <div class="tools" id="q-asof" role="group" aria-label="Date of the ratio map" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+    <div class="tw qmap"><table class="heat t" id="q-table"></table></div>
+    <p class="note">Each ratio is first-named ÷ second-named. Momentum: direction of the ratio's 200-day average over 20 trading days (±0.20% band). Ratio trend: the trend verdict on the ratio – Bullish = the first-named leads, Bearish = the second-named leads. Past dates: the same rules on the data available then.</p>
   </section>
   <section id="anchors">
     <div class="sh"><span class="k">Benchmark and drivers</span><h2 id="a-title"></h2><p>The Bloomberg Commodity Index, its sub-indices (relative trend against the BCOM) and the market drivers, read with the same rules.</p></div>
@@ -389,12 +394,32 @@ $("groups").innerHTML = GR.map(g => { const a = C.filter(r => r.g === g), ao = a
     ${D.rot[g] ? `<div class="mapcard" data-map="${esc(g)}" style="max-width:900px;justify-self:center;width:100%"></div>` : ""}</div></section>`; }).join("");
 document.querySelectorAll(".gtab").forEach(t => t.onclick = e => { const tr = e.target.closest("tr.click"); if (tr) openOne(tr.dataset.t, C.filter(r => r.g === t.dataset.g)); });
 
-/* ratios */
-$("q-title").textContent = `${qd.length} of ${Q.length} ratios in a defined trend`;
-$("q-table").innerHTML = `<thead><tr><th>Ratio</th><th class="c">200-day</th><th class="r">vs 200d</th><th class="r">3m</th><th class="r">12m</th><th class="c">Ratio trend</th><th>Leads (trend rule)</th></tr></thead><tbody>`
-  + Q.map(r => { const f = fam(r.v), lead = f === "Bullish" ? r.la : f === "Bearish" ? r.lb : "No trend lead";
-    return `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b></td><td class="c">${badge(SLO, r.s)}</td><td class="r ${cls(r.vs200)}">${pct(r.vs200)}</td><td class="r ${cls(r.c3)}">${pct(r.c3)}</td><td class="r ${cls(r.c12)}">${pct(r.c12)}</td><td class="c">${pill(r.v)}</td><td class="${f === "Neutral" || f === "na" ? "dim" : ""}" style="font-weight:${f === "Neutral" || f === "na" ? 400 : 800}">${esc(lead)}</td></tr>`; }).join("") + "</tbody>";
-$("q-table").onclick = e => { const tr = e.target.closest("tr.click"); if (tr) openOne(tr.dataset.t, Q); };
+/* ratios: the global-sector-map layout – each ratio split in two (direction of its 200-day | ratio trend), a date switch */
+let qView = "both", qAsof = "";
+const qSt = r => qAsof ? ((r.h || {})[qAsof] || [null, null, null]) : [r.s, null, r.v];
+const leadOf = (r, v) => { const f = fam(v); return f === "Bullish" ? `${r.la} leads` : f === "Bearish" ? `${r.lb} leads` : hasV(v) ? "No lead" : ND; };
+const vCell = v => hasV(v) ? `<span class="f-${fam(v)}">${GLY[v]} ${esc(D.vlabel[v])}</span>` : `<span style="background:var(--surface);color:var(--muted)">${ND}</span>`;
+const QG = [...new Set(Q.map(r => r.g))];
+function drawRatios() {
+  const st = Q.map(qSt), nd = st.filter(x => hasV(x[2]) && fam(x[2]) !== "Neutral").length, nr = st.filter(x => x[0] === "rising").length;
+  $("q-title").textContent = qView === "momentum" ? `Momentum: ${nr} of ${Q.length} ratios with a rising 200-day` : qView === "verdict" ? `Ratio trend: ${nd} of ${Q.length} ratios in a defined trend` : `${nr} of ${Q.length} with a rising 200-day, ${nd} in a defined trend`;
+  const h = HIST.find(x => x.k === qAsof); $("q-date").textContent = h ? `${h.label[0].toUpperCase()}${h.label.slice(1)} – data to ${h.date}` : `Today – data to ${D.asof}`;
+  $("q-sub").textContent = qView === "both" ? "In each line – left: momentum (direction of the ratio's 200-day average); right: ratio trend. Click a line for its chart." : qView === "momentum" ? "Direction of the ratio's 200-day average over 20 trading days. Click a line for its chart." : "Trend verdict on the ratio. Click a line for its chart.";
+  document.querySelectorAll("#q-views .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === qView)));
+  document.querySelectorAll("#q-asof .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === qAsof)));
+  const cell = r => { const x = qSt(r);
+    if (qView === "both") return `<td class="cell split" data-t="${esc(r.t)}"><div>${halfC(SLO, x[0])}${vCell(x[2])}</div></td>`;
+    if (qView === "momentum") return SLO[x[0]] ? `<td class="cell f-${SLO[x[0]][2]}" data-t="${esc(r.t)}">${SLO[x[0]][0]} ${SLO[x[0]][1]}</td>` : `<td class="cell na">${ND}</td>`;
+    return hasV(x[2]) ? `<td class="cell f-${fam(x[2])}" data-t="${esc(r.t)}">${GLY[x[2]]} ${esc(D.vlabel[x[2]])}</td>` : `<td class="cell na">${ND}</td>`; };
+  const hd = qView === "both" ? `<th class="reg split"><div><span>200-day</span><span class="vs">Ratio trend</span></div></th>` : `<th class="reg">${qView === "momentum" ? "200-day" : "Ratio trend"}</th>`;
+  $("q-table").innerHTML = `<thead><tr><th>Ratio</th>${hd}<th class="reg">Leads (trend rule)</th></tr></thead><tbody>`
+    + QG.map(g => `<tr class="sg"><td colspan="3">${esc(g)}</td></tr>` + Q.filter(r => r.g === g).map(r => `<tr><td class="cn" data-t="${esc(r.t)}">${esc(r.n)}</td>${cell(r)}<td class="ld">${esc(leadOf(r, qSt(r)[2]))}</td></tr>`).join("")).join("") + "</tbody>";
+}
+$("q-asof").innerHTML = [["", "Today"], ...HIST.slice().reverse().map(h => [h.k, h.label])].map(([k, l]) => `<button class="chip" data-k="${k}" aria-pressed="${k === ""}">${l}</button>`).join("");
+$("q-views").onclick = e => { const b = e.target.closest(".chip"); if (b) { qView = b.dataset.v; drawRatios(); } };
+$("q-asof").onclick = e => { const b = e.target.closest(".chip"); if (b) { qAsof = b.dataset.k; drawRatios(); } };
+$("q-table").onclick = e => { const c = e.target.closest("[data-t]"); if (c) openOne(c.dataset.t, Q); };
+drawRatios();
 
 /* benchmark & drivers */
 const A = R.filter(r => r.g === "Benchmarks" || r.g === "Drivers");

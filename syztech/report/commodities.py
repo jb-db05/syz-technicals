@@ -49,6 +49,10 @@ RATIOS = [("Gold ÷ Silver", "XAU Curncy", "XAG Curncy", "Gold", "Silver"),
           ("European gas (TTF) ÷ US gas", "TZT1 Comdty", "NG1 Comdty", "European gas", "US gas"),
           ("Copper (Shanghai) ÷ Copper (LME)", "CU1 Comdty", "LMCADS03 Comdty", "Shanghai", "London"),
           ("Commodities ÷ Equities", "BCOM Index", "MXWD Index", "Commodities", "Equities")]
+RATIO_GROUP = {"Gold ÷ Silver": "Precious metals", "Platinum ÷ Gold": "Precious metals", "Copper ÷ Gold": "Growth vs safe haven",
+               "Brent ÷ Gold": "Growth vs safe haven", "Industrial ÷ Precious metals": "Growth vs safe haven",
+               "Energy ÷ Agriculture": "Across groups", "European gas (TTF) ÷ US gas": "Regional spreads",
+               "Copper (Shanghai) ÷ Copper (LME)": "Regional spreads", "Commodities ÷ Equities": "Cross-asset"}
 STALE_DAYS = 10
 
 
@@ -130,7 +134,14 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="d
         if a in S and b_ in S and len(S[a]) and len(S[b_]) and (S[a] > 0).all() and (S[b_] > 0).all():
             rs = relative_strength(S[a], S[b_]).dropna()
             x = read(rs, None)
-            x.update(ticker=name, name=name, lead_a=la, lead_b=lb)
+            x.update(ticker=name, name=name, lead_a=la, lead_b=lb, group=RATIO_GROUP.get(name, "Other"), hist={})
+            for m in (9, 6, 3):                                 # same rules on the data available 3, 6, 9 months ago
+                r0 = rs[rs.index <= asof - pd.DateOffset(months=m)]
+                try:
+                    y = read(r0, None)
+                    x["hist"][f"{m}m"] = [y.get("slope200"), None, y.get("verdict")]
+                except Exception:
+                    pass
             ratios.append(x)
     R = pd.DataFrame(ratios)
 
@@ -195,7 +206,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="d
         return dict(t=x.ticker, n=x.name, g=_s(g("group")), sub=_s(g("sub")), v=_s(x.verdict), rule=_s(x.rule), s=_s(g("slope200")) or None,
                     rs=_s(g("rel_state")) or None, vs200=_f(g("vs200")), c1=_f(g("chg1m")), c3=_f(g("chg3m")), c12=_f(g("chg12m")), fh=_f(g("from_hi52")),
                     rs3=_f(g("rs3")), rs12=_f(g("rs12")), wk=bool(g("weekly")) if g("weekly") is not None else False, img=img.get(x.ticker),
-                    la=_s(g("lead_a")), lb=_s(g("lead_b")), h=next((r_.get("hist", {}) for r_ in rows if r_["ticker"] == x.ticker), {}))
+                    la=_s(g("lead_a")), lb=_s(g("lead_b")), h=next((r_.get("hist", {}) for r_ in rows + ratios if r_["ticker"] == x.ticker), {}))
     data = dict(hist=[dict(k=k, label=l, date=d) for k, l, d in hist], asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, groups=GROUPS, subnames=SUB_NAMES, subidx=SUB_INDEX, groupidx=GROUP_INDEX,
                 rows=[row(x) for x in D.itertuples()], ratios=[row(x) for x in R.itertuples()], rot=rot, dropped=dropped, bench=BENCH)
     html = (ASSETS / "commodities.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
