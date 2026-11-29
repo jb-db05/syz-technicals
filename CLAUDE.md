@@ -53,11 +53,12 @@ Florian Marini, CFA, CMT – Head of Research, Syz Private Banking. Senior techn
 - My short list: Download (CSV: Bloomberg ticker, name, stars, decision, zone, sector, readings), also offered right after Clear together with Undo.
 - Template: one workbook, `output/masterlist_templates/Bloomberg_template_MasterList_weekly.xlsx` (804 series, weekly `Per=W`, from 1 Jan 2019). Tabs for tickers with `/` or `*` use `_`; the ticker is in D1.
 
-## Commodities technical review (started 29 Nov 2026 – data template only so far)
+## Commodities technical review (started 29 Nov 2026 – draft HTML page)
 - Source list: `data/commodities/Commodities_list.xlsx` (Florian's sheet: 63 series in Energy, Metals, Agriculture, Shipping, Technology – DRAM and an AI-token index) → `data/universe_commodities.csv` with group and sub-group from that sheet, plain English names set by hand.
 - Benchmark for the relative trend: Bloomberg Commodity Index (`BCOM Index`); the BCOM sub-indices (energy, petroleum, natural gas, industrial metals, precious, agriculture, grains, softs, livestock; tickers to confirm) are the group anchors. Drivers in the file: dollar index, US 10-year nominal and real yields, MSCI ACWI, USD/CNY.
 - Generic first futures (`… 1 Comdty`) as in Florian's sheet: not roll-adjusted, so a roll can show as a price gap (flagged, not yet decided). Futures converted to USD in Bloomberg; spot metals, freight, DRAM and token indices left as they are. Daily closes from 1 Jan 2019 – the daily rule applies (the weekly rule is for the master-list screen only).
 - Template: `output/Bloomberg_template_Commodities.xlsx` (78 series + Reference sheet with name and quote currency).
+- Page: `syztech/report/commodities.py` + `assets/commodities.html` → `output/html_commodities/` and a standalone copy (charts embedded). Sections: key readings, commodity map (sub-groups: breadth + BCOM sub-index momentum / relative / verdict), one section per group with a rotation map against the BCOM (energy, metals, agriculture), ratios (gold ÷ silver, copper ÷ gold, Brent ÷ gold, platinum ÷ gold, industrial ÷ precious, energy ÷ agriculture, TTF ÷ Henry Hub, Shanghai ÷ LME copper, BCOM ÷ MSCI ACWI), benchmark and drivers, method. Weekly-published freight series (container indices, time charter) are read with the weekly rule and carry no chart; stale series (> 10 days) are left out and named (lumber stopped in May 2023).
 
 ## Style conventions (outputs, charts, text)
 - Nunito Sans everywhere; Syz colours: Mint `#3BAF90` bullish, Blueberry `#4B5F80` neutral, Mulberry `#AC5D85` bearish, orange `#FF6C0E → #FFA400`, navy `#202945`.
