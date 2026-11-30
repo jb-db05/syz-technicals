@@ -71,6 +71,22 @@ def strength_indices(P: dict[str, pd.Series], pairs: dict[tuple[str, str], str])
     return pd.DataFrame(out)
 
 
+def rotation_xy(s: pd.Series, tail: int = 20, step: int = 4, smooth: int = 5) -> list | None:
+    """Rotation-map anchors for one series read on its own (an FX cross is already a relative price): x = close vs its
+    200-day average (%), y = 3-month change (%); today's point raw, past anchors averaged over ±min(smooth, k) bars, as
+    `sectorstyle.rotation_points`. Oldest first."""
+    s = s.dropna()
+    if len(s) < 200 + 63 + tail + smooth + 1:
+        return None
+    x = ((s / s.rolling(200).mean() - 1) * 100).to_numpy()
+    y = ((s / s.shift(63) - 1) * 100).to_numpy()
+    n, out = len(s), []
+    for k in range(tail, -1, -step):
+        i, h = n - 1 - k, min(smooth, k)
+        out.append([round(float(x[i - h:i + h + 1].mean()), 3), round(float(y[i - h:i + h + 1].mean()), 3)])
+    return out
+
+
 def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/universe_fx.csv", charts: bool = True) -> Path:
     prices = load_prices(prices_dir)
     u = pd.read_csv(universe).fillna("")
@@ -92,6 +108,13 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
         rows.append(x)
 
     SI = strength_indices(P, pairs)
+    # rotation map: every pair in both directions (the inverted one on 1 ÷ close, exact) and the strength indices
+    rot = {}
+    for (a, b), t in pairs.items():
+        rot[a + b], rot[b + a] = rotation_xy(P[t]), rotation_xy(1 / P[t])
+    for c in STRENGTH_CUR:
+        rot[c] = rotation_xy(SI[c])
+    rot = {k: v for k, v in rot.items() if v}
     strength = []
     for c in STRENGTH_CUR:
         s = SI[c].dropna()
@@ -128,7 +151,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
                     fh=_f(x["from_hi52"]), h=x["h"], img=x["img"])
     hist = [dict(k=f"{m}m", label=f"{m} months ago", date=f"{(asof - pd.DateOffset(months=m)).day} {(asof - pd.DateOffset(months=m)):%B %Y}")
             for m in HIST_MONTHS]
-    data = dict(asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, cur=CUR, scur=STRENGTH_CUR, curnames=CUR_NAMES, hist=hist,
+    data = dict(rot=rot, asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, cur=CUR, scur=STRENGTH_CUR, curnames=CUR_NAMES, hist=hist,
                 rows=[row(x) for x in rows], strength=[row(x) for x in strength], missing=missing,
                 si_start=f"{SI.index[0].day} {SI.index[0]:%B %Y}")
     html = (ASSETS / "fx.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
