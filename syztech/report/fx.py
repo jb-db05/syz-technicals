@@ -7,8 +7,8 @@ plus DXY and the Bloomberg Dollar Spot Index as anchors. Each pair is read once,
 shows the same reading from the other side for the inverted pair (Bullish EURUSD = Bearish USD against EUR): the rule is not
 symmetric when a series is inverted (a study on these data: the two readings mirror in 70.6% of month-ends, one side Neutral in
 29.4%), so one reading per pair keeps the matrix consistent.
-Currency strength: for each currency, the equal-weight index of its value against the other ten (geometric mean of the ten
-crosses, from the same series – 1 ÷ close for inverted quotes, exact), read with the same rule.
+Currency strength: for each currency except HKD (pegged to the USD), the equal-weight index of its value against the other
+nine (geometric mean of the nine crosses, from the same series – 1 ÷ close for inverted quotes, exact), read with the same rule.
 """
 from __future__ import annotations
 
@@ -33,6 +33,9 @@ CUR_NAMES = {"USD": "US dollar", "EUR": "Euro", "JPY": "Japanese yen", "GBP": "B
              "CAD": "Canadian dollar", "AUD": "Australian dollar", "NZD": "New Zealand dollar", "HKD": "Hong Kong dollar",
              "NOK": "Norwegian krone", "SEK": "Swedish krona"}
 HIST_MONTHS = (9, 6, 3)
+# HKD is pegged to the USD: kept in the matrix, left out of the strength ranking and of the other currencies' indices
+# (it would count the dollar twice) – Florian, 30 Nov 2026
+STRENGTH_CUR = [c for c in CUR if c != "HKD"]
 
 
 def _reading(s: pd.Series) -> dict:
@@ -54,12 +57,12 @@ def _hist(s: pd.Series, asof) -> dict:
 
 
 def strength_indices(P: dict[str, pd.Series], pairs: dict[tuple[str, str], str]) -> pd.DataFrame:
-    """Equal-weight value of each currency against the other ten, rebased to 100 – common dates only, nothing filled."""
+    """Equal-weight value of each currency against the other nine (HKD left out), rebased to 100 – common dates only, nothing filled."""
     L = pd.DataFrame({t: np.log(P[t]) for t in pairs.values()}).dropna()
     out = {}
-    for c in CUR:
+    for c in STRENGTH_CUR:
         parts = []
-        for o in CUR:
+        for o in STRENGTH_CUR:
             if o == c:
                 continue
             if (c, o) in pairs:
@@ -91,10 +94,10 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
 
     SI = strength_indices(P, pairs)
     strength = []
-    for c in CUR:
+    for c in STRENGTH_CUR:
         s = SI[c].dropna()
         x = _reading(s)
-        x.update(t=f"{c} strength", n=f"{CUR_NAMES[c]} – equal-weight index vs the other ten", base=c, quote="", g="Strength",
+        x.update(t=f"{c} strength", n=f"{CUR_NAMES[c]} – equal-weight index vs the other {len(STRENGTH_CUR) - 1}", base=c, quote="", g="Strength",
                  sub="", dec=1, h=_hist(s, asof))
         strength.append(x)
 
@@ -126,7 +129,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
                     fh=_f(x["from_hi52"]), h=x["h"], img=x["img"])
     hist = [dict(k=f"{m}m", label=f"{m} months ago", date=f"{(asof - pd.DateOffset(months=m)).day} {(asof - pd.DateOffset(months=m)):%B %Y}")
             for m in HIST_MONTHS]
-    data = dict(asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, cur=CUR, curnames=CUR_NAMES, hist=hist,
+    data = dict(asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, cur=CUR, scur=STRENGTH_CUR, curnames=CUR_NAMES, hist=hist,
                 rows=[row(x) for x in rows], strength=[row(x) for x in strength], missing=missing,
                 si_start=f"{SI.index[0].day} {SI.index[0]:%B %Y}")
     html = (ASSETS / "fx.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))

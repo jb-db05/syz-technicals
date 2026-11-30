@@ -270,7 +270,7 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
     <p class="note" id="x-note"></p>
   </section>
   <section id="strength">
-    <div class="sh"><span class="k">Currency strength</span><h2 id="s-title"></h2><p>Each currency against the other ten: how many of its ten crosses it leads (row of the matrix), and the trend of its equal-weight index against the ten. Strongest first. Click a row for the chart of the index.</p></div>
+    <div class="sh"><span class="k">Currency strength</span><h2 id="s-title"></h2><p>Each currency against the other nine – HKD is left out, being pegged to the USD: how many of its nine crosses it leads (row of the matrix without the HKD column), and the trend of its equal-weight index against the nine. Strongest first. Click a row for the chart of the index.</p></div>
     <div class="tw"><table class="t" id="s-table"></table></div>
   </section>
   <section id="dollar">
@@ -319,7 +319,7 @@ const badge = (m, k) => m[k] ? `<span class="pill sm p-${m[k][2]}">${m[k][0]} ${
 const FG = {Bullish: "▲", Neutral: "◆", Bearish: "▼"}, MF = {Bullish: "Bearish", Bearish: "Bullish", Neutral: "Neutral", na: "na"}, MS = {rising: "falling", falling: "rising", flat: "flat"};
 const VO = {"Bullish": 0, "Neutral+": 1, "Neutral": 2, "Neutral-": 3, "Bearish_LM": 4, "Bearish": 5};
 const X = D.rows.filter(r => r.g === "Crosses"), A = D.rows.filter(r => r.g !== "Crosses"), S = D.strength, CUR = D.cur, HIST = D.hist;
-const PAIR = {}; X.forEach(r => PAIR[r.b + r.q] = r);
+const SC = D.scur, NS = SC.length - 1, PAIR = {}; X.forEach(r => PAIR[r.b + r.q] = r);
 const byT = {}; [...D.rows, ...S].forEach(r => byT[r.t] = r);
 const SI = {}; S.forEach(r => SI[r.b] = r);
 
@@ -330,27 +330,28 @@ function cellOf(a, b, k) {
   const f = fam(st[1]);
   return { r, inv: !d, f: d ? f : MF[f], s: st[0] ? (d ? st[0] : MS[st[0]]) : null };
 }
-const score = (c, k) => { let b = 0, e = 0; CUR.forEach(o => { if (o === c) return; const x = cellOf(c, o, k); if (!x) return; if (x.f === "Bullish") b++; if (x.f === "Bearish") e++; }); return { b, e }; };
+const score = (c, k, set = CUR) => { let b = 0, e = 0; set.forEach(o => { if (o === c) return; const x = cellOf(c, o, k); if (!x) return; if (x.f === "Bullish") b++; if (x.f === "Bearish") e++; }); return { b, e }; };
 const vs = c => (SI[c] && SI[c].vs200) ?? 0;
-const ranked = k => CUR.slice().sort((x, y) => { const a = score(x, k), b = score(y, k); return (b.b - b.e) - (a.b - a.e) || vs(y) - vs(x); });
+const sscore = (c, k) => score(c, k, SC);
+const ranked = k => SC.slice().sort((x, y) => { const a = sscore(x, k), b = sscore(y, k); return (b.b - b.e) - (a.b - a.e) || vs(y) - vs(x); });
 
 /* masthead, nav */
 const sOK = S.filter(r => hasV(r.v)), nB = sOK.filter(r => fam(r.v) === "Bullish").length, nBe = sOK.filter(r => fam(r.v) === "Bearish").length;
 const DXY = A.find(r => r.t === "DXY Curncy") || A[0];
 $("m-ed").textContent = `Data to ${D.asof}`;
 $("m-sub").textContent = `${X.length} crosses between ${CUR.length} currencies, Bloomberg BGN closes. Each currency is also read against the other ten.`;
-$("m-counts").innerHTML = `<div class="count bull"><b>${nB}</b><span>Bullish</span></div><div class="count neu"><b>${sOK.length - nB - nBe}</b><span>Neutral</span></div><div class="count bear"><b>${nBe}</b><span>Bearish</span></div><div class="counts-note">Currency strength indices (${CUR.length}). Dollar index: ${esc(D.vlabel[DXY.v] || "n/a")}, 200-day ${esc(DXY.s || ND)}</div>`;
+$("m-counts").innerHTML = `<div class="count bull"><b>${nB}</b><span>Bullish</span></div><div class="count neu"><b>${sOK.length - nB - nBe}</b><span>Neutral</span></div><div class="count bear"><b>${nBe}</b><span>Bearish</span></div><div class="counts-note">Currency strength indices (${SC.length}, HKD excluded). Dollar index: ${esc(D.vlabel[DXY.v] || "n/a")}, 200-day ${esc(DXY.s || ND)}</div>`;
 $("nav").innerHTML = [["readings", "Key readings"], ["matrix", "FX matrix"], ["strength", "Currency strength"], ["dollar", "Dollar"], ["crosses", "All crosses"], ["method", "Method"]].map(([a, l]) => `<a href="#${a}">${l}</a>`).join("");
 
 /* key readings */
-const RK = ranked(""), sc = c => score(c, ""), u = sc("USD");
-const leadTxt = c => `${c} leads ${sc(c).b} of 10 (index ${esc(D.vlabel[SI[c].v] || "n/a")})`;
+const RK = ranked(""), sc = c => sscore(c, ""), u = sc("USD");
+const leadTxt = c => `${c} leads ${sc(c).b} of ${NS} (index ${esc(D.vlabel[SI[c].v] || "n/a")})`;
 $("r-title").textContent = `Strongest: ${RK.slice(0, 3).join(", ")} – weakest: ${RK.slice(-3).reverse().join(", ")}`;
 const cnt = f => X.filter(r => fam(r.v) === f).length;
 $("r-cards").innerHTML = [
   ["Strongest currencies", RK.slice(0, 3).map(leadTxt)],
   ["Weakest currencies", RK.slice(-3).reverse().map(leadTxt)],
-  ["Dollar and pairs", [`USD leads ${u.b} of its 10 crosses and trails ${u.e}.`, ...A.map(r => `${esc(r.n)}: ${esc(D.vlabel[r.v] || "n/a")}, 200-day ${esc(r.s || ND)}, ${pct(r.vs200)} vs its 200-day.`),
+  ["Dollar and pairs", [`USD leads ${u.b} of its ${NS} crosses (HKD excluded) and trails ${u.e}.`, ...A.map(r => `${esc(r.n)}: ${esc(D.vlabel[r.v] || "n/a")}, 200-day ${esc(r.s || ND)}, ${pct(r.vs200)} vs its 200-day.`),
     `Pairs in a defined trend: ${cnt("Bullish") + cnt("Bearish")} of ${X.length}.`]]]
   .map(([h, l]) => `<div class="kpc"><h3>${h}</h3><ul>${l.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
 
@@ -362,10 +363,10 @@ const SUB = { verdict: "Each cell: the trend of the row currency against the col
   momentum: "Each cell: direction of the 200-day average of the row currency against the column currency. Click a cell for the chart.",
   both: "Each cell – left: direction of the 200-day average; right: verdict, both for the row currency against the column currency. Click a cell for the chart." };
 function drawMatrix() {
-  const k = xAsof, order = xOrder === "str" ? ranked(k) : CUR;
+  const k = xAsof, order = xOrder === "str" ? [...ranked(k), ...CUR.filter(c => !SC.includes(c))] : CUR;
   let nb = 0, nr = 0; X.forEach(r => { const st = k ? ((r.h || {})[k] || []) : [r.s, r.v]; if (fam(st[1]) !== "Neutral" && hasV(st[1])) nb++; if (st[0] && st[0] !== "flat") nr++; });
-  const top = ranked(k)[0], sb = score(top, k);
-  $("x-title").textContent = xView === "momentum" ? `Momentum: ${nr} of ${X.length} pairs with a trending 200-day` : `${nb} of ${X.length} pairs in a defined trend – ${top} leads ${sb.b} of 10`;
+  const top = ranked(k)[0], sb = sscore(top, k);
+  $("x-title").textContent = xView === "momentum" ? `Momentum: ${nr} of ${X.length} pairs with a trending 200-day` : `${nb} of ${X.length} pairs in a defined trend – ${top} leads ${sb.b} of ${NS}`;
   $("h-date").textContent = when(); $("x-sub").textContent = SUB[xView];
   document.querySelectorAll("#x-views .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === xView)));
   document.querySelectorAll("#x-asof .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === xAsof)));
@@ -387,14 +388,14 @@ $("x-views").onclick = e => { const b = e.target.closest(".chip"); if (b) { xVie
 $("x-asof").onclick = e => { const b = e.target.closest(".chip"); if (b) { xAsof = b.dataset.k; drawMatrix(); } };
 $("x-order").onclick = e => { const b = e.target.closest(".chip"); if (b) { xOrder = b.dataset.o; drawMatrix(); } };
 $("x-table").onclick = e => { const c = e.target.closest("[data-t]"); if (c) openOne(c.dataset.t, c.classList.contains("rh") ? S : X); };
-$("x-note").textContent = "Each pair is read once, on its market quote (EURUSD, USDJPY…); the opposite cell shows the same reading from the other side (EURUSD Bullish = USD Bearish against EUR). Leads: number of the ten crosses in which the row currency is Bullish. Strongest first: by crosses led minus crosses trailed, then by the strength index against its 200-day. Past dates: the same rules on the data available then.";
+$("x-note").textContent = "Each pair is read once, on its market quote (EURUSD, USDJPY…); the opposite cell shows the same reading from the other side (EURUSD Bullish = USD Bearish against EUR). Leads: number of the ten crosses in which the row currency is Bullish. Strongest first: the order of the strength ranking (HKD, pegged to the USD, last). Past dates: the same rules on the data available then.";
 drawMatrix();
 
 /* currency strength */
 $("s-title").textContent = `${nB} of ${sOK.length} currency indices Bullish, ${nBe} Bearish`;
 $("s-table").innerHTML = `<thead><tr><th></th><th>Currency</th><th>Crosses led / trailed</th><th class="c">200-day</th><th class="r">vs 200d</th><th class="r">1m</th><th class="r">3m</th><th class="r">12m</th><th class="c">Index trend</th></tr></thead><tbody>`
   + RK.map((c, i) => { const r = SI[c], s_ = sc(c); return `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="rk">${i + 1}</td><td class="nm"><b>${c}</b> <span class="tk">${esc(D.curnames[c])}</span></td>
-    <td><div style="display:flex;align-items:center;gap:8px"><div class="lbar"><i style="width:${s_.b * 10}%;background:var(--mint)"></i><i style="width:${(10 - s_.b - s_.e) * 10}%;background:var(--blueb)"></i><i style="width:${s_.e * 10}%;background:var(--mulb)"></i></div><span style="font-weight:700;white-space:nowrap">${s_.b} / ${s_.e}</span></div></td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="lbar"><i style="width:${s_.b / NS * 100}%;background:var(--mint)"></i><i style="width:${(NS - s_.b - s_.e) / NS * 100}%;background:var(--blueb)"></i><i style="width:${s_.e / NS * 100}%;background:var(--mulb)"></i></div><span style="font-weight:700;white-space:nowrap">${s_.b} / ${s_.e}</span></div></td>
     <td class="c">${badge(SLO, r.s)}</td><td class="r ${cls(r.vs200)}">${pct(r.vs200)}</td><td class="r ${cls(r.c1)}">${pct(r.c1)}</td><td class="r ${cls(r.c3)}">${pct(r.c3)}</td><td class="r ${cls(r.c12)}">${pct(r.c12)}</td><td class="c">${pill(r.v)}</td></tr>`; }).join("") + "</tbody>";
 $("s-table").onclick = e => { const tr = e.target.closest("tr.click"); if (tr) openOne(tr.dataset.t, RK.map(c => SI[c])); };
 
@@ -416,7 +417,7 @@ $("m-list").innerHTML = [
   ["Trend", "Direction of the 200-day moving average over the last 20 trading days: rising, flat or falling (±0.20%)."],
   ["Verdict", "Rising trend + intact support + 50-day above the 200-day = Bullish. Falling trend + broken support = Bearish. In between: Neutral, with a tilt. Support and resistance: last confirmed swing low and high."],
   ["Matrix", "Each pair is read once, on its market quote; the opposite cell is the same reading seen from the other currency. The rule is not symmetric when a series is inverted (Bullish needs intact support and the 50-day above the 200-day, Bearish a broken support), so reading the inverted series separately could give a Neutral against a Bullish on the same pair."],
-  ["Currency strength", `For each currency, the equal-weight index of its value against the other ten (geometric mean of the ten crosses, rebased to 100 on ${D.si_start}), read with the same rules. Crosses led / trailed: the row of the matrix.`],
+  ["Currency strength", `For each currency except HKD (pegged to the USD, so it would count the dollar twice), the equal-weight index of its value against the other nine (geometric mean of the nine crosses, rebased to 100 on ${D.si_start}), read with the same rules. Crosses led / trailed: the row of the matrix without the HKD column. HKD stays in the matrix.`],
   ["Data", "Bloomberg BGN closing rates, daily. No relative trend on this page: every cross is itself a relative price."]]
   .map(([a, b]) => `<div class="mrow"><b>${a}</b><span>${b}</span></div>`).join("");
 $("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}.` + (D.missing.length ? ` No data: ${D.missing.join(", ")}.` : "");
