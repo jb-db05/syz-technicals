@@ -2,12 +2,12 @@
 
 python -m syztech.report.fx -> output/html_fx/index.html (+ charts) and a standalone copy
 
-Universe: `data/universe_fx.csv` – 55 crosses between 11 currencies, one series per pair in market convention (BGN closes),
+Universe: `data/universe_fx.csv` – 45 crosses between 10 currencies, one series per pair in market convention (BGN closes),
 plus DXY and the Bloomberg Dollar Spot Index as anchors. Each pair is read once, on its market-convention quote. The matrix
 shows the same reading from the other side for the inverted pair (Bullish EURUSD = Bearish USD against EUR): the rule is not
 symmetric when a series is inverted (a study on these data: the two readings mirror in 70.6% of month-ends, one side Neutral in
 29.4%), so one reading per pair keeps the matrix consistent.
-Currency strength: for each currency except HKD (pegged to the USD), the equal-weight index of its value against the other
+Currency strength: for each currency, the equal-weight index of its value against the other
 nine (geometric mean of the nine crosses, from the same series – 1 ÷ close for inverted quotes, exact), read with the same rule.
 """
 from __future__ import annotations
@@ -28,14 +28,12 @@ from .weekly import VLABEL
 
 ASSETS = Path(__file__).parent / "assets"
 OUT = Path("output/html_fx")
-CUR = ["USD", "EUR", "JPY", "GBP", "CHF", "CAD", "AUD", "NZD", "HKD", "NOK", "SEK"]
+CUR = ["USD", "EUR", "JPY", "GBP", "CHF", "CAD", "AUD", "NZD", "NOK", "SEK"]   # HKD removed: pegged to the USD (Florian, 30 Nov 2026)
 CUR_NAMES = {"USD": "US dollar", "EUR": "Euro", "JPY": "Japanese yen", "GBP": "British pound", "CHF": "Swiss franc",
-             "CAD": "Canadian dollar", "AUD": "Australian dollar", "NZD": "New Zealand dollar", "HKD": "Hong Kong dollar",
+             "CAD": "Canadian dollar", "AUD": "Australian dollar", "NZD": "New Zealand dollar",
              "NOK": "Norwegian krone", "SEK": "Swedish krona"}
 HIST_MONTHS = (9, 6, 3)
-# HKD is pegged to the USD: kept in the matrix, left out of the strength ranking and of the other currencies' indices
-# (it would count the dollar twice) – Florian, 30 Nov 2026
-STRENGTH_CUR = [c for c in CUR if c != "HKD"]
+STRENGTH_CUR = CUR
 
 
 def _reading(s: pd.Series) -> dict:
@@ -57,7 +55,7 @@ def _hist(s: pd.Series, asof) -> dict:
 
 
 def strength_indices(P: dict[str, pd.Series], pairs: dict[tuple[str, str], str]) -> pd.DataFrame:
-    """Equal-weight value of each currency against the other nine (HKD left out), rebased to 100 – common dates only, nothing filled."""
+    """Equal-weight value of each currency against the other nine, rebased to 100 – common dates only, nothing filled."""
     L = pd.DataFrame({t: np.log(P[t]) for t in pairs.values()}).dropna()
     out = {}
     for c in STRENGTH_CUR:
@@ -79,6 +77,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
     P = {t: prices.series(t).dropna() for t in u.ticker if t in prices.reports}
     missing = [t for t in u.ticker if t not in P or not len(P[t])]
     asof = max(s.index[-1] for s in P.values() if len(s))
+    u = u[(u.group != "Crosses") | (u.base.isin(CUR) & u.quote.isin(CUR))]          # pairs of the ten currencies only
     cx = u[u.group == "Crosses"]
     pairs = {(r.base, r.quote): r.ticker for r in cx.itertuples() if r.ticker in P}
 
