@@ -25,6 +25,15 @@ ASSETS = Path(__file__).parent / "assets"
 OUT = Path("output/html_masterlist")
 FALLBACK = {"SPIX Index": ("SPI Index", "SPI (total return)")}      # used when the price index did not load; flagged
 MASTER_LIST = Path("data/masterlist/New_process_Master_List_Top800.xlsx")
+FOCUS_FILE = Path("data/masterlist/focus_list.txt")      # Florian's current Focus List; overrides the master-list column
+
+
+def focus_list(path: Path = FOCUS_FILE) -> list[str] | None:
+    if not Path(path).exists():
+        return None
+    return [ln.strip() for ln in Path(path).read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+
+
 TICKER_FIX = {"ETISALATUH Equity": "ETISALAT UH Equity", "GFNORTEOMM Equity": "GFNORTEO MM Equity"}
 GROUPS = [("US & Canada", ["United States", "Canada"]), ("Europe ex-CH", ["Europe ex-CH"]), ("Switzerland", ["Switzerland"]),
           ("Japan", ["Japan"]), ("Developed Pacific", ["Developed Pacific"]), ("Emerging Markets", ["Emerging Markets"])]
@@ -79,6 +88,14 @@ def build_screen(prices_dir="data/prices_masterlist", universe="data/universe_ma
     asof = max(w.index[-1] for w in W.values() if len(w))
     ml = pd.read_excel(MASTER_LIST)                       # MSCI ACWI weight of each stock, from the master list itself
     acwi = dict(zip([TICKER_FIX.get(str(t).strip(), str(t).strip()) for t in ml["Ticker"]], pd.to_numeric(ml["ACWI weight %"], errors="coerce")))
+    fl = focus_list()
+    if fl is not None:                                    # current Focus List from its own file
+        u["focus"] = ["Yes" if t in fl else "No" for t in u.ticker]
+        out_of_list = [t for t in fl if t not in set(u.ticker)]
+        if out_of_list:
+            notes.append(f"Focus List names outside the master list, not in the export yet: {', '.join(t.replace(' Equity', '') for t in out_of_list)}.")
+    else:
+        out_of_list = []
     rows = []
     for r in u[u.asset_class == "equity"].itertuples():
         w = W.get(r.ticker)
@@ -98,7 +115,7 @@ def build_screen(prices_dir="data/prices_masterlist", universe="data/universe_ma
             name = u.set_index("ticker").bench_name.get(b, b)
             brow.append(dict(ticker=bt, name=alt or name, zone_bench=name, **read_stock(W[bt], None)))
     B = pd.DataFrame(brow)
-    return S, B, dict(asof=asof, notes=notes, n_files=len(prices.reports), weekly=W, bench_used=bench_used,
+    return S, B, dict(focus_missing=out_of_list, asof=asof, notes=notes, n_files=len(prices.reports), weekly=W, bench_used=bench_used,
                       bench_of=dict(zip(u.ticker, u.benchmark)))
 
 
@@ -145,7 +162,7 @@ def build_html(out_dir: Path = OUT) -> Path:
         r["ro"] = x.get("resistance_origin") if isinstance(x.get("resistance_origin"), str) else None
     bser = {bt: pack(W[bt]) for bt, _alt in meta["bench_used"].values() if bt}
     d = meta["asof"]
-    data = dict(weeks=[f"{x:%Y-%m-%d}" for x in weeks], bser=bser, asof=f"{d.day} {d:%B %Y}", vlabel=VLABEL, rows=rows, bench=bench, notes=meta["notes"], groups=[g for g, _ in GROUPS],
+    data = dict(weeks=[f"{x:%Y-%m-%d}" for x in weeks], bser=bser, asof=f"{d.day} {d:%B %Y}", vlabel=VLABEL, rows=rows, bench=bench, notes=meta["notes"], focus_missing=[t.replace(" Equity", "") for t in meta["focus_missing"]], groups=[g for g, _ in GROUPS],
                 sectors=sorted(set(S.sector)))
     html = (ASSETS / "masterscreen.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
     (out_dir / "index.html").write_text(html, encoding="utf-8")

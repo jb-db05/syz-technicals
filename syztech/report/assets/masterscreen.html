@@ -464,6 +464,7 @@ const thead = (st, kind) => `<thead><tr class="grp"><th colspan="3"></th><th col
 const fs = F.slice().sort((a, b) => (VO[b.v] ?? -1) - (VO[a.v] ?? -1) || (RO[b.rs] ?? -1) - (RO[a.rs] ?? -1) || (a.rs13 ?? 9) - (b.rs13 ?? 9));
 function drawF() {
   $("f-title").textContent = `${fok.filter(isB).length} of ${fok.length} Focus List names are Bullish; ${fok.filter(isBe).length} are Bearish, ${fok.filter(r => isBe(r) && r.rs === "Underperform").length} of them also Underperform`;
+if ((D.focus_missing || []).length && !$("f-miss")) $("f-title").insertAdjacentHTML("afterend", `<p id="f-miss" class="note" style="margin-top:4px">${F.length + D.focus_missing.length} names on the Focus List; ${D.focus_missing.length} outside the master list, not in the price export yet: ${D.focus_missing.map(esc).join(", ")}.</p>`);
   $("f-table").innerHTML = thead(null, "f") + "<tbody>" + fs.map(r => trow(r, "f")).join("") + "</tbody>";
 }
 $("f-table").onclick = e => { if (actClick(e)) return; const tr = e.target.closest("tr.rowc"); if (tr) openChart(tr.dataset.t, fs); };
