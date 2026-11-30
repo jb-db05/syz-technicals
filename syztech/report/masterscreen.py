@@ -71,9 +71,19 @@ def read_stock(w: pd.Series, bw: pd.Series | None) -> dict:
     return out
 
 
+ADDITIONS = Path("data/masterlist/focus_additions.csv")   # Focus List names outside the master list (own export)
+ADDITIONS_PRICES = Path("data/prices_masterlist_additions")
+
+
 def build_screen(prices_dir="data/prices_masterlist", universe="data/universe_masterlist.csv") -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    if ADDITIONS_PRICES.exists():
+        prices_dir = f"{prices_dir},{ADDITIONS_PRICES}"
     prices = load_prices(prices_dir)
     u = pd.read_csv(universe).fillna("")
+    if ADDITIONS.exists():                               # names, sector (GICS from Bloomberg), zone and benchmark by listing country
+        add = pd.read_csv(ADDITIONS).fillna("")
+        add = add[~add.ticker.isin(u.ticker)]
+        u = pd.concat([u, add.reindex(columns=u.columns, fill_value="")], ignore_index=True).fillna("")
     W = {t: week_key(prices.series(t)) for t in u.ticker if t in prices.reports}
     notes, bench_used = [], {}
     for b in sorted(set(u[u.asset_class == "equity"].benchmark)):
