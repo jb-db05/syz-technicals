@@ -236,7 +236,7 @@ button.act.sell[aria-pressed="true"] { background: var(--mulb); border-color: va
 #lb svg text { fill: var(--muted); font-family: var(--font) } #lb svg text.ink { fill: var(--ink) }
 .lbh .t small { font-weight: 600; color: var(--muted); margin-left: 8px }
 .fl { display: inline-flex; gap: 2px; white-space: nowrap }
-button.flag { all: unset; cursor: pointer; font-size: 15px; line-height: 1; padding: 3px 5px; color: var(--line); border-radius: 6px; letter-spacing: -1px }
+button.flag { all: unset; cursor: pointer; font-size: 13px; line-height: 1; padding: 3px 3px; color: var(--line); border-radius: 6px; letter-spacing: -1px }
 button.flag:hover { color: var(--amber) } button.flag[aria-pressed="true"] { color: var(--orange) } button.flag:focus-visible { outline: 2px solid var(--orange) }
 .lbfl { font-weight: 700 } .lbfl[aria-pressed="true"] { background: var(--orange) !important; border-color: var(--orange) !important; color: #fff }
 tr.rowc { cursor: pointer } tr.rowc:hover td { background: var(--orange-soft) }
@@ -256,6 +256,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
 .hm th { text-align: center } .hm th:first-child { text-align: left }
 .more { margin: 10px 0 0; text-align: center } .more button { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 16px; cursor: pointer; font-weight: 700 }
 @media (max-width: 900px) { .kp { grid-template-columns: minmax(0, 1fr) } }
+#l-table { font-size: 12px } #l-table th, #l-table td { padding-left: 4px; padding-right: 4px } #l-table td.wrap { white-space: normal } #l-table td.nm { min-width: 140px } #l-table .pill.sm { min-width: 0 }
 </style>
 <header class="mast">
   <div class="wrap">
@@ -293,7 +294,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
     <p class="note">Share of the stocks in the cell; the small figure is the number of stocks. Cells with fewer than three stocks are greyed. Click a cell to filter the screen.</p>
   </section>
   <section id="screen" data-mode="master">
-    <div class="sh"><span class="k">Screen</span><h2 id="s-title"></h2><p>Filter, sort by any column, search a name or a ticker. Click a stock for its weekly chart; the arrows move through the list as filtered. ★ or ★★ at the right of a row adds the company to your short list.</p></div>
+    <div class="sh"><span class="k">Screen</span><h2 id="s-title"></h2><p>Filter, sort by any column, search a name or a ticker. Click a stock for its weekly chart; the arrows move through the list as filtered. ★, ★★ or ★★★ at the right of a row adds the company to your short list.</p></div>
     <div class="tools" id="s-presets" role="group" aria-label="Preset screens"></div>
     <div class="tools">
       <input id="q" type="search" placeholder="Search a stock or ticker" aria-label="Search">
@@ -301,7 +302,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
       <select id="f-v" aria-label="Trend"><option value="">Trend: all</option><option>Bullish</option><option>Neutral</option><option>Bearish</option></select>
       <select id="f-s" aria-label="40-week"><option value="">40-week: all</option><option value="rising">Rising</option><option value="flat">Flat</option><option value="falling">Falling</option></select>
       <select id="f-rs" aria-label="Relative trend"><option value="">Relative trend: all</option><option>Outperform</option><option>Underperform</option></select>
-      <select id="f-list" aria-label="List"><option value="">All stocks</option><option value="foc">Focus List</option><option value="sat">Satellite</option><option value="mine">My short list</option><option value="mine2">My short list: two stars</option></select>
+      <select id="f-list" aria-label="List"><option value="">All stocks</option><option value="foc">Focus List</option><option value="sat">Satellite</option><option value="mine">My short list</option><option value="mine2">My short list: two stars or more</option><option value="mine3">My short list: three stars</option></select>
       <button class="chip" id="s-reset" type="button">Reset</button>
       <button class="chip" id="s-copy" type="button">Copy Bloomberg tickers</button>
       <span id="s-count" class="dim" style="font-size:13px"></span>
@@ -313,7 +314,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
     <p class="note" id="s-note"></p>
   </section>
   <section id="mylist" data-mode="master">
-    <div class="sh"><span class="k">My short list</span><h2 id="l-title"></h2><p>The companies you flagged in the screen, two stars first, then one star. Click a lit star again to remove a company. Buy sends a company to the Focus List workspace as a proposed purchase. The list is kept in this browser. MSCI ACWI size: rank by weight (free-float size) in the MSCI ACWI, from the weight column of the master list – Top 100, Top 200, Top 300 or beyond.</p></div>
+    <div class="sh"><span class="k">My short list</span><h2 id="l-title"></h2><p>The companies you flagged in the screen, three stars first, then two, then one. Click a lit star again to remove a company. Buy sends a company to the Focus List workspace as a proposed purchase. The list is kept in this browser. MSCI ACWI size: rank by weight (free-float size) in the MSCI ACWI, from the weight column of the master list – Top 100, Top 200, Top 300 or beyond.</p></div>
     <h3 id="x-title" style="font-size:16px;margin:0 0 8px"></h3>
     <div class="tw" style="margin-bottom:18px"><table class="t mx" id="x-table"></table></div>
     <div class="tools"><button class="chip" id="l-copy" type="button">Copy Bloomberg tickers</button><button class="chip" id="l-dl" type="button">Download the short list</button><button class="chip" id="l-clear" type="button">Clear the short list</button>
@@ -336,7 +337,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
     <div class="opt" id="o-panel" hidden>
       <div class="tools"><label style="font-size:13px">Number of additions <input id="o-n" type="number" min="1" max="20" value="3" style="width:70px"></label>
         <select id="o-mode" aria-label="Emphasis"><option value="bal">Balanced</option><option value="fit">Closer to the MSCI ACWI first</option><option value="conv">Short-list concentration first</option></select>
-        <label style="font-size:13px"><input id="o-two" type="checkbox"> two-star names only</label></div>
+        <label style="font-size:13px"><input id="o-two" type="checkbox"> two or three stars only</label></div>
       <div class="tw" style="background:var(--bg)"><table class="t" id="o-table"></table></div>
       <p class="note" id="o-note"></p>
       <h3 style="font-size:16px;margin:16px 0 0">Comments on the Focus List</h3>
@@ -369,7 +370,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
   </footer>
 </main>
 <dialog id="lb" aria-label="Chart">
-  <div class="lbh"><span class="t" id="lb-t"></span><span id="lb-b"></span><span class="dim" style="font-size:12px;white-space:nowrap">My short list</span><button id="lb-f1" class="lbfl" type="button" aria-pressed="false" title="One star (key 1)">★</button><button id="lb-f2" class="lbfl" type="button" aria-pressed="false" title="Two stars (key 2)">★★</button><button id="lb-p" aria-label="Previous chart">‹</button><button id="lb-n" aria-label="Next chart">›</button><button id="lb-x" aria-label="Close">Close</button></div>
+  <div class="lbh"><span class="t" id="lb-t"></span><span id="lb-b"></span><span class="dim" style="font-size:12px;white-space:nowrap">My short list</span><button id="lb-f1" class="lbfl" type="button" aria-pressed="false" title="One star (key 1)">★</button><button id="lb-f2" class="lbfl" type="button" aria-pressed="false" title="Two stars (key 2)">★★</button><button id="lb-f3" class="lbfl" type="button" aria-pressed="false" title="Three stars (key 3)">★★★</button><button id="lb-p" aria-label="Previous chart">‹</button><button id="lb-n" aria-label="Next chart">›</button><button id="lb-x" aria-label="Close">Close</button></div>
   <div class="lbimg" id="lb-c"></div>
   <div class="lbf" id="lb-f"></div>
 </dialog>
@@ -437,17 +438,18 @@ drawH();
 
 /* my short list: flagged tickers, kept in this browser */
 const LSK = "syz-masterlist-shortlist";
-let FL = new Map();                                 // ticker -> 1 (one star) or 2 (two stars); a list saved before the ratings becomes one star
+let FL = new Map();                                 // ticker -> 1, 2 or 3 stars; a list saved before the ratings becomes one star
 try { const raw = JSON.parse(localStorage.getItem(LSK) || "[]"), known = new Set(D.rows.map(r => r.t));
-  (Array.isArray(raw) ? raw.map(t => [t, 1]) : Object.entries(raw)).forEach(([t, n]) => { if (known.has(t) && (n === 1 || n === 2)) FL.set(t, n); }); } catch (e) {}
+  (Array.isArray(raw) ? raw.map(t => [t, 1]) : Object.entries(raw)).forEach(([t, n]) => { if (known.has(t) && (n === 1 || n === 2 || n === 3)) FL.set(t, n); }); } catch (e) {}
 const saveFL = () => { try { localStorage.setItem(LSK, JSON.stringify(Object.fromEntries(FL))); } catch (e) {} };
 const AKEY = "syz-masterlist-actions";               // sells and increases (Focus List), buys (from My short list)
 const ACT = { sell: new Set(), inc: new Set(), buy: new Set() };
 try { const a = JSON.parse(localStorage.getItem(AKEY) || "{}"), known = new Set(D.rows.map(r => r.t)); ["sell", "inc", "buy"].forEach(k => (a[k] || []).forEach(t => { if (known.has(t)) ACT[k].add(t); })); } catch (e) {}
 const saveACT = () => { try { localStorage.setItem(AKEY, JSON.stringify({ sell: [...ACT.sell], inc: [...ACT.inc], buy: [...ACT.buy] })); } catch (e) {} };
 const actBtn = (r, k, lab) => `<button class="act ${k}" type="button" data-a="${k}" data-t="${esc(r.t)}" aria-pressed="${ACT[k].has(r.t)}" aria-label="${lab} ${esc(r.n)}">${lab}</button>`;
-const stars = r => { const n = FL.get(r.t) || 0, b = k => `<button class="flag" type="button" data-f="${esc(r.t)}" data-n="${k}" aria-pressed="${n === k}" aria-label="${k === 1 ? "One star" : "Two stars"} for ${esc(r.n)}${n === k ? " (click to remove)" : ""}" title="${k === 1 ? "One star" : "Two stars"}">${k === 1 ? "★" : "★★"}</button>`;
-  return `<span class="fl">${b(1)}${b(2)}</span>`; };
+const SNAME = {1: "One star", 2: "Two stars", 3: "Three stars"};
+const stars = r => { const n = FL.get(r.t) || 0, b = k => `<button class="flag" type="button" data-f="${esc(r.t)}" data-n="${k}" aria-pressed="${n === k}" aria-label="${SNAME[k]} for ${esc(r.n)}${n === k ? " (click to remove)" : ""}" title="${SNAME[k]}">${"★".repeat(k)}</button>`;
+  return `<span class="fl">${b(1)}${b(2)}${b(3)}</span>`; };
 
 /* a row */
 const tags = r => (r.foc ? `<span class="tag f">Focus</span>` : "") + (r.sat ? `<span class="tag s">Satellite</span>` : "") + (r.lag ? `<span class="tag l" title="Last weekly close is ${r.lag} week before the others">−${r.lag}w</span>` : "");
@@ -455,12 +457,12 @@ const COLS = [["n", "Stock", ""], ["g", "Zone", ""], ["se", "Sector", ""], ["s",
 const VO = {"Bullish": 0, "Neutral+": 1, "Neutral": 2, "Neutral-": 3, "Bearish_LM": 4, "Bearish": 5}, SO = {rising: 0, flat: 1, falling: 2}, RO = {Outperform: 0, Neutral: 1, Underperform: 2};
 const key = (r, k) => k === "v" ? (VO[r.v] ?? 9) : k === "s" ? (SO[r.s] ?? 9) : k === "rs" ? (RO[r.rs] ?? 9) : r[k];
 const sizeTier = r => r.ark == null ? null : r.ark <= 100 ? "Top 100" : r.ark <= 200 ? "Top 200" : r.ark <= 300 ? "Top 300" : "Beyond 300";
-const sizeCell = r => { const t = sizeTier(r); return `<td class="c" title="${r.ark ? `Rank ${r.ark} by weight in the MSCI ACWI` : "No MSCI ACWI weight in the master list"}">${t ? (t === "Beyond 300" ? `<span class="dim" style="font-size:11.5px">Beyond 300</span>` : `<span class="pill sm" style="background:${t === "Top 100" ? "var(--navy)" : t === "Top 200" ? "var(--blueb)" : "#8A97B0"};color:#fff;min-width:68px">${t}</span>`) : `<span class="dim">–</span>`}</td>`; };
+const sizeCell = r => { const t = sizeTier(r); return `<td class="c" title="${r.ark ? `Rank ${r.ark} by weight in the MSCI ACWI` : "No MSCI ACWI weight in the master list"}">${t ? (t === "Beyond 300" ? `<span class="dim" style="font-size:11px">&gt; 300</span>` : `<span class="pill sm" style="background:${t === "Top 100" ? "var(--navy)" : t === "Top 200" ? "var(--blueb)" : "#8A97B0"};color:#fff;min-width:0;padding:2px 7px;font-size:11px">${t}</span>`) : `<span class="dim">–</span>`}</td>`; };
 const trow = (r, kind) => `<tr class="rowc" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ Equity$/, ""))}</span>${tags(r)}</td><td class="wrap">${esc(r.z)}</td><td class="wrap">${esc(r.se)}</td>${kind === "l" ? sizeCell(r) : ""}
   <td class="c">${badge(SLO, r.s)}</td><td class="r ${cls(r.vs40)}">${pct(r.vs40)}</td><td class="r ${cls(r.c13)}">${pct(r.c13)}</td><td class="r ${cls(r.c52)}">${pct(r.c52)}</td><td class="r ${r.fh != null && r.fh >= -0.05 ? "pos" : ""}">${pct(r.fh)}</td>
   <td class="c">${badge(REL, r.rs)}</td><td class="r ${cls(r.rs13)}">${pct(r.rs13)}</td><td class="c">${pill(r.v)}</td>${kind === "f" ? `<td class="c">${actBtn(r, "sell", "Sell")}</td><td class="c">${actBtn(r, "inc", "Increase")}</td>` : `<td class="c">${stars(r)}</td>` + (kind === "l" ? `<td class="c">${r.foc ? `<span class="dim" style="font-size:11.5px">in Focus List</span>` : actBtn(r, "buy", "Buy")}</td>` : "")}</tr>`;
 const thead = (st, kind) => `<thead><tr class="grp"><th colspan="${kind === "l" ? 4 : 3}"></th><th colspan="5"><span style="background:var(--navy)">Absolute momentum</span></th><th colspan="2"><span style="background:var(--orange)">vs zone benchmark</span></th><th><span style="background:var(--blueb)">Verdict</span></th><th colspan="${kind === "s" || !kind ? 1 : 2}">${kind === "f" || kind === "l" ? `<span style="background:var(--orange)">Decision</span>` : ""}</th></tr>
-  <tr>${COLS.map(([k, l, c], i) => `<th class="sort ${c}" data-k="${k}" tabindex="0">${l}${st && st.key === k ? `<span class="ar">${st.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>` + (kind === "l" && i === 2 ? `<th class="c" title="Rank by weight (free-float size) in the MSCI ACWI, from the master list">MSCI ACWI size</th>` : "")).join("")}${kind === "f" ? `<th class="c">Sell</th><th class="c">Increase</th>` : `<th class="c" title="My short list: one star or two">★ / ★★</th>` + (kind === "l" ? `<th class="c">Buy</th>` : "")}</tr></thead>`;
+  <tr>${COLS.map(([k, l, c], i) => `<th class="sort ${c}" data-k="${k}" tabindex="0">${l}${st && st.key === k ? `<span class="ar">${st.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>` + (kind === "l" && i === 2 ? `<th class="c" title="Rank by weight (free-float size) in the MSCI ACWI, from the master list">ACWI size</th>` : "")).join("")}${kind === "f" ? `<th class="c">Sell</th><th class="c">Increase</th>` : `<th class="c" title="My short list: one, two or three stars">★ / ★★ / ★★★</th>` + (kind === "l" ? `<th class="c">Buy</th>` : "")}</tr></thead>`;
 
 /* focus list */
 const fs = F.slice().sort((a, b) => (VO[b.v] ?? -1) - (VO[a.v] ?? -1) || (RO[b.rs] ?? -1) - (RO[a.rs] ?? -1) || (a.rs13 ?? 9) - (b.rs13 ?? 9));
@@ -522,17 +524,17 @@ function chartSVG(r) {
 function showChart() { const r = lbList[lbI];
   $("lb-t").innerHTML = `${esc(r.n)}<small>${esc(r.t)} · weekly close, log scale, 5 years, ${esc(r.cur)}</small>`;
   $("lb-b").innerHTML = pill(r.v);
-  $("lb-f1").setAttribute("aria-pressed", FL.get(r.t) === 1); $("lb-f2").setAttribute("aria-pressed", FL.get(r.t) === 2);
+  $("lb-f1").setAttribute("aria-pressed", FL.get(r.t) === 1); $("lb-f2").setAttribute("aria-pressed", FL.get(r.t) === 2); $("lb-f3").setAttribute("aria-pressed", FL.get(r.t) === 3);
   $("lb-c").innerHTML = r.p ? chartSVG(r) : `<p class="note" style="padding:30px">No weekly closes for this stock.</p>`;
   $("lb-f").textContent = `40-week ${r.s || ND} · vs 40w ${pct(r.vs40)} · 13w ${pct(r.c13)} · 52w ${pct(r.c52)} · Rel. trend ${r.rs || ND} vs ${r.b} · RS 13w ${pct(r.rs13)} · rule: ${r.rule || ND} · ${lbI + 1} of ${lbList.length} · Keys: ← → next chart, 1 or 2 to give stars · Sources : Syz Research, Bloomberg`; }
 function openChart(t, list) { lbList = (list && list.length ? list : [byT[t]]); lbI = Math.max(0, lbList.findIndex(x => x.t === t)); showChart(); if (!$("lb").open) $("lb").showModal(); }
 $("lb-p").onclick = () => { lbI = (lbI - 1 + lbList.length) % lbList.length; showChart(); };
 $("lb-n").onclick = () => { lbI = (lbI + 1) % lbList.length; showChart(); };
 $("lb-x").onclick = () => $("lb").close();
-$("lb-f1").onclick = () => setFlag(lbList[lbI].t, 1); $("lb-f2").onclick = () => setFlag(lbList[lbI].t, 2);
+$("lb-f1").onclick = () => setFlag(lbList[lbI].t, 1); $("lb-f2").onclick = () => setFlag(lbList[lbI].t, 2); $("lb-f3").onclick = () => setFlag(lbList[lbI].t, 3);
 $("lb").addEventListener("click", e => { if (e.target === $("lb")) $("lb").close(); });
 document.addEventListener("keydown", e => { if (!$("lb").open) return; if (e.key === "ArrowRight") $("lb-n").click(); if (e.key === "ArrowLeft") $("lb-p").click();
-  if (e.key === "1") $("lb-f1").click(); if (e.key === "2") $("lb-f2").click(); });      // 1 / 2: one star / two stars for the chart shown
+  if (e.key === "1") $("lb-f1").click(); if (e.key === "2") $("lb-f2").click(); if (e.key === "3") $("lb-f3").click(); });      // 1 / 2 / 3 stars for the chart shown
 
 /* my short list table */
 function setFlag(t, n) {                            // click the lit star again to remove the company
@@ -544,9 +546,9 @@ let myRows = [];
 function drawL() {
   myRows = R.filter(r => FL.has(r.t)).sort((a, b) => FL.get(b.t) - FL.get(a.t) || (VO[a.v] ?? 9) - (VO[b.v] ?? 9) || (RO[a.rs] ?? 9) - (RO[b.rs] ?? 9) || (b.rs13 ?? -9) - (a.rs13 ?? -9));
   const n = myRows.length, okm = myRows.filter(r => hasV(r.v));
-  const n2 = myRows.filter(r => FL.get(r.t) === 2).length;
-  $("l-title").textContent = n ? `${n} compan${n === 1 ? "y" : "ies"} flagged – ${n2} with two stars, ${n - n2} with one: ${okm.filter(isB).length} Bullish, ${okm.filter(isBe).length} Bearish, ${okm.filter(isO).length} Outperform` : "No company flagged yet";
-  $("l-table").innerHTML = thead(null, "l") + "<tbody>" + (myRows.map(r => trow(r, "l")).join("") || `<tr><td colspan="14" class="dim">Click ★ or ★★ at the right of a row in the screen to add a company here.</td></tr>`) + "</tbody>";
+  const n3 = myRows.filter(r => FL.get(r.t) === 3).length, n2 = myRows.filter(r => FL.get(r.t) === 2).length;
+  $("l-title").textContent = n ? `${n} compan${n === 1 ? "y" : "ies"} flagged – ${n3} with three stars, ${n2} with two, ${n - n2 - n3} with one: ${okm.filter(isB).length} Bullish, ${okm.filter(isBe).length} Bearish, ${okm.filter(isO).length} Outperform` : "No company flagged yet";
+  $("l-table").innerHTML = thead(null, "l") + "<tbody>" + (myRows.map(r => trow(r, "l")).join("") || `<tr><td colspan="14" class="dim">Click ★, ★★ or ★★★ at the right of a row in the screen to add a company here.</td></tr>`) + "</tbody>";
   drawX(); if (typeof drawFocusWork === "function") drawFocusWork();
   const c = document.querySelector('nav.sec a[href="#mylist"]'); if (c) c.textContent = `My short list${n ? " (" + n + ")" : ""}`;
 }
@@ -594,10 +596,10 @@ const ZONES = [...new Set(R.map(r => r.z))].sort((a, b) => R.filter(r => r.z ===
 function drawX() { const L = R.filter(r => FL.has(r.t)), n = L.length;
   if (!n) { $("x-title").textContent = ""; $("x-table").parentElement.hidden = true; return; }
   $("x-table").parentElement.hidden = false;
-  const cnt = (f) => L.filter(f).length, two = f => L.filter(r => f(r) && FL.get(r.t) === 2).length;
+  const cnt = (f) => L.filter(f).length, two = f => L.filter(r => f(r) && FL.get(r.t) >= 2).length;
   const topS = SECT.map(x => [x, cnt(r => r.se === x)]).sort((a, b) => b[1] - a[1])[0], topZ = ZONES.map(x => [x, cnt(r => r.z === x)]).sort((a, b) => b[1] - a[1])[0];
   $("x-title").textContent = `Where the short list sits: ${topS[1]} of ${n} in ${topS[0]}, ${topZ[1]} in ${topZ[0]}`;
-  const cell = (f, tot) => { const c = cnt(f), t2 = two(f); return `<td class="c2 ${c ? "" : "z"}" style="${c ? `background:color-mix(in srgb, var(--orange) ${Math.min(70, 12 + c / n * 160)}%, transparent)` : ""}${tot ? ";font-weight:800" : ""}">${c || "·"}${t2 ? `<small title="of which two stars">★★${t2}</small>` : ""}</td>`; };
+  const cell = (f, tot) => { const c = cnt(f), t2 = two(f); return `<td class="c2 ${c ? "" : "z"}" style="${c ? `background:color-mix(in srgb, var(--orange) ${Math.min(70, 12 + c / n * 160)}%, transparent)` : ""}${tot ? ";font-weight:800" : ""}">${c || "·"}${t2 ? `<small title="of which two or three stars">★★${t2}</small>` : ""}</td>`; };
   $("x-table").innerHTML = `<thead><tr><th>Sector</th>${ZONES.map(z => `<th>${esc(z)}</th>`).join("")}<th>All regions</th></tr></thead><tbody>`
     + SECT.filter(x => cnt(r => r.se === x)).map(x => `<tr><td><b>${esc(x)}</b></td>${ZONES.map(z => cell(r => r.se === x && r.z === z)).join("")}${cell(r => r.se === x, true)}</tr>`).join("")
     + `<tr class="total"><td>All sectors</td>${ZONES.map(z => cell(r => r.z === z, true)).join("")}${cell(() => true, true)}</tr></tbody>`; }
@@ -623,12 +625,12 @@ function barsSVG(cats, B, before, after) {
        + `<text x="${W - Rm + 8}" y="${y + 33}" font-size="11.5">active ${pp(a0)} → <tspan font-weight="800" style="fill:${Math.abs(a1) < Math.abs(a0) - 1e-9 ? "var(--mint)" : Math.abs(a1) > Math.abs(a0) + 1e-9 ? "var(--mulb)" : "var(--muted)"}">${pp(a1)}</tspan></text>`; });
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weights: MSCI ACWI, Focus List before and after">${g}</svg>`; }
 function propose(base, k, mode, twoOnly) {            // greedy: one addition at a time, each scored against the list as it then stands
-  const SL = R.filter(r => FL.has(r.t)), cand = SL.filter(r => !r.foc && !ACT.buy.has(r.t) && (!twoOnly || FL.get(r.t) === 2));
+  const SL = R.filter(r => FL.has(r.t)), cand = SL.filter(r => !r.foc && !ACT.buy.has(r.t) && (!twoOnly || FL.get(r.t) >= 2));
   const Wt = { bal: [0.5, 0.35, 0.15], fit: [0.75, 0.15, 0.10], conv: [0.25, 0.60, 0.15] }[mode], out = []; let cur = base.slice();
   const shS = x => SL.filter(r => r.se === x).length / (SL.length || 1), shZ = x => SL.filter(r => r.z === x).length / (SL.length || 1);
   const mxC = Math.max(1e-9, ...cand.map(c => (shS(c.se) + shZ(c.z)) / 2));
   for (let i = 0; i < k; i++) { const pool = cand.filter(c => !out.some(o => o.r.t === c.t)); if (!pool.length) break;
-    const d0 = dev(cur), sc = pool.map(c => { const d1 = dev(cur.concat([c])); return { r: c, gain: (d0.z - d1.z) + (d0.s - d1.s), conc: (shS(c.se) + shZ(c.z)) / 2 / mxC, star: FL.get(c.t) === 2 ? 1 : 0, d1 }; });
+    const d0 = dev(cur), sc = pool.map(c => { const d1 = dev(cur.concat([c])); return { r: c, gain: (d0.z - d1.z) + (d0.s - d1.s), conc: (shS(c.se) + shZ(c.z)) / 2 / mxC, star: ((FL.get(c.t) || 1) - 1) / 2, d1 }; });
     const mg = Math.max(1e-9, ...sc.map(x => Math.abs(x.gain)));
     sc.forEach(x => x.score = Wt[0] * x.gain / mg + Wt[1] * x.conc + Wt[2] * x.star);
     sc.sort((a, b) => b.score - a.score || (VO[a.r.v] ?? 9) - (VO[b.r.v] ?? 9));
@@ -663,8 +665,8 @@ function drawFocusWork() {
     + (P.picks.map((x, i) => `<tr class="rowc" data-t="${esc(x.r.t)}" tabindex="0"><td><span class="atag prop">${i + 1}</span></td><td class="nm"><b>${esc(x.r.n)}</b><span class="tk">${esc(x.r.t.replace(/ Equity$/, ""))}</span> <span class="dim">${"★".repeat(FL.get(x.r.t) || 0)}</span></td><td class="wrap">${esc(x.r.z)}</td><td class="wrap">${esc(x.r.se)}</td>
       <td class="c">${badge(REL, x.r.rs)}</td><td class="c">${pill(x.r.v)}</td>
       <td class="wrap" style="min-width:300px">${esc(x.r.se)}: ${pu(x.wS0)} → ${pu(x.wS1)} of the list (index ${pu(BS[x.r.se] ?? 0)}). ${esc(x.r.z)}: ${pu(x.wZ0)} → ${pu(x.wZ1)} (index ${pu(BZ[x.r.z] ?? 0)}). Distance ${x.gain >= 0 ? "down" : "up"} ${pu(Math.abs(x.gain))}. Short list: ${x.nS} of ${x.nSL} names in this sector, ${x.nZ} in this zone.</td>
-      <td class="c">${actBtn(x.r, "buy", "Buy")}</td></tr>`).join("") || `<tr><td colspan="8" class="dim">Flag companies with ★ or ★★ in the Master list workspace: the optimiser chooses among them.</td></tr>`) + "</tbody>";
-  $("o-note").textContent = `Each addition is chosen in turn among the ${P.nCand} short-list names outside the Focus List${$("o-two").checked ? " with two stars" : ""}. Score = how much it reduces the distance from the MSCI ACWI (regions + sectors), how concentrated the short list is in its sector and zone, and two stars against one. Weights by emphasis: Balanced 50 / 35 / 15, index first 75 / 15 / 10, concentration first 25 / 60 / 15. Click Buy to accept a proposal.`;
+      <td class="c">${actBtn(x.r, "buy", "Buy")}</td></tr>`).join("") || `<tr><td colspan="8" class="dim">Flag companies with ★, ★★ or ★★★ in the Master list workspace: the optimiser chooses among them.</td></tr>`) + "</tbody>";
+  $("o-note").textContent = `Each addition is chosen in turn among the ${P.nCand} short-list names outside the Focus List${$("o-two").checked ? " with two or three stars" : ""}. Score = how much it reduces the distance from the MSCI ACWI (regions + sectors), how concentrated the short list is in its sector and zone, and the number of stars (three > two > one). Weights by emphasis: Balanced 50 / 35 / 15, index first 75 / 15 / 10, concentration first 25 / 60 / 15. Click Buy to accept a proposal.`;
   // comments: facts only
   const wzA = wts(aft, "z", ZONES), wsA = wts(aft, "se", SECT), act = (w, B, cats) => cats.map(c => [c, w[c] - B[c]]).sort((a, b) => b[1] - a[1]);
   const az = act(wzA, BZ, ZONES), as = act(wsA, BS, SECT), fo = aft.filter(r => hasV(r.v)), C = [];
@@ -707,7 +709,7 @@ function drawS() {
   $("s-presets").innerHTML = PRE.map(([k, l]) => `<button class="chip" data-p="${k}" aria-pressed="${st.preset === k}">${l}</button>`).join("");
   const q = st.q.trim().toLowerCase();
   let rows = R.filter(r => (!q || (r.n + " " + r.t).toLowerCase().includes(q)) && (!st.g || r.g === st.g) && (!st.se || r.se === st.se) && (!st.v || fam(r.v) === st.v) && (!st.s || r.s === st.s) && (!st.rs || r.rs === st.rs)
-    && (!st.list || (st.list === "mine" ? FL.has(r.t) : st.list === "mine2" ? FL.get(r.t) === 2 : r[st.list])) && (!st.preset || (hasV(r.v) && preF[st.preset](r))));
+    && (!st.list || (st.list === "mine" ? FL.has(r.t) : st.list === "mine2" ? FL.get(r.t) >= 2 : st.list === "mine3" ? FL.get(r.t) === 3 : r[st.list])) && (!st.preset || (hasV(r.v) && preF[st.preset](r))));
   if (st.key) { const k = st.key; rows = rows.slice().sort((a, b) => { const x = key(a, k), y = key(b, k); if (x == null) return 1; if (y == null) return -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * st.dir; }); }
   else rows = rows.slice().sort((a, b) => (VO[a.v] ?? 9) - (VO[b.v] ?? 9) || (RO[a.rs] ?? 9) - (RO[b.rs] ?? 9) || (b.rs13 ?? -9) - (a.rs13 ?? -9));
   $("s-table").innerHTML = thead(st) + "<tbody>" + (rows.slice(0, st.n).map(r => trow(r)).join("") || `<tr><td colspan="12" class="dim">No stock matches.</td></tr>`) + "</tbody>";
@@ -743,7 +745,7 @@ $("m-list").innerHTML = [
   ["Trend", "Direction of the 40-week moving average over the last 4 weeks: rising, flat or falling."],
   ["Verdict", "Rising trend + intact support + 10-week above the 40-week = Bullish. Falling trend + broken support = Bearish. In between: Neutral, with a tilt. Support and resistance: last confirmed swing low and high."],
   ["Relative trend", "Is the 40-week average of stock ÷ zone benchmark rising (Outperform) or falling (Underperform)? RS 13w: change in relative strength over 13 weeks."],
-  ["Workspaces", "Master list: screen the 798 stocks and flag ideas with one or two stars. Focus List: mark sells and increases, see the buys taken from the short list, and compare the list, equally weighted, with the MSCI ACWI by region and sector."],
+  ["Workspaces", "Master list: screen the 798 stocks and flag ideas with one, two or three stars. Focus List: mark sells and increases, see the buys taken from the short list, and compare the list, equally weighted, with the MSCI ACWI by region and sector."],
   ["Benchmarks", "United States and Canada: S&P 500. Europe ex-CH: Stoxx 600. Switzerland: SPI. Japan, Developed Pacific, emerging Asia: MSCI AC Asia Pacific. Other emerging markets: MSCI Emerging Markets. Price return, benchmark currency."]]
   .map(([a, b]) => `<div class="mrow"><b>${a}</b><span>${b}</span></div>`).join("");
 $("f-src").textContent = `Sources : Syz Research, Bloomberg. Weekly closes to ${D.asof}. Price return; each stock in the currency of its benchmark.`;
