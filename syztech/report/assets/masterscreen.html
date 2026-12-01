@@ -313,7 +313,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
     <p class="note" id="s-note"></p>
   </section>
   <section id="mylist" data-mode="master">
-    <div class="sh"><span class="k">My short list</span><h2 id="l-title"></h2><p>The companies you flagged in the screen, two stars first, then one star. Click a lit star again to remove a company. Buy sends a company to the Focus List workspace as a proposed purchase. The list is kept in this browser.</p></div>
+    <div class="sh"><span class="k">My short list</span><h2 id="l-title"></h2><p>The companies you flagged in the screen, two stars first, then one star. Click a lit star again to remove a company. Buy sends a company to the Focus List workspace as a proposed purchase. The list is kept in this browser. MSCI ACWI size: rank by weight (free-float size) in the MSCI ACWI, from the weight column of the master list – Top 100, Top 200, Top 300 or beyond.</p></div>
     <h3 id="x-title" style="font-size:16px;margin:0 0 8px"></h3>
     <div class="tw" style="margin-bottom:18px"><table class="t mx" id="x-table"></table></div>
     <div class="tools"><button class="chip" id="l-copy" type="button">Copy Bloomberg tickers</button><button class="chip" id="l-dl" type="button">Download the short list</button><button class="chip" id="l-clear" type="button">Clear the short list</button>
@@ -454,11 +454,13 @@ const tags = r => (r.foc ? `<span class="tag f">Focus</span>` : "") + (r.sat ? `
 const COLS = [["n", "Stock", ""], ["g", "Zone", ""], ["se", "Sector", ""], ["s", "40-week", "c"], ["vs40", "vs 40w", "r"], ["c13", "13w", "r"], ["c52", "52w", "r"], ["fh", "vs 52w high", "r"], ["rs", "Rel. trend", "c"], ["rs13", "RS 13w", "r"], ["v", "Trend", "c"]];
 const VO = {"Bullish": 0, "Neutral+": 1, "Neutral": 2, "Neutral-": 3, "Bearish_LM": 4, "Bearish": 5}, SO = {rising: 0, flat: 1, falling: 2}, RO = {Outperform: 0, Neutral: 1, Underperform: 2};
 const key = (r, k) => k === "v" ? (VO[r.v] ?? 9) : k === "s" ? (SO[r.s] ?? 9) : k === "rs" ? (RO[r.rs] ?? 9) : r[k];
-const trow = (r, kind) => `<tr class="rowc" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ Equity$/, ""))}</span>${tags(r)}</td><td class="wrap">${esc(r.z)}</td><td class="wrap">${esc(r.se)}</td>
+const sizeTier = r => r.ark == null ? null : r.ark <= 100 ? "Top 100" : r.ark <= 200 ? "Top 200" : r.ark <= 300 ? "Top 300" : "Beyond 300";
+const sizeCell = r => { const t = sizeTier(r); return `<td class="c" title="${r.ark ? `Rank ${r.ark} by weight in the MSCI ACWI` : "No MSCI ACWI weight in the master list"}">${t ? (t === "Beyond 300" ? `<span class="dim" style="font-size:11.5px">Beyond 300</span>` : `<span class="pill sm" style="background:${t === "Top 100" ? "var(--navy)" : t === "Top 200" ? "var(--blueb)" : "#8A97B0"};color:#fff;min-width:68px">${t}</span>`) : `<span class="dim">–</span>`}</td>`; };
+const trow = (r, kind) => `<tr class="rowc" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ Equity$/, ""))}</span>${tags(r)}</td><td class="wrap">${esc(r.z)}</td><td class="wrap">${esc(r.se)}</td>${kind === "l" ? sizeCell(r) : ""}
   <td class="c">${badge(SLO, r.s)}</td><td class="r ${cls(r.vs40)}">${pct(r.vs40)}</td><td class="r ${cls(r.c13)}">${pct(r.c13)}</td><td class="r ${cls(r.c52)}">${pct(r.c52)}</td><td class="r ${r.fh != null && r.fh >= -0.05 ? "pos" : ""}">${pct(r.fh)}</td>
   <td class="c">${badge(REL, r.rs)}</td><td class="r ${cls(r.rs13)}">${pct(r.rs13)}</td><td class="c">${pill(r.v)}</td>${kind === "f" ? `<td class="c">${actBtn(r, "sell", "Sell")}</td><td class="c">${actBtn(r, "inc", "Increase")}</td>` : `<td class="c">${stars(r)}</td>` + (kind === "l" ? `<td class="c">${r.foc ? `<span class="dim" style="font-size:11.5px">in Focus List</span>` : actBtn(r, "buy", "Buy")}</td>` : "")}</tr>`;
-const thead = (st, kind) => `<thead><tr class="grp"><th colspan="3"></th><th colspan="5"><span style="background:var(--navy)">Absolute momentum</span></th><th colspan="2"><span style="background:var(--orange)">vs zone benchmark</span></th><th><span style="background:var(--blueb)">Verdict</span></th><th colspan="${kind === "s" || !kind ? 1 : 2}">${kind === "f" || kind === "l" ? `<span style="background:var(--orange)">Decision</span>` : ""}</th></tr>
-  <tr>${COLS.map(([k, l, c]) => `<th class="sort ${c}" data-k="${k}" tabindex="0">${l}${st && st.key === k ? `<span class="ar">${st.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>`).join("")}${kind === "f" ? `<th class="c">Sell</th><th class="c">Increase</th>` : `<th class="c" title="My short list: one star or two">★ / ★★</th>` + (kind === "l" ? `<th class="c">Buy</th>` : "")}</tr></thead>`;
+const thead = (st, kind) => `<thead><tr class="grp"><th colspan="${kind === "l" ? 4 : 3}"></th><th colspan="5"><span style="background:var(--navy)">Absolute momentum</span></th><th colspan="2"><span style="background:var(--orange)">vs zone benchmark</span></th><th><span style="background:var(--blueb)">Verdict</span></th><th colspan="${kind === "s" || !kind ? 1 : 2}">${kind === "f" || kind === "l" ? `<span style="background:var(--orange)">Decision</span>` : ""}</th></tr>
+  <tr>${COLS.map(([k, l, c], i) => `<th class="sort ${c}" data-k="${k}" tabindex="0">${l}${st && st.key === k ? `<span class="ar">${st.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>` + (kind === "l" && i === 2 ? `<th class="c" title="Rank by weight (free-float size) in the MSCI ACWI, from the master list">MSCI ACWI size</th>` : "")).join("")}${kind === "f" ? `<th class="c">Sell</th><th class="c">Increase</th>` : `<th class="c" title="My short list: one star or two">★ / ★★</th>` + (kind === "l" ? `<th class="c">Buy</th>` : "")}</tr></thead>`;
 
 /* focus list */
 const fs = F.slice().sort((a, b) => (VO[b.v] ?? -1) - (VO[a.v] ?? -1) || (RO[b.rs] ?? -1) - (RO[a.rs] ?? -1) || (a.rs13 ?? 9) - (b.rs13 ?? 9));
@@ -544,7 +546,7 @@ function drawL() {
   const n = myRows.length, okm = myRows.filter(r => hasV(r.v));
   const n2 = myRows.filter(r => FL.get(r.t) === 2).length;
   $("l-title").textContent = n ? `${n} compan${n === 1 ? "y" : "ies"} flagged – ${n2} with two stars, ${n - n2} with one: ${okm.filter(isB).length} Bullish, ${okm.filter(isBe).length} Bearish, ${okm.filter(isO).length} Outperform` : "No company flagged yet";
-  $("l-table").innerHTML = thead(null, "l") + "<tbody>" + (myRows.map(r => trow(r, "l")).join("") || `<tr><td colspan="13" class="dim">Click ★ or ★★ at the right of a row in the screen to add a company here.</td></tr>`) + "</tbody>";
+  $("l-table").innerHTML = thead(null, "l") + "<tbody>" + (myRows.map(r => trow(r, "l")).join("") || `<tr><td colspan="14" class="dim">Click ★ or ★★ at the right of a row in the screen to add a company here.</td></tr>`) + "</tbody>";
   drawX(); if (typeof drawFocusWork === "function") drawFocusWork();
   const c = document.querySelector('nav.sec a[href="#mylist"]'); if (c) c.textContent = `My short list${n ? " (" + n + ")" : ""}`;
 }
@@ -566,8 +568,8 @@ async function saveFile(name, text) {                // published page: the view
 /*__SAVE_END__*/
 async function downloadList(rows, starsOf) { if (!rows.length) { $("l-msg").textContent = "No company in the short list"; return; }
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`, pc = v => v == null ? "" : (v * 100).toFixed(1);
-  const csv = [["Bloomberg ticker", "Name", "Stars", "Decision", "Zone", "Sector", "Trend", "40-week", "Relative trend", "vs 40w %", "13w %", "52w %", "RS 13w %", "Focus List", "Week to"].join(",")]
-    .concat(rows.map(r => [q(r.t), q(r.n), starsOf.get(r.t) || "", ACT.buy.has(r.t) ? "Buy" : "", q(r.z), q(r.se), q(D.vlabel[r.v] || ""), r.s || "", r.rs || "", pc(r.vs40), pc(r.c13), pc(r.c52), pc(r.rs13), r.foc ? "Yes" : "No", q(D.asof)].join(","))).join("\r\n");
+  const csv = [["Bloomberg ticker", "Name", "Stars", "Decision", "Zone", "Sector", "Trend", "40-week", "Relative trend", "vs 40w %", "13w %", "52w %", "RS 13w %", "Focus List", "MSCI ACWI size", "MSCI ACWI rank", "Week to"].join(",")]
+    .concat(rows.map(r => [q(r.t), q(r.n), starsOf.get(r.t) || "", ACT.buy.has(r.t) ? "Buy" : "", q(r.z), q(r.se), q(D.vlabel[r.v] || ""), r.s || "", r.rs || "", pc(r.vs40), pc(r.c13), pc(r.c52), pc(r.rs13), r.foc ? "Yes" : "No", sizeTier(r) || "", r.ark ?? "", q(D.asof)].join(","))).join("\r\n");
   const name = `Syz_short_list_${D.asof.replace(/ /g, "_")}.csv`;
   const res = await saveFile(name, "\ufeff" + csv);
   if (res === "saved") { $("l-area").hidden = true; $("l-msg").textContent = `${rows.length} companies saved as ${name}`; return; }

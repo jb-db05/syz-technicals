@@ -139,8 +139,10 @@ def build_html(out_dir: Path = OUT) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy(ASSETS / "syz_logo.png", out_dir / "syz_logo.png")
     g_of = {z: g for g, zs in GROUPS for z in zs}
+    # size rank in the MSCI ACWI: rank of the ACWI weight (free-float size) among the master-list stocks that carry one
+    S["acwi_rank"] = pd.to_numeric(S["acwi"], errors="coerce").rank(ascending=False, method="min")
     rows = [dict(t=r.ticker, n=r.name, z=r.zone, g=g_of.get(r.zone, r.zone), co=r.country, se=r.sector, ind=r.industry, sat=bool(r.satellite), foc=bool(r.focus),
-                 b=r.bench, cur=r.currency, aw=_f(r.acwi, 4), v=r.verdict, rule=r.rule, s=getattr(r, "slope", None) if isinstance(getattr(r, "slope", None), str) else None,
+                 b=r.bench, cur=r.currency, aw=_f(r.acwi, 4), ark=int(r.acwi_rank) if pd.notna(r.acwi_rank) else None, v=r.verdict, rule=r.rule, s=getattr(r, "slope", None) if isinstance(getattr(r, "slope", None), str) else None,
                  rs=r.rel_state if isinstance(getattr(r, "rel_state", None), str) else None,
                  vs40=_f(getattr(r, "vs40", None)), c4=_f(getattr(r, "c4", None)), c13=_f(getattr(r, "c13", None)), c52=_f(getattr(r, "c52", None)),
                  fh=_f(getattr(r, "fh", None)), rs13=_f(getattr(r, "rs13", None)), rs26=_f(getattr(r, "rs26", None)), wk=int(r.weeks),
