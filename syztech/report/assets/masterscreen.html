@@ -258,6 +258,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
 @media (max-width: 900px) { .kp { grid-template-columns: minmax(0, 1fr) } }
 #l-table { font-size: 12px } #l-table th, #l-table td { padding-left: 4px; padding-right: 4px } #l-table td.wrap { white-space: normal } #l-table td.nm { min-width: 140px } #l-table .pill.sm { min-width: 0 }
 #f-ind { max-width: min(280px, 100%); text-overflow: ellipsis } .tools select { max-width: 100% }
+#s-table th, #s-table td { padding-left: 5px; padding-right: 5px } #s-table td.wrap { white-space: normal } #s-table td.nm { min-width: 150px }
 </style>
 <header class="mast">
   <div class="wrap">
@@ -299,7 +300,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
     <div class="tools" id="s-presets" role="group" aria-label="Preset screens"></div>
     <div class="tools">
       <input id="q" type="search" placeholder="Search a stock or ticker" aria-label="Search">
-      <select id="f-zone" aria-label="Zone"></select><select id="f-sector" aria-label="Sector"></select><select id="f-ind" aria-label="Industry"></select>
+      <select id="f-zone" aria-label="Zone"></select><select id="f-sector" aria-label="Sector"></select><select id="f-ind" aria-label="Industry"></select><select id="f-sz" aria-label="MSCI ACWI size"><option value="">ACWI size: all</option><option value="100">Top 100</option><option value="200">Top 200</option><option value="300">Top 300</option><option value="over">Beyond 300</option></select>
       <select id="f-v" aria-label="Trend"><option value="">Trend: all</option><option>Bullish</option><option>Neutral</option><option>Bearish</option></select>
       <select id="f-s" aria-label="40-week"><option value="">40-week: all</option><option value="rising">Rising</option><option value="flat">Flat</option><option value="falling">Falling</option></select>
       <select id="f-rs" aria-label="Relative trend"><option value="">Relative trend: all</option><option>Outperform</option><option>Underperform</option></select>
@@ -464,11 +465,11 @@ const VO = {"Bullish": 0, "Neutral+": 1, "Neutral": 2, "Neutral-": 3, "Bearish_L
 const key = (r, k) => k === "v" ? (VO[r.v] ?? 9) : k === "s" ? (SO[r.s] ?? 9) : k === "rs" ? (RO[r.rs] ?? 9) : r[k];
 const sizeTier = r => r.ark == null ? null : r.ark <= 100 ? "Top 100" : r.ark <= 200 ? "Top 200" : r.ark <= 300 ? "Top 300" : "Beyond 300";
 const sizeCell = r => { const t = sizeTier(r); return `<td class="c" title="${r.ark ? `Rank ${r.ark} by weight in the MSCI ACWI` : "No MSCI ACWI weight in the master list"}">${t ? (t === "Beyond 300" ? `<span class="dim" style="font-size:11px">&gt; 300</span>` : `<span class="pill sm" style="background:${t === "Top 100" ? "var(--navy)" : t === "Top 200" ? "var(--blueb)" : "#8A97B0"};color:#fff;min-width:0;padding:2px 7px;font-size:11px">${t}</span>`) : `<span class="dim">–</span>`}</td>`; };
-const trow = (r, kind) => `<tr class="rowc" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ Equity$/, ""))}</span>${tags(r)}</td><td class="wrap">${esc(r.z)}</td><td class="wrap">${esc(r.se)}</td>${kind === "l" ? sizeCell(r) : ""}
+const trow = (r, kind) => `<tr class="rowc" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ Equity$/, ""))}</span>${tags(r)}</td><td class="wrap">${esc(r.z)}</td><td class="wrap">${esc(r.se)}</td>${kind === "l" || !kind ? sizeCell(r) : ""}
   <td class="c">${badge(SLO, r.s)}</td><td class="r ${cls(r.vs40)}">${pct(r.vs40)}</td><td class="r ${cls(r.c13)}">${pct(r.c13)}</td><td class="r ${cls(r.c52)}">${pct(r.c52)}</td><td class="r ${r.fh != null && r.fh >= -0.05 ? "pos" : ""}">${pct(r.fh)}</td>
   <td class="c">${badge(REL, r.rs)}</td><td class="r ${cls(r.rs13)}">${pct(r.rs13)}</td><td class="c">${pill(r.v)}</td>${kind === "f" ? `<td class="c">${actBtn(r, "sell", "Sell")}</td><td class="c">${actBtn(r, "inc", "Increase")}</td>` : `<td class="c">${stars(r)}</td>` + (kind === "l" ? `<td class="c">${r.foc ? `<span class="dim" style="font-size:11.5px">in Focus List</span>` : actBtn(r, "buy", "Buy")}</td>` : "")}</tr>`;
-const thead = (st, kind) => `<thead><tr class="grp"><th colspan="${kind === "l" ? 4 : 3}"></th><th colspan="5"><span style="background:var(--navy)">Absolute momentum</span></th><th colspan="2"><span style="background:var(--orange)">vs zone benchmark</span></th><th><span style="background:var(--blueb)">Verdict</span></th><th colspan="${kind === "s" || !kind ? 1 : 2}">${kind === "f" || kind === "l" ? `<span style="background:var(--orange)">Decision</span>` : ""}</th></tr>
-  <tr>${COLS.map(([k, l, c], i) => `<th class="sort ${c}" data-k="${k}" tabindex="0">${l}${st && st.key === k ? `<span class="ar">${st.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>` + (kind === "l" && i === 2 ? `<th class="c lsz sort" tabindex="0" title="Rank by weight (free-float size) in the MSCI ACWI, from the master list – click to sort">ACWI size${LF.sort === "size" ? '<span class="ar">▲</span>' : LF.sort === "sizer" ? '<span class="ar">▼</span>' : ""}</th>` : "")).join("")}${kind === "f" ? `<th class="c">Sell</th><th class="c">Increase</th>` : `<th class="c" title="My short list: one, two or three stars">★ / ★★ / ★★★</th>` + (kind === "l" ? `<th class="c">Buy</th>` : "")}</tr></thead>`;
+const thead = (st, kind) => `<thead><tr class="grp"><th colspan="${kind === "l" || !kind ? 4 : 3}"></th><th colspan="5"><span style="background:var(--navy)">Absolute momentum</span></th><th colspan="2"><span style="background:var(--orange)">vs zone benchmark</span></th><th><span style="background:var(--blueb)">Verdict</span></th><th colspan="${kind === "s" || !kind ? 1 : 2}">${kind === "f" || kind === "l" ? `<span style="background:var(--orange)">Decision</span>` : ""}</th></tr>
+  <tr>${COLS.map(([k, l, c], i) => `<th class="sort ${c}" data-k="${k}" tabindex="0">${l}${st && st.key === k ? `<span class="ar">${st.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>` + (kind === "l" && i === 2 ? `<th class="c lsz sort" tabindex="0" title="Rank by weight (free-float size) in the MSCI ACWI, from the master list – click to sort">ACWI size${LF.sort === "size" ? '<span class="ar">▲</span>' : LF.sort === "sizer" ? '<span class="ar">▼</span>' : ""}</th>` : !kind && i === 2 ? `<th class="sort c" data-k="ark" tabindex="0" title="Rank by weight (free-float size) in the MSCI ACWI, from the master list – click to sort">ACWI size${st && st.key === "ark" ? `<span class="ar">${st.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>` : "")).join("")}${kind === "f" ? `<th class="c">Sell</th><th class="c">Increase</th>` : `<th class="c" title="My short list: one, two or three stars">★ / ★★ / ★★★</th>` + (kind === "l" ? `<th class="c">Buy</th>` : "")}</tr></thead>`;
 
 /* focus list */
 const fs = F.slice().sort((a, b) => (VO[b.v] ?? -1) - (VO[a.v] ?? -1) || (RO[b.rs] ?? -1) - (RO[a.rs] ?? -1) || (a.rs13 ?? 9) - (b.rs13 ?? 9));
@@ -724,7 +725,7 @@ let m0 = "master"; try { if (localStorage.getItem("syz-masterlist-mode") === "fo
 setMode(m0);
 
 /* screen */
-const st = { q: "", g: "", se: "", ind: "", v: "", s: "", rs: "", list: "", key: "", dir: 1, n: 100, preset: "" };
+const st = { q: "", g: "", se: "", ind: "", sz: "", v: "", s: "", rs: "", list: "", key: "", dir: 1, n: 100, preset: "" };
 $("f-zone").innerHTML = `<option value="">Zone: all</option>` + G.filter(g => R.some(r => r.g === g)).map(g => `<option>${esc(g)}</option>`).join("");
 $("f-sector").innerHTML = `<option value="">Sector: all</option>` + D.sectors.map(s => `<option>${esc(s)}</option>`).join("");
 function indOptions() {                              // industries of the chosen sector (all industries when no sector is chosen)
@@ -738,24 +739,24 @@ const preNote = { "": "", lead: "Leaders: Bullish, rising 40-week average, Outpe
 function drawS() {
   $("s-presets").innerHTML = PRE.map(([k, l]) => `<button class="chip" data-p="${k}" aria-pressed="${st.preset === k}">${l}</button>`).join("");
   const q = st.q.trim().toLowerCase();
-  let rows = R.filter(r => (!q || (r.n + " " + r.t).toLowerCase().includes(q)) && (!st.g || r.g === st.g) && (!st.se || r.se === st.se) && (!st.ind || r.ind === st.ind) && (!st.v || fam(r.v) === st.v) && (!st.s || r.s === st.s) && (!st.rs || r.rs === st.rs)
+  let rows = R.filter(r => (!q || (r.n + " " + r.t).toLowerCase().includes(q)) && (!st.g || r.g === st.g) && (!st.se || r.se === st.se) && (!st.ind || r.ind === st.ind) && (!st.sz || (st.sz === "over" ? r.ark != null && r.ark > 300 : r.ark != null && r.ark <= +st.sz)) && (!st.v || fam(r.v) === st.v) && (!st.s || r.s === st.s) && (!st.rs || r.rs === st.rs)
     && (!st.list || (st.list === "mine" ? FL.has(r.t) : st.list === "mine2" ? FL.get(r.t) >= 2 : st.list === "mine3" ? FL.get(r.t) === 3 : r[st.list])) && (!st.preset || (hasV(r.v) && preF[st.preset](r))));
   if (st.key) { const k = st.key; rows = rows.slice().sort((a, b) => { const x = key(a, k), y = key(b, k); if (x == null) return 1; if (y == null) return -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * st.dir; }); }
   else rows = rows.slice().sort((a, b) => (VO[a.v] ?? 9) - (VO[b.v] ?? 9) || (RO[a.rs] ?? 9) - (RO[b.rs] ?? 9) || (b.rs13 ?? -9) - (a.rs13 ?? -9));
-  $("s-table").innerHTML = thead(st) + "<tbody>" + (rows.slice(0, st.n).map(r => trow(r)).join("") || `<tr><td colspan="12" class="dim">No stock matches.</td></tr>`) + "</tbody>";
+  $("s-table").innerHTML = thead(st) + "<tbody>" + (rows.slice(0, st.n).map(r => trow(r)).join("") || `<tr><td colspan="13" class="dim">No stock matches.</td></tr>`) + "</tbody>";
   curRows = rows;
   $("s-count").textContent = `${rows.length} of ${R.length} stocks`;
   $("s-more").hidden = rows.length <= st.n; $("s-more").textContent = `Show more (${Math.min(st.n, rows.length)} of ${rows.length})`;
   $("s-note").textContent = preNote[st.preset] + " Default order: trend verdict, relative trend, relative strength over 13 weeks. vs 52w high in green when within 5%. −1w: last weekly close one week before the others (market calendar). Focus and Satellite: Syz lists, shown for information, not part of the verdict.";
 }
 const bind = (id, k) => $(id).onchange = e => { st[k] = e.target.value; st.n = 100; drawS(); };
-bind("f-zone", "g"); $("f-sector").onchange = e => { st.se = e.target.value; indOptions(); st.n = 100; drawS(); }; bind("f-ind", "ind"); bind("f-v", "v"); bind("f-s", "s"); bind("f-rs", "rs"); bind("f-list", "list");
+bind("f-zone", "g"); $("f-sector").onchange = e => { st.se = e.target.value; indOptions(); st.n = 100; drawS(); }; bind("f-ind", "ind"); bind("f-sz", "sz"); bind("f-v", "v"); bind("f-s", "s"); bind("f-rs", "rs"); bind("f-list", "list");
 $("q").oninput = e => { st.q = e.target.value; st.n = 100; drawS(); };
 $("s-presets").onclick = e => { const b = e.target.closest(".chip"); if (b) { st.preset = b.dataset.p; st.n = 100; drawS(); } };
-$("s-table").onclick = e => { if (flagClick(e)) return; const tr = e.target.closest("tr.rowc"); if (tr) { openChart(tr.dataset.t, curRows); return; } const th = e.target.closest("th.sort"); if (!th) return; const k = th.dataset.k; st.dir = st.key === k ? -st.dir : (["n", "g", "se", "s", "rs", "v"].includes(k) ? 1 : -1); st.key = k; drawS(); };
+$("s-table").onclick = e => { if (flagClick(e)) return; const tr = e.target.closest("tr.rowc"); if (tr) { openChart(tr.dataset.t, curRows); return; } const th = e.target.closest("th.sort"); if (!th) return; const k = th.dataset.k; st.dir = st.key === k ? -st.dir : (["n", "g", "se", "s", "rs", "v", "ark"].includes(k) ? 1 : -1); st.key = k; drawS(); };
 $("s-more").onclick = () => { st.n += 200; drawS(); };
-$("s-reset").onclick = () => { Object.assign(st, { q: "", g: "", se: "", v: "", s: "", rs: "", list: "", key: "", dir: 1, n: 100, preset: "" });
-  ["q", "f-zone", "f-sector", "f-v", "f-s", "f-rs", "f-list"].forEach(id => $(id).value = ""); st.ind = ""; indOptions(); $("s-area").hidden = true; $("s-msg").textContent = ""; drawS(); };
+$("s-reset").onclick = () => { Object.assign(st, { q: "", g: "", se: "", sz: "", v: "", s: "", rs: "", list: "", key: "", dir: 1, n: 100, preset: "" });
+  ["q", "f-zone", "f-sector", "f-sz", "f-v", "f-s", "f-rs", "f-list"].forEach(id => $(id).value = ""); st.ind = ""; indOptions(); $("s-area").hidden = true; $("s-msg").textContent = ""; drawS(); };
 $("s-copy").onclick = async () => {                    // the whole filtered list, in the order shown, one Bloomberg ticker per line
   const txt = curRows.map(r => r.t).join("\n"), n = curRows.length, done = how => { $("s-msg").textContent = `${n} ticker${n === 1 ? "" : "s"} copied${how}`; setTimeout(() => $("s-msg").textContent = "", 4000); };
   if (!n) { $("s-msg").textContent = "No stock in the list"; return; }
