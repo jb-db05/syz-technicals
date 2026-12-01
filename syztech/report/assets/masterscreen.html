@@ -314,12 +314,17 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
     <p class="note" id="s-note"></p>
   </section>
   <section id="mylist" data-mode="master">
-    <div class="sh"><span class="k">My short list</span><h2 id="l-title"></h2><p>The companies you flagged in the screen, three stars first, then two, then one. Click a lit star again to remove a company. Buy sends a company to the Focus List workspace as a proposed purchase. The list is kept in this browser. MSCI ACWI size: rank by weight (free-float size) in the MSCI ACWI, from the weight column of the master list – Top 100, Top 200, Top 300 or beyond.</p></div>
+    <div class="sh"><span class="k">My short list</span><h2 id="l-title"></h2><p>The companies you flagged in the screen, three stars first, then two, then one. Click a lit star again to remove a company. Buy sends a company to the Focus List workspace as a proposed purchase. The list is kept in this browser. MSCI ACWI size: rank by weight (free-float size) in the MSCI ACWI, from the weight column of the master list – Top 100, Top 200, Top 300 or beyond. Filter by zone, sector and size (Top 200 includes the top 100); sort by size from the menu or by clicking the column header.</p></div>
     <h3 id="x-title" style="font-size:16px;margin:0 0 8px"></h3>
     <div class="tw" style="margin-bottom:18px"><table class="t mx" id="x-table"></table></div>
     <div class="tools"><button class="chip" id="l-copy" type="button">Copy Bloomberg tickers</button><button class="chip" id="l-dl" type="button">Download the short list</button><button class="chip" id="l-clear" type="button">Clear the short list</button>
       <span id="l-msg" class="pos" style="font-size:13px;font-weight:700" role="status"></span></div>
     <textarea id="l-area" hidden readonly aria-label="Bloomberg tickers of the short list" style="width:100%;height:120px;margin-bottom:10px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);color:var(--ink)"></textarea>
+    <div class="tools" id="l-filters" role="group" aria-label="Filter and sort My short list" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px">
+      <select id="lf-z" aria-label="Zone"></select><select id="lf-se" aria-label="Sector"></select>
+      <select id="lf-sz" aria-label="MSCI ACWI size"><option value="">All sizes</option><option value="100">Top 100</option><option value="200">Top 200</option><option value="300">Top 300</option><option value="over">Beyond 300</option><option value="none">No ACWI weight</option></select>
+      <select id="lf-sort" aria-label="Sort"><option value="stars">Sort: stars, then trend</option><option value="size">Sort: ACWI size, largest first</option><option value="sizer">Sort: ACWI size, smallest first</option></select>
+      <button class="chip" id="lf-reset" type="button">All</button><span id="lf-n" class="dim" style="font-size:13px"></span></div>
     <div class="tw"><table class="t" id="l-table"></table></div>
   </section>
   <section id="focus" data-mode="focus">
@@ -462,7 +467,7 @@ const trow = (r, kind) => `<tr class="rowc" data-t="${esc(r.t)}" tabindex="0"><t
   <td class="c">${badge(SLO, r.s)}</td><td class="r ${cls(r.vs40)}">${pct(r.vs40)}</td><td class="r ${cls(r.c13)}">${pct(r.c13)}</td><td class="r ${cls(r.c52)}">${pct(r.c52)}</td><td class="r ${r.fh != null && r.fh >= -0.05 ? "pos" : ""}">${pct(r.fh)}</td>
   <td class="c">${badge(REL, r.rs)}</td><td class="r ${cls(r.rs13)}">${pct(r.rs13)}</td><td class="c">${pill(r.v)}</td>${kind === "f" ? `<td class="c">${actBtn(r, "sell", "Sell")}</td><td class="c">${actBtn(r, "inc", "Increase")}</td>` : `<td class="c">${stars(r)}</td>` + (kind === "l" ? `<td class="c">${r.foc ? `<span class="dim" style="font-size:11.5px">in Focus List</span>` : actBtn(r, "buy", "Buy")}</td>` : "")}</tr>`;
 const thead = (st, kind) => `<thead><tr class="grp"><th colspan="${kind === "l" ? 4 : 3}"></th><th colspan="5"><span style="background:var(--navy)">Absolute momentum</span></th><th colspan="2"><span style="background:var(--orange)">vs zone benchmark</span></th><th><span style="background:var(--blueb)">Verdict</span></th><th colspan="${kind === "s" || !kind ? 1 : 2}">${kind === "f" || kind === "l" ? `<span style="background:var(--orange)">Decision</span>` : ""}</th></tr>
-  <tr>${COLS.map(([k, l, c], i) => `<th class="sort ${c}" data-k="${k}" tabindex="0">${l}${st && st.key === k ? `<span class="ar">${st.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>` + (kind === "l" && i === 2 ? `<th class="c" title="Rank by weight (free-float size) in the MSCI ACWI, from the master list">ACWI size</th>` : "")).join("")}${kind === "f" ? `<th class="c">Sell</th><th class="c">Increase</th>` : `<th class="c" title="My short list: one, two or three stars">★ / ★★ / ★★★</th>` + (kind === "l" ? `<th class="c">Buy</th>` : "")}</tr></thead>`;
+  <tr>${COLS.map(([k, l, c], i) => `<th class="sort ${c}" data-k="${k}" tabindex="0">${l}${st && st.key === k ? `<span class="ar">${st.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>` + (kind === "l" && i === 2 ? `<th class="c lsz sort" tabindex="0" title="Rank by weight (free-float size) in the MSCI ACWI, from the master list – click to sort">ACWI size${LF.sort === "size" ? '<span class="ar">▲</span>' : LF.sort === "sizer" ? '<span class="ar">▼</span>' : ""}</th>` : "")).join("")}${kind === "f" ? `<th class="c">Sell</th><th class="c">Increase</th>` : `<th class="c" title="My short list: one, two or three stars">★ / ★★ / ★★★</th>` + (kind === "l" ? `<th class="c">Buy</th>` : "")}</tr></thead>`;
 
 /* focus list */
 const fs = F.slice().sort((a, b) => (VO[b.v] ?? -1) - (VO[a.v] ?? -1) || (RO[b.rs] ?? -1) - (RO[a.rs] ?? -1) || (a.rs13 ?? 9) - (b.rs13 ?? 9));
@@ -542,17 +547,36 @@ function setFlag(t, n) {                            // click the lit star again 
   document.querySelectorAll(`button.flag[data-f="${CSS.escape(t)}"]`).forEach(b => b.setAttribute("aria-pressed", FL.get(t) === +b.dataset.n));
   drawL(); if (st.list.startsWith("mine")) drawS(); if ($("lb").open) showChart(); }
 function flagClick(e) { const b = e.target.closest("button.flag"); if (!b) return false; e.stopPropagation(); setFlag(b.dataset.f, +b.dataset.n); return true; }
-let myRows = [];
+let myRows = [], allMine = [];
+const LFK = "syz-masterlist-lfilter";
+let LF = { z: "", se: "", sz: "", sort: "stars" };
+try { Object.assign(LF, JSON.parse(localStorage.getItem(LFK) || "{}")); } catch (e) {}
+const sizeOk = r => !LF.sz || (LF.sz === "none" ? r.ark == null : LF.sz === "over" ? r.ark != null && r.ark > 300 : r.ark != null && r.ark <= +LF.sz);
 function drawL() {
-  myRows = R.filter(r => FL.has(r.t)).sort((a, b) => FL.get(b.t) - FL.get(a.t) || (VO[a.v] ?? 9) - (VO[b.v] ?? 9) || (RO[a.rs] ?? 9) - (RO[b.rs] ?? 9) || (b.rs13 ?? -9) - (a.rs13 ?? -9));
-  const n = myRows.length, okm = myRows.filter(r => hasV(r.v));
-  const n3 = myRows.filter(r => FL.get(r.t) === 3).length, n2 = myRows.filter(r => FL.get(r.t) === 2).length;
+  const byStars = (a, b) => FL.get(b.t) - FL.get(a.t) || (VO[a.v] ?? 9) - (VO[b.v] ?? 9) || (RO[a.rs] ?? 9) - (RO[b.rs] ?? 9) || (b.rs13 ?? -9) - (a.rs13 ?? -9);
+  const bySize = d => (a, b) => (a.ark == null) - (b.ark == null) || d * ((a.ark ?? 0) - (b.ark ?? 0)) || byStars(a, b);
+  allMine = R.filter(r => FL.has(r.t));
+  // filter lists: zones and sectors present in the short list
+  const opt = (id, all, vals, cur) => { $(id).innerHTML = `<option value="">${all}</option>` + vals.map(v => `<option${v === cur ? " selected" : ""}>${esc(v)}</option>`).join(""); };
+  const zs = [...new Set(allMine.map(r => r.z))].sort(), ss = [...new Set(allMine.map(r => r.se))].sort();
+  if (LF.z && !zs.includes(LF.z)) LF.z = ""; if (LF.se && !ss.includes(LF.se)) LF.se = "";
+  opt("lf-z", "All zones", zs, LF.z); opt("lf-se", "All sectors", ss, LF.se); $("lf-sz").value = LF.sz; $("lf-sort").value = LF.sort;
+  myRows = allMine.filter(r => (!LF.z || r.z === LF.z) && (!LF.se || r.se === LF.se) && sizeOk(r))
+    .sort(LF.sort === "size" ? bySize(1) : LF.sort === "sizer" ? bySize(-1) : byStars);
+  const filtered = LF.z || LF.se || LF.sz;
+  $("lf-n").textContent = filtered ? `${myRows.length} of ${allMine.length} shown – copy and download take the names shown` : "";
+  try { localStorage.setItem(LFK, JSON.stringify(LF)); } catch (e) {}
+  const n = allMine.length, okm = allMine.filter(r => hasV(r.v));
+  const n3 = allMine.filter(r => FL.get(r.t) === 3).length, n2 = allMine.filter(r => FL.get(r.t) === 2).length;
   $("l-title").textContent = n ? `${n} compan${n === 1 ? "y" : "ies"} flagged – ${n3} with three stars, ${n2} with two, ${n - n2 - n3} with one: ${okm.filter(isB).length} Bullish, ${okm.filter(isBe).length} Bearish, ${okm.filter(isO).length} Outperform` : "No company flagged yet";
-  $("l-table").innerHTML = thead(null, "l") + "<tbody>" + (myRows.map(r => trow(r, "l")).join("") || `<tr><td colspan="14" class="dim">Click ★, ★★ or ★★★ at the right of a row in the screen to add a company here.</td></tr>`) + "</tbody>";
+  $("l-table").innerHTML = thead(null, "l") + "<tbody>" + (myRows.map(r => trow(r, "l")).join("") || `<tr><td colspan="14" class="dim">${n ? "No company in the short list matches these filters." : "Click ★, ★★ or ★★★ at the right of a row in the screen to add a company here."}</td></tr>`) + "</tbody>";
   drawX(); if (typeof drawFocusWork === "function") drawFocusWork();
   const c = document.querySelector('nav.sec a[href="#mylist"]'); if (c) c.textContent = `My short list${n ? " (" + n + ")" : ""}`;
 }
-$("l-table").onclick = e => { if (flagClick(e) || actClick(e)) return; const tr = e.target.closest("tr.rowc"); if (tr) openChart(tr.dataset.t, myRows); };
+["lf-z", "lf-se", "lf-sz", "lf-sort"].forEach(id => $(id).onchange = () => { LF.z = $("lf-z").value; LF.se = $("lf-se").value; LF.sz = $("lf-sz").value; LF.sort = $("lf-sort").value; drawL(); });
+$("lf-reset").onclick = () => { LF = { z: "", se: "", sz: "", sort: "stars" }; drawL(); };
+$("l-table").onclick = e => { const th = e.target.closest("th.lsz"); if (th) { LF.sort = LF.sort === "size" ? "sizer" : "size"; drawL(); return; }
+  if (flagClick(e) || actClick(e)) return; const tr = e.target.closest("tr.rowc"); if (tr) openChart(tr.dataset.t, myRows); };
 async function copyTickers(rows, msg, area) { const txt = rows.map(r => r.t).join("\n"), n = rows.length, done = () => { $(msg).textContent = `${n} ticker${n === 1 ? "" : "s"} copied`; setTimeout(() => $(msg).textContent = "", 4000); };
   if (!n) { $(msg).textContent = "No stock in the list"; return; }
   try { await navigator.clipboard.writeText(txt); $(area).hidden = true; done(); return; } catch (e) {}
