@@ -257,6 +257,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
 .more { margin: 10px 0 0; text-align: center } .more button { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 16px; cursor: pointer; font-weight: 700 }
 @media (max-width: 900px) { .kp { grid-template-columns: minmax(0, 1fr) } }
 #l-table { font-size: 12px } #l-table th, #l-table td { padding-left: 4px; padding-right: 4px } #l-table td.wrap { white-space: normal } #l-table td.nm { min-width: 140px } #l-table .pill.sm { min-width: 0 }
+#f-ind { max-width: min(280px, 100%); text-overflow: ellipsis } .tools select { max-width: 100% }
 </style>
 <header class="mast">
   <div class="wrap">
@@ -298,7 +299,7 @@ td.nm { white-space: normal; min-width: 170px } td.wrap { white-space: normal; f
     <div class="tools" id="s-presets" role="group" aria-label="Preset screens"></div>
     <div class="tools">
       <input id="q" type="search" placeholder="Search a stock or ticker" aria-label="Search">
-      <select id="f-zone" aria-label="Zone"></select><select id="f-sector" aria-label="Sector"></select>
+      <select id="f-zone" aria-label="Zone"></select><select id="f-sector" aria-label="Sector"></select><select id="f-ind" aria-label="Industry"></select>
       <select id="f-v" aria-label="Trend"><option value="">Trend: all</option><option>Bullish</option><option>Neutral</option><option>Bearish</option></select>
       <select id="f-s" aria-label="40-week"><option value="">40-week: all</option><option value="rising">Rising</option><option value="flat">Flat</option><option value="falling">Falling</option></select>
       <select id="f-rs" aria-label="Relative trend"><option value="">Relative trend: all</option><option>Outperform</option><option>Underperform</option></select>
@@ -723,16 +724,21 @@ let m0 = "master"; try { if (localStorage.getItem("syz-masterlist-mode") === "fo
 setMode(m0);
 
 /* screen */
-const st = { q: "", g: "", se: "", v: "", s: "", rs: "", list: "", key: "", dir: 1, n: 100, preset: "" };
+const st = { q: "", g: "", se: "", ind: "", v: "", s: "", rs: "", list: "", key: "", dir: 1, n: 100, preset: "" };
 $("f-zone").innerHTML = `<option value="">Zone: all</option>` + G.filter(g => R.some(r => r.g === g)).map(g => `<option>${esc(g)}</option>`).join("");
 $("f-sector").innerHTML = `<option value="">Sector: all</option>` + D.sectors.map(s => `<option>${esc(s)}</option>`).join("");
+function indOptions() {                              // industries of the chosen sector (all industries when no sector is chosen)
+  const inds = [...new Set(R.filter(r => r.ind && (!st.se || r.se === st.se)).map(r => r.ind))].sort();
+  if (st.ind && !inds.includes(st.ind)) st.ind = "";
+  $("f-ind").innerHTML = `<option value="">Industry: all</option>` + inds.map(x => `<option${x === st.ind ? " selected" : ""}>${esc(x)}</option>`).join(""); }
+indOptions();
 const PRE = [["", "All stocks"], ["lead", `Leaders ${lead.length}`], ["improve", "Improving"], ["weak", "Losing ground"], ["lag", `Laggards ${lag.length}`]];
 const preF = { lead: r => isB(r) && isR(r) && isO(r), lag: r => isBe(r) && r.rs === "Underperform", improve: r => fam(r.v) === "Neutral" && isO(r) && (r.rs13 ?? -1) > 0, weak: r => isB(r) && r.rs === "Underperform" && (r.rs13 ?? 1) < 0 };
 const preNote = { "": "", lead: "Leaders: Bullish, rising 40-week average, Outperform.", lag: "Laggards: Bearish and Underperform.", improve: "Improving: Neutral verdict, Outperform, relative strength up over 13 weeks.", weak: "Losing ground: Bullish but Underperform, with relative strength down over 13 weeks." };
 function drawS() {
   $("s-presets").innerHTML = PRE.map(([k, l]) => `<button class="chip" data-p="${k}" aria-pressed="${st.preset === k}">${l}</button>`).join("");
   const q = st.q.trim().toLowerCase();
-  let rows = R.filter(r => (!q || (r.n + " " + r.t).toLowerCase().includes(q)) && (!st.g || r.g === st.g) && (!st.se || r.se === st.se) && (!st.v || fam(r.v) === st.v) && (!st.s || r.s === st.s) && (!st.rs || r.rs === st.rs)
+  let rows = R.filter(r => (!q || (r.n + " " + r.t).toLowerCase().includes(q)) && (!st.g || r.g === st.g) && (!st.se || r.se === st.se) && (!st.ind || r.ind === st.ind) && (!st.v || fam(r.v) === st.v) && (!st.s || r.s === st.s) && (!st.rs || r.rs === st.rs)
     && (!st.list || (st.list === "mine" ? FL.has(r.t) : st.list === "mine2" ? FL.get(r.t) >= 2 : st.list === "mine3" ? FL.get(r.t) === 3 : r[st.list])) && (!st.preset || (hasV(r.v) && preF[st.preset](r))));
   if (st.key) { const k = st.key; rows = rows.slice().sort((a, b) => { const x = key(a, k), y = key(b, k); if (x == null) return 1; if (y == null) return -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * st.dir; }); }
   else rows = rows.slice().sort((a, b) => (VO[a.v] ?? 9) - (VO[b.v] ?? 9) || (RO[a.rs] ?? 9) - (RO[b.rs] ?? 9) || (b.rs13 ?? -9) - (a.rs13 ?? -9));
@@ -743,13 +749,13 @@ function drawS() {
   $("s-note").textContent = preNote[st.preset] + " Default order: trend verdict, relative trend, relative strength over 13 weeks. vs 52w high in green when within 5%. −1w: last weekly close one week before the others (market calendar). Focus and Satellite: Syz lists, shown for information, not part of the verdict.";
 }
 const bind = (id, k) => $(id).onchange = e => { st[k] = e.target.value; st.n = 100; drawS(); };
-bind("f-zone", "g"); bind("f-sector", "se"); bind("f-v", "v"); bind("f-s", "s"); bind("f-rs", "rs"); bind("f-list", "list");
+bind("f-zone", "g"); $("f-sector").onchange = e => { st.se = e.target.value; indOptions(); st.n = 100; drawS(); }; bind("f-ind", "ind"); bind("f-v", "v"); bind("f-s", "s"); bind("f-rs", "rs"); bind("f-list", "list");
 $("q").oninput = e => { st.q = e.target.value; st.n = 100; drawS(); };
 $("s-presets").onclick = e => { const b = e.target.closest(".chip"); if (b) { st.preset = b.dataset.p; st.n = 100; drawS(); } };
 $("s-table").onclick = e => { if (flagClick(e)) return; const tr = e.target.closest("tr.rowc"); if (tr) { openChart(tr.dataset.t, curRows); return; } const th = e.target.closest("th.sort"); if (!th) return; const k = th.dataset.k; st.dir = st.key === k ? -st.dir : (["n", "g", "se", "s", "rs", "v"].includes(k) ? 1 : -1); st.key = k; drawS(); };
 $("s-more").onclick = () => { st.n += 200; drawS(); };
 $("s-reset").onclick = () => { Object.assign(st, { q: "", g: "", se: "", v: "", s: "", rs: "", list: "", key: "", dir: 1, n: 100, preset: "" });
-  ["q", "f-zone", "f-sector", "f-v", "f-s", "f-rs", "f-list"].forEach(id => $(id).value = ""); $("s-area").hidden = true; $("s-msg").textContent = ""; drawS(); };
+  ["q", "f-zone", "f-sector", "f-v", "f-s", "f-rs", "f-list"].forEach(id => $(id).value = ""); st.ind = ""; indOptions(); $("s-area").hidden = true; $("s-msg").textContent = ""; drawS(); };
 $("s-copy").onclick = async () => {                    // the whole filtered list, in the order shown, one Bloomberg ticker per line
   const txt = curRows.map(r => r.t).join("\n"), n = curRows.length, done = how => { $("s-msg").textContent = `${n} ticker${n === 1 ? "" : "s"} copied${how}`; setTimeout(() => $("s-msg").textContent = "", 4000); };
   if (!n) { $("s-msg").textContent = "No stock in the list"; return; }
@@ -758,7 +764,7 @@ $("s-copy").onclick = async () => {                    // the whole filtered lis
   try { if (document.execCommand("copy")) { a.hidden = true; done(""); return; } } catch (e) {}
   $("s-msg").textContent = `${n} tickers selected below – press Ctrl+C (Cmd+C on a Mac)`;
 };
-const jump = (g, se) => { st.g = g || ""; st.se = se || ""; st.preset = ""; $("f-zone").value = st.g; $("f-sector").value = st.se; st.n = 100; drawS(); $("screen").scrollIntoView({ behavior: "smooth", block: "start" }); };
+const jump = (g, se) => { st.g = g || ""; st.se = se || ""; st.ind = ""; indOptions(); st.preset = ""; $("f-zone").value = st.g; $("f-sector").value = st.se; st.n = 100; drawS(); $("screen").scrollIntoView({ behavior: "smooth", block: "start" }); };
 $("z-table").onclick = e => { const tr = e.target.closest("tr.click"); if (tr) jump(tr.dataset.g, ""); };
 $("h-table").onclick = e => { const c = e.target.closest("td.c2[data-s]"); if (c) jump(c.dataset.g, c.dataset.s); };
 $("s-title").textContent = `${lead.length} leaders and ${lag.length} laggards among ${ok.length} stocks`;

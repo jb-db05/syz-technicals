@@ -34,6 +34,19 @@ def focus_list(path: Path = FOCUS_FILE) -> list[str] | None:
     return [ln.strip() for ln in Path(path).read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
 
 
+# the master list cuts GICS industry names at 30 characters: the full GICS names, so one industry is one entry
+INDUSTRY_FULL = {"Consumer Staples Distribution": "Consumer Staples Distribution & Retail",
+                 "Diversified Telecommunication": "Diversified Telecommunication Services",
+                 "Electronic Equipment, Instrume": "Electronic Equipment, Instruments & Components",
+                 "Health Care Equipment & Suppli": "Health Care Equipment & Supplies",
+                 "Health Care Providers & Servic": "Health Care Providers & Services",
+                 "Independent Power and Renewabl": "Independent Power and Renewable Electricity Producers",
+                 "Real Estate Management & Devel": "Real Estate Management & Development",
+                 "Semiconductors & Semiconductor": "Semiconductors & Semiconductor Equipment",
+                 "Technology Hardware, Storage &": "Technology Hardware, Storage & Peripherals",
+                 "Textiles, Apparel & Luxury Goo": "Textiles, Apparel & Luxury Goods",
+                 "Trading Companies & Distributo": "Trading Companies & Distributors",
+                 "Wireless Telecommunication Ser": "Wireless Telecommunication Services"}
 TICKER_FIX = {"ETISALATUH Equity": "ETISALAT UH Equity", "GFNORTEOMM Equity": "GFNORTEO MM Equity"}
 GROUPS = [("US & Canada", ["United States", "Canada"]), ("Europe ex-CH", ["Europe ex-CH"]), ("Switzerland", ["Switzerland"]),
           ("Japan", ["Japan"]), ("Developed Pacific", ["Developed Pacific"]), ("Emerging Markets", ["Emerging Markets"])]
@@ -109,7 +122,7 @@ def build_screen(prices_dir="data/prices_masterlist", universe="data/universe_ma
     rows = []
     for r in u[u.asset_class == "equity"].itertuples():
         w = W.get(r.ticker)
-        base = dict(ticker=r.ticker, name=r.name, zone=r.zone, country=r.country, sector=r.sector or "Not classified", industry=r.industry,
+        base = dict(ticker=r.ticker, name=r.name, zone=r.zone, country=r.country, sector=r.sector or "Not classified", industry=INDUSTRY_FULL.get(str(r.industry).strip(), str(r.industry).strip()),
                     satellite=str(r.satellite).strip().lower() == "yes", focus=str(r.focus).strip().lower() == "yes",
                     bench=r.bench_name, currency=r.currency, acwi=acwi.get(r.ticker))
         if w is None or not len(w):
