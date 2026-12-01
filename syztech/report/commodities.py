@@ -21,8 +21,7 @@ from PIL import Image
 from ..charts.deck_chart import deck_chart
 from ..indicators.rs import relative_strength
 from ..io.bloomberg_prices import load_prices
-from ..trend.weekly import evaluate_weekly, relative_weekly
-from .masterscreen import week_key
+from ..trend.weekly import evaluate_weekly, relative_weekly, week_key
 from .sectorstyle import rotation_points
 from .thematic import read
 from .weekly import VLABEL

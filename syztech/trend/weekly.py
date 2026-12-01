@@ -85,3 +85,13 @@ def relative_weekly(w: pd.Series, bw: pd.Series) -> dict:
     st = "Outperform" if c > 0 else "Underperform" if c < 0 else "Neutral"
     return {"rel_state": st, "rel_rule": {"Outperform": "rs_ma40w_rising", "Underperform": "rs_ma40w_falling", "Neutral": "rs_ma40w_unchanged"}[st],
             "rel_missing": None}
+
+
+def week_key(s: pd.Series) -> pd.Series:
+    """Index every weekly close on the Friday of its ISO week (last close kept if a week has two)."""
+    s = s.dropna()
+    if not len(s):
+        return s
+    fri = s.index - pd.to_timedelta(s.index.dayofweek, unit="D") + pd.Timedelta(days=4)
+    out = pd.Series(s.to_numpy(), index=fri)
+    return out[~out.index.duplicated(keep="last")].sort_index()
