@@ -169,3 +169,11 @@ SE_CFTC_GOLD,,,CFTC gold net non-commercial positions,Sentiment,Positioning,W,0,
 PCUSEQTR Index,PCUSEQTR Index,,CBOE equity put/call ratio,Sentiment,Options,,2,confirm ticker
 SE_PC_TOTAL,,,CBOE total put/call ratio,Sentiment,Options,,2,ticker needed (deck slide 162)
 SE_FIN_STRESS,,,Financial stress index (deck slide 164),Sentiment,Stress,,2,ticker needed (deck slide 164)
+NYAADV Index,NYAADV Index,,NYSE advancing issues,Breadth,NYSE breadth engine,,0,
+NYADCL Index,NYADCL Index,,NYSE declining issues,Breadth,NYSE breadth engine,,0,
+NYSE_UPVOL,,,NYSE advancing volume,Breadth,NYSE breadth engine,,0,ticker needed – same as column 5 of NYA_Lowry.xlsx
+NYSE_DNVOL,,,NYSE declining volume,Breadth,NYSE breadth engine,,0,ticker needed – same as column 6 of NYA_Lowry.xlsx
+SE_VIX_3M_FUT,,,VIX 3-month future (for VIX spot − 3M future),Sentiment,VIX curve,,2,ticker needed – the future used in sheet 'VIX Curve' of sent.xlsx
+SE_JPM,,,JPM Global Equity Sentiment indicator,Sentiment,Surveys,W,2,ticker needed – as in sheet 'JPM Sentiment' of sent.xlsx
+SE_AAII_BULL,AAIIBULL Index,,AAII – % bullish,Sentiment,Surveys,W,1,confirm ticker
+SE_AAII_BEAR,AAIIBEAR Index,,AAII – % bearish,Sentiment,Surveys,W,1,confirm ticker

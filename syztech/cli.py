@@ -435,7 +435,7 @@ def main(argv=None) -> int:
     s.set_defaults(func=cmd_price_template)
     s = sub.add_parser("crossasset-template", help="Bloomberg template for the Cross-Asset Technicals page")
     s.add_argument("--out", default="output/Bloomberg_template_CrossAsset.xlsx")
-    s.add_argument("--start", default="2005-01-01")
+    s.add_argument("--start", default="2004-07-01")
     s.add_argument("--end", required=True)
     s.set_defaults(func=cmd_crossasset_template)
     s = sub.add_parser("deck-charts", help="16:9 publication charts for every instrument in the universe")

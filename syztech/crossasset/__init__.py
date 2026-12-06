@@ -34,6 +34,59 @@ def legs(expr) -> list[str]:
     return [] if pd.isna(expr) else [x.strip() for x in str(expr).split("+") if x.strip()]
 
 
+QUESTIONS = [
+    ("JPM Global Equity Sentiment – bands",
+     "sent.xlsx carries an upper and a lower band next to the indicator. Are they a Bloomberg series (give the tickers) "
+     "or your own calculation (give the rule, e.g. mean ± 1 standard deviation over n weeks)?"),
+    ("AAII bull–bear – bands", "Same question for the AAII bull–bear spread bands."),
+    ("Rows flagged 'To check'", "Type the Bloomberg ticker in F1 (and the field in H1) of each flagged sheet, or delete the sheet "
+     "to drop the series. A series without a ticker is left out of the page, never filled."),
+]
+
+
 def build_template(out: str | Path, start, end) -> Path:
-    from ..io.template import build_template as _bt
-    return _bt(load_universe(), out, start, end)
+    """One workbook with everything the page needs: Bloomberg series (one BDH sheet each), the analyst view,
+    optional drawn levels and the open questions."""
+    from openpyxl import load_workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from ..io.template import build_template as _bt, FONT, NAVY, ORANGE
+    uni = load_universe()
+    path = _bt(uni, out, start, end, intro=(
+        "Single input file for the Cross-Asset Technicals page – Bloomberg series, analyst view, drawn levels, open questions.",
+        "Type by hand only in the orange cells of 'Analyst view', 'Levels' and 'Questions', and in F1 / H1 of the flagged sheets."))
+    wb = load_workbook(path)
+    head = dict(font=Font(name=FONT, bold=True, color="FFFFFF"), fill=PatternFill("solid", fgColor=NAVY))
+    body, inp = Font(name=FONT, color=NAVY), PatternFill("solid", fgColor="FFF1E6")
+
+    def header(ws, cols, widths):
+        for j, (h, w) in enumerate(zip(cols, widths), start=1):
+            c = ws.cell(1, j, h); c.font, c.fill = head["font"], head["fill"]
+            ws.column_dimensions[chr(64 + j)].width = w
+        ws.freeze_panes = "A2"
+
+    av = wb.create_sheet("Analyst view", 2)
+    header(av, ["Item", "Text"], [34, 120])
+    rows = [("Edition date", None), ("View – line 1", None), ("View – line 2", None), ("View – line 3", None),
+            ("Half sessions this week (dates)", None), ("Notes for this edition", None)]
+    for i, (k, v) in enumerate(rows, start=2):
+        av.cell(i, 1, k).font = Font(name=FONT, bold=True, color=NAVY)
+        c = av.cell(i, 2, v); c.fill, c.font, c.alignment = inp, body, Alignment(wrap_text=True, vertical="top")
+
+    lv = wb.create_sheet("Levels", 3)
+    header(lv, ["Id", "Name", "Section", "Support", "Resistance", "Levels as of", "Comment"], [30, 46, 14, 12, 12, 14, 40])
+    priced = uni[uni.asset_class.isin(["Equities", "Rates", "Credit", "FX", "Commodities", "Crypto", "Volatility"])]
+    for i, u in enumerate(priced.itertuples(index=False), start=2):
+        for j, v in enumerate([u.ticker, u.name, u.asset_class], start=1):
+            lv.cell(i, j, v).font = body
+        for j in range(4, 8):
+            lv.cell(i, j).fill = inp
+        lv.cell(i, 6).number_format = "yyyy-mm-dd"
+
+    qs = wb.create_sheet("Questions", 4)
+    header(qs, ["Question", "Detail", "Answer"], [36, 100, 50])
+    for i, (q, d) in enumerate(QUESTIONS, start=2):
+        qs.cell(i, 1, q).font = Font(name=FONT, bold=True, color=NAVY)
+        qs.cell(i, 2, d).font, qs.cell(i, 2).alignment = body, Alignment(wrap_text=True, vertical="top")
+        qs.cell(i, 3).fill = inp
+    wb.save(path)
+    return path

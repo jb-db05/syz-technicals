@@ -38,7 +38,8 @@ def _text(v) -> str | None:
     return v.strip() if isinstance(v, str) and v.strip() else None
 
 
-def build_template(universe: pd.DataFrame, out: str | Path, start: date, end: date, reference: bool = False) -> Path:
+def build_template(universe: pd.DataFrame, out: str | Path, start: date, end: date, reference: bool = False,
+                   intro: tuple[str, ...] = ()) -> Path:
     head_font = Font(name=FONT, bold=True, color="FFFFFF")
     head_fill = PatternFill("solid", fgColor=NAVY)
     body_font = Font(name=FONT, color=NAVY)
@@ -48,12 +49,15 @@ def build_template(universe: pd.DataFrame, out: str | Path, start: date, end: da
     ins.title = "Instructions"
     lines = [
         ("Syz Research – Bloomberg price export for syz-technicals", True),
+        *[(t, True) for t in intro],
         ("", False),
         ("1. Open in Excel on a Bloomberg terminal. Each ticker sheet fills from cell A2 (dates in A, PX_LAST in B).", False),
         ("2. Adjust the start / end dates on the Settings sheet if needed (end = last completed trading day).", False),
         ("3. Wait until every sheet has finished loading (no '#N/A Requesting Data...').", False),
         ("4. Save as .xlsx and attach it to the Claude session. No paste-as-values needed – saved values are read.", False),
-        ("Do not rename sheets: the sheet name is the ticker. Do not add derived columns (MAs etc.).", False),
+        ("Do not rename sheets: the sheet name is the series id (the Bloomberg ticker and field sit in F1 / H1). "
+         "Do not add derived columns (MAs etc.)." if "bbg_ticker" in universe.columns else
+         "Do not rename sheets: the sheet name is the ticker. Do not add derived columns (MAs etc.).", False),
         ("Holidays are left blank (Fill=B) on purpose – never use 'previous value' fill.", False),
         ("", False),
         ("Ticker", True), ]

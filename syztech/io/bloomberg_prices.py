@@ -20,7 +20,7 @@ DATE_HEADERS = {"date", "dates"}
 # Sheets that must never be read as prices (§2.1 known defects)
 FORBIDDEN_SHEETS = {"momentum equities, forex, commo"}
 # Housekeeping sheets of the price template – skipped silently
-NON_PRICE_SHEETS = {"instructions", "settings", "readme", "reference"}
+NON_PRICE_SHEETS = {"instructions", "settings", "readme", "reference", "analyst view", "levels", "questions"}
 HEADER_SCAN_ROWS = 20
 
 

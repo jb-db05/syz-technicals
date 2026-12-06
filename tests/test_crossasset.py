@@ -32,3 +32,22 @@ def test_template_field_series_round_trip(tmp_path):
         ws.cell(i, 1, d.to_pydatetime()); ws.cell(i, 2, 60.0 + i)
     wb.save(out)
     assert load_prices(tmp_path).series("BR_SPX_200D").tolist() == [62.0, 63.0, 64.0]
+
+
+def test_single_workbook_has_input_sheets_and_they_are_not_read_as_prices(tmp_path):
+    out = build_template(tmp_path / "t.xlsx", date(2004, 7, 1), date(2026, 12, 4))
+    wb = load_workbook(out)
+    assert wb.sheetnames[:5] == ["Instructions", "Settings", "Analyst view", "Levels", "Questions"]
+    assert {"NYAADV Index", "NYSE_UPVOL", "SE_JPM"} <= set(wb.sheetnames)
+    wb["Levels"]["D2"] = 5000.0
+    wb.save(out)
+    res = load_prices(tmp_path)
+    assert not {"Analyst view", "Levels", "Questions"} & set(res.reports)
+
+
+def test_instruction_links_point_to_their_own_sheet(tmp_path):
+    ws = load_workbook(build_template(tmp_path / "t.xlsx", date(2004, 7, 1), date(2026, 12, 4)))["Instructions"]
+    linked = [(c.value, c.hyperlink.target, c.hyperlink.ref, c.coordinate)
+              for row in ws.iter_rows(max_col=1) for c in row if c.hyperlink]
+    assert len(linked) == 178
+    assert all(t == f"#'{v}'!A1" and ref == coord for v, t, ref, coord in linked)
