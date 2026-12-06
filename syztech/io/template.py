@@ -23,13 +23,19 @@ def sheet_name(ticker: str) -> str:
     return "".join("_" if c in INVALID_SHEET_CHARS else c for c in ticker)
 
 
-def bdh_formula(currency: str | None = None, price_return: bool = False, weekly: bool = False) -> str:
+def bdh_formula(currency: str | None = None, price_return: bool = False, weekly: bool = False,
+                ticker_ref: str = "$D$1", field: str = '"PX_LAST"', per: str | None = None) -> str:
     """Daily PX_LAST; `currency` (e.g. "USD") converts the series in Bloomberg, otherwise the local currency.
     `price_return`: ordinary cash dividends are not added back (CshAdjNormal=N) – to compare with a price index;
     splits, spin-offs and special dividends stay adjusted."""
     base = [o.replace("CshAdjNormal=Y", "CshAdjNormal=N") for o in BDH_OPTIONS] if price_return else BDH_OPTIONS
-    opts = base + (['"Per=W"'] if weekly else []) + ([f'"Currency={currency}"'] if currency else [])   # Per=W: one close a week
-    return f'=BDH($D$1,"PX_LAST",Settings!$B$2,Settings!$B$3,{",".join(opts)})'
+    per = per or ("W" if weekly else None)
+    opts = base + ([f'"Per={per}"'] if per else []) + ([f'"Currency={currency}"'] if currency else [])   # Per=W / M: one value a week / month
+    return f'=BDH({ticker_ref},{field},Settings!$B$2,Settings!$B$3,{",".join(opts)})'
+
+
+def _text(v) -> str | None:
+    return v.strip() if isinstance(v, str) and v.strip() else None
 
 
 def build_template(universe: pd.DataFrame, out: str | Path, start: date, end: date, reference: bool = False) -> Path:
@@ -55,15 +61,19 @@ def build_template(universe: pd.DataFrame, out: str | Path, start: date, end: da
         c = ins.cell(i, 1, txt)
         c.font = Font(name=FONT, bold=bold, color=NAVY, size=14 if i == 1 else 11)
     r0 = len(lines)
-    for j, h in enumerate(["Ticker", "Name", "Asset class", "Group"], start=1):
+    extra = [c for c in ("bbg_ticker", "field", "check") if c in universe.columns]
+    labels = {"bbg_ticker": "Bloomberg ticker", "field": "Field", "check": "To check"}
+    for j, h in enumerate(["Ticker", "Name", "Asset class", "Group"] + [labels[c] for c in extra], start=1):
         c = ins.cell(r0, j, h)
         c.font, c.fill = head_font, head_fill
     for k, u in enumerate(universe.itertuples(index=False), start=r0 + 1):
         ins.cell(k, 1, u.ticker).hyperlink = f"#'{sheet_name(str(u.ticker))}'!A1"
         ins.cell(k, 1).font = Font(name=FONT, color=ORANGE, underline="single")
-        for j, v in enumerate([u.name, u.asset_class, u.group], start=2):
+        for j, v in enumerate([u.name, u.asset_class, u.group] + [getattr(u, c) for c in extra], start=2):
             ins.cell(k, j, None if pd.isna(v) else v).font = body_font
-    for col, w in zip("ABCD", (22, 62, 14, 24)):
+        if "check" in extra and _text(getattr(u, "check")):
+            ins.cell(k, 4 + len(extra)).font = Font(name=FONT, bold=True, color=ORANGE)
+    for col, w in zip("ABCDEFG", (22, 62, 14, 24, 30, 32, 60)):
         ins.column_dimensions[col].width = w
 
     st = wb.create_sheet("Settings")
@@ -84,14 +94,29 @@ def build_template(universe: pd.DataFrame, out: str | Path, start: date, end: da
         if len(tab) > 31:
             raise ValueError(f"{t}: cannot be used as an Excel sheet name")
         ws = wb.create_sheet(tab)
-        for ref, v in (("A1", "Date"), ("B1", "PX_LAST"), ("C1", "Ticker"), ("D1", t)):
-            ws[ref] = v
-            ws[ref].font, ws[ref].fill = head_font, head_fill
-        ws["D1"].fill = PatternFill("solid", fgColor=ORANGE)
         cur = getattr(u, "currency", None)
         pr = str(getattr(u, "price_return", "")).strip().upper() in ("Y", "YES", "TRUE", "1")
-        wk = str(getattr(u, "periodicity", "")).strip().upper() == "W"
-        ws["A2"] = bdh_formula(cur if isinstance(cur, str) and cur.strip() else None, price_return=pr, weekly=wk)
+        per = str(getattr(u, "periodicity", "") or "").strip().upper()
+        per = per if per in ("W", "M") else None
+        src, fld = _text(getattr(u, "bbg_ticker", None)), _text(getattr(u, "field", None))
+        if src is not None or fld is not None or "bbg_ticker" in universe.columns:
+            # series keyed on its own id (D1 = tab); the Bloomberg ticker and field sit in F1 / H1 and can be typed in
+            head = (("A1", "Date"), ("B1", "Value"), ("C1", "Ticker"), ("D1", t), ("E1", "Bloomberg ticker"),
+                    ("F1", src or ""), ("G1", "Field"), ("H1", fld or "PX_LAST"))
+            for ref, v in head:
+                ws[ref] = v
+                ws[ref].font, ws[ref].fill = head_font, head_fill
+            for ref in ("F1", "H1"):
+                ws[ref].fill = PatternFill("solid", fgColor=ORANGE)
+            ws.column_dimensions["F"].width, ws.column_dimensions["H"].width = 30, 32
+            ws["A2"] = bdh_formula(cur if isinstance(cur, str) and cur.strip() else None, price_return=pr, per=per,
+                                   ticker_ref="$F$1", field="$H$1")
+        else:
+            for ref, v in (("A1", "Date"), ("B1", "PX_LAST"), ("C1", "Ticker"), ("D1", t)):
+                ws[ref] = v
+                ws[ref].font, ws[ref].fill = head_font, head_fill
+            ws["D1"].fill = PatternFill("solid", fgColor=ORANGE)
+            ws["A2"] = bdh_formula(cur if isinstance(cur, str) and cur.strip() else None, price_return=pr, per=per)
         ws.column_dimensions["A"].width, ws.column_dimensions["B"].width = 12, 14
         ws.column_dimensions["D"].width = 20
         ws.freeze_panes = "A2"

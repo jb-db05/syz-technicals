@@ -1,0 +1,19 @@
+id,name,kind,numerator,denominator,group
+EQ_BONDS_GLOBAL,MSCI ACWI ÷ Global Aggregate bonds,ratio,MXWD Index,LEGATRUU Index,Risk appetite
+EQ_BONDS_US,S&P 500 ÷ US Treasuries,ratio,SPX Index,LUATTRUU Index,Risk appetite
+CYC_DEF,World cyclicals ÷ defensives (equal weight),ratio,MXWO0IT Index+MXWO0CD Index+MXWO0IN Index+MXWO0FN Index+MXWO0MT Index+MXWO0EN Index,MXWO0CS Index+MXWO0HC Index+MXWO0UT Index,Risk appetite
+DISC_STAP,World discretionary ÷ staples,ratio,MXWO0CD Index,MXWO0CS Index,Risk appetite
+HY_IG,US high yield ÷ investment grade (total return),ratio,LF98TRUU Index,LUACTRUU Index,Risk appetite
+COPPER_GOLD,Copper ÷ gold,ratio,LMCADS03 Comdty,XAU Curncy,Risk appetite
+AUDJPY,AUD/JPY,ratio,AUDJPY BGN Curncy,,Risk appetite
+EW_CW,S&P 500 equal ÷ cap weighted,ratio,SPW Index,SPX Index,Market structure
+SMALL_LARGE,Russell 2000 ÷ Russell 1000,ratio,RTY Index,RIY Index,Market structure
+VALUE_GROWTH,MSCI World value ÷ growth,ratio,MXWO000V Index,MXWO000G Index,Market structure
+EM_DM,MSCI EM ÷ MSCI World,ratio,MXEF Index,MXWO Index,Regions
+WXUS_US,MSCI World ex USA ÷ S&P 500,ratio,MXWOU Index,SPX Index,Regions
+US_2S10S,US 2s10s curve,spread,USGG10YR Index,USGG2YR Index,Curves
+US_5S30S,US 5s30s curve,spread,USGG30YR Index,USGG5YR Index,Curves
+DE_2S10S,Germany 2s10s curve,spread,GDBR10 Index,GDBR2 Index,Curves
+UK_2S10S,UK 2s10s curve,spread,GUKG10 Index,GUKG2 Index,Curves
+CH_2S10S,Switzerland 2s10s curve,spread,GSWISS10 Index,GSWISS2 Index,Curves
+JP_2S10S,Japan 2s10s curve,spread,GJGB10 Index,GJGB2 Index,Curves

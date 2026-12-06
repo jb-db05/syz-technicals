@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-PRICE_HEADERS = {"px_last", "last price", "last_price"}
+PRICE_HEADERS = {"px_last", "last price", "last_price", "value"}
 DATE_HEADERS = {"date", "dates"}
 # Sheets that must never be read as prices (§2.1 known defects)
 FORBIDDEN_SHEETS = {"momentum equities, forex, commo"}

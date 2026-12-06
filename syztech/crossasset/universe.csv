@@ -1,0 +1,171 @@
+ticker,bbg_ticker,field,name,asset_class,group,periodicity,decimals,check
+SPX Index,SPX Index,,S&P 500,Equities,United States,,1,
+NDX Index,NDX Index,,Nasdaq 100,Equities,United States,,1,
+CCMP Index,CCMP Index,,Nasdaq Composite,Equities,United States,,1,
+SPW Index,SPW Index,,S&P 500 Equal Weighted,Equities,United States,,1,
+NDXE Index,NDXE Index,,Nasdaq 100 Equal Weighted,Equities,United States,,1,confirm ticker
+NYA Index,NYA Index,,NYSE Composite,Equities,United States,,1,
+RAY Index,RAY Index,,Russell 3000,Equities,United States,,1,
+RIY Index,RIY Index,,Russell 1000,Equities,United States,,1,
+RTY Index,RTY Index,,Russell 2000,Equities,United States,,1,
+MID Index,MID Index,,S&P 400 Mid Caps,Equities,United States,,1,
+SML Index,SML Index,,S&P 600 Small Caps,Equities,United States,,1,
+MXWO Index,MXWO Index,,MSCI World,Equities,Global,,1,
+MXWD Index,MXWD Index,,MSCI ACWI,Equities,Global,,1,
+MXWOU Index,MXWOU Index,,MSCI World ex USA (USD),Equities,Global,,1,confirm ticker
+MSCI_WORLD_EW,,,MSCI World Equal Weighted,Equities,Global,,1,ticker needed (deck slide 13)
+MXEF Index,MXEF Index,,MSCI Emerging Markets,Equities,Global,,1,
+MSCI_EM_EQSECT,,,MSCI EM Equal Sector Weighted,Equities,Global,,1,ticker needed (deck slide 117)
+MXEU Index,MXEU Index,,MSCI Europe,Equities,Europe,,1,
+SXXP Index,SXXP Index,,Stoxx Europe 600,Equities,Europe,,1,
+SX5E Index,SX5E Index,,Euro Stoxx 50,Equities,Europe,,1,
+SX5P Index,SX5P Index,,Stoxx Europe 50,Equities,Europe,,1,confirm ticker
+MSCI_EU_MID,,,MSCI Europe Mid Cap,Equities,Europe,,1,ticker needed (deck slide 29)
+MSCI_EU_SMALL,,,MSCI Europe Small Cap,Equities,Europe,,1,ticker needed (deck slide 124)
+DAX Index,DAX Index,,DAX,Equities,Europe,,1,
+CAC Index,CAC Index,,CAC 40,Equities,Europe,,1,
+FTSEMIB Index,FTSEMIB Index,,FTSE MIB (Italy),Equities,Europe,,1,
+IBEX Index,IBEX Index,,IBEX 35 (Spain),Equities,Europe,,1,
+UKX Index,UKX Index,,FTSE 100 (UK),Equities,Europe,,1,
+SPI Index,SPI Index,,Swiss Performance Index,Equities,Switzerland,,1,
+SMI Index,SMI Index,,SMI,Equities,Switzerland,,1,
+SPIEXX Index,SPIEXX Index,,SPI Extra (small and mid),Equities,Switzerland,,1,confirm ticker
+SMCI Index,SMCI Index,,SPI Middle Companies (SMIM),Equities,Switzerland,,1,confirm ticker
+SPI_SMALL,,,SPI Small Companies,Equities,Switzerland,,1,ticker needed (deck slide 40)
+NKY Index,NKY Index,,Nikkei 225,Equities,Asia,,1,
+TPX Index,TPX Index,,Topix,Equities,Asia,,1,
+MXAP Index,MXAP Index,,MSCI AC Asia Pacific,Equities,Asia,,1,
+MXAPJ Index,MXAPJ Index,,MSCI AC Asia Pacific ex Japan,Equities,Asia,,1,
+MXASJ Index,MXASJ Index,,MSCI AC Asia ex Japan,Equities,Asia,,1,
+SHSZ300 Index,SHSZ300 Index,,CSI 300,Equities,Asia,,1,
+SHCOMP Index,SHCOMP Index,,Shanghai SE Composite,Equities,Asia,,1,
+SZCOMP Index,SZCOMP Index,,Shenzhen SE Composite,Equities,Asia,,1,
+HSI Index,HSI Index,,Hang Seng,Equities,Asia,,1,
+HSCEI Index,HSCEI Index,,Hang Seng China Enterprises,Equities,Asia,,1,
+TWSE Index,TWSE Index,,Taiwan TWSE,Equities,Asia,,1,
+KOSPI Index,KOSPI Index,,KOSPI,Equities,Asia,,1,
+KOSDAQ Index,KOSDAQ Index,,KOSDAQ,Equities,Asia,,1,
+NIFTY Index,NIFTY Index,,India Nifty 50,Equities,Asia,,1,
+JCI Index,JCI Index,,Jakarta Composite,Equities,Asia,,1,
+VNINDEX Index,VNINDEX Index,,Vietnam VN Index,Equities,Asia,,1,
+MXCN Index,MXCN Index,,MSCI China,Equities,Asia,,1,
+MSCI_CHINA_A,,,MSCI China A,Equities,Asia,,1,ticker needed (deck slide 122)
+MXHK Index,MXHK Index,,MSCI Hong Kong,Equities,Asia,,1,
+MXTW Index,MXTW Index,,MSCI Taiwan,Equities,Asia,,1,
+IBOV Index,IBOV Index,,Brazil Ibovespa,Equities,Latin America,,1,
+MXWO0IT Index,MXWO0IT Index,,MSCI World Information Technology,Equities,World sectors (ratios),,1,confirm ticker
+MXWO0CD Index,MXWO0CD Index,,MSCI World Consumer Discretionary,Equities,World sectors (ratios),,1,confirm ticker
+MXWO0IN Index,MXWO0IN Index,,MSCI World Industrials,Equities,World sectors (ratios),,1,confirm ticker
+MXWO0FN Index,MXWO0FN Index,,MSCI World Financials,Equities,World sectors (ratios),,1,confirm ticker
+MXWO0MT Index,MXWO0MT Index,,MSCI World Materials,Equities,World sectors (ratios),,1,confirm ticker
+MXWO0EN Index,MXWO0EN Index,,MSCI World Energy,Equities,World sectors (ratios),,1,confirm ticker
+MXWO0CS Index,MXWO0CS Index,,MSCI World Consumer Staples,Equities,World sectors (ratios),,1,confirm ticker
+MXWO0HC Index,MXWO0HC Index,,MSCI World Health Care,Equities,World sectors (ratios),,1,confirm ticker
+MXWO0UT Index,MXWO0UT Index,,MSCI World Utilities,Equities,World sectors (ratios),,1,confirm ticker
+MXWO000V Index,MXWO000V Index,,MSCI World Value,Equities,World styles (ratios),,1,confirm ticker
+MXWO000G Index,MXWO000G Index,,MSCI World Growth,Equities,World styles (ratios),,1,confirm ticker
+USGG3M Index,USGG3M Index,,US 3-month T-bill yield,Rates,United States,,2,
+USGG2YR Index,USGG2YR Index,,US 2-year yield,Rates,United States,,2,
+USGG5YR Index,USGG5YR Index,,US 5-year yield,Rates,United States,,2,
+USGG10YR Index,USGG10YR Index,,US 10-year yield,Rates,United States,,2,
+USGG30YR Index,USGG30YR Index,,US 30-year yield,Rates,United States,,2,
+USGGT10Y Index,USGGT10Y Index,,US 10-year TIPS (real) yield,Rates,United States,,2,confirm ticker
+USGGBE10 Index,USGGBE10 Index,,US 10-year breakeven inflation,Rates,United States,,2,confirm ticker
+GUKG2 Index,GUKG2 Index,,UK 2-year gilt yield,Rates,United Kingdom,,2,confirm ticker
+GUKG10 Index,GUKG10 Index,,UK 10-year gilt yield,Rates,United Kingdom,,2,
+GDBR2 Index,GDBR2 Index,,Germany 2-year yield,Rates,Germany,,2,
+GDBR10 Index,GDBR10 Index,,Germany 10-year yield,Rates,Germany,,2,
+GSWISS2 Index,GSWISS2 Index,,Switzerland 2-year yield,Rates,Switzerland,,2,confirm ticker
+GSWISS10 Index,GSWISS10 Index,,Switzerland 10-year yield,Rates,Switzerland,,2,
+GJGB2 Index,GJGB2 Index,,Japan 2-year yield,Rates,Japan,,2,confirm ticker
+GJGB10 Index,GJGB10 Index,,Japan 10-year yield,Rates,Japan,,2,
+LUATTRUU Index,LUATTRUU Index,,Bloomberg US Treasury total return,Rates,Bond total return (ratios),,1,
+LEGATRUU Index,LEGATRUU Index,,Bloomberg Global Aggregate total return,Rates,Bond total return (ratios),,1,
+LUACOAS Index,LUACOAS Index,,US investment grade OAS,Credit,Spreads,,2,align with the credit monitor workbook
+LF98OAS Index,LF98OAS Index,,US high yield OAS,Credit,Spreads,,2,align with the credit monitor workbook
+EUR_IG_OAS,,,Euro investment grade OAS,Credit,Spreads,,2,ticker from the credit monitor workbook
+EUR_HY_OAS,,,Euro high yield OAS,Credit,Spreads,,2,ticker from the credit monitor workbook
+CDX IG CDSI GEN 5Y Corp,CDX IG CDSI GEN 5Y Corp,,CDX North America IG 5-year,Credit,CDS,,2,align with the credit monitor workbook
+CDX HY CDSI GEN 5Y SPRD Corp,CDX HY CDSI GEN 5Y SPRD Corp,,CDX North America HY 5-year (spread),Credit,CDS,,2,align with the credit monitor workbook
+ITRX EUR CDSI GEN 5Y Corp,ITRX EUR CDSI GEN 5Y Corp,,iTraxx Europe Main 5-year,Credit,CDS,,2,align with the credit monitor workbook
+ITRX XOVER CDSI GEN 5Y Corp,ITRX XOVER CDSI GEN 5Y Corp,,iTraxx Europe Crossover 5-year,Credit,CDS,,2,align with the credit monitor workbook
+LUACTRUU Index,LUACTRUU Index,,Bloomberg US Corporate IG total return,Credit,Total return (ratios),,1,
+LF98TRUU Index,LF98TRUU Index,,Bloomberg US Corporate HY total return,Credit,Total return (ratios),,1,
+DXY Curncy,DXY Curncy,,US Dollar Index (DXY),FX,Dollar,,2,
+BBDXY Index,BBDXY Index,,Bloomberg Dollar Spot Index,FX,Dollar,,2,
+ADXY Index,ADXY Index,,Asian Dollar Index,FX,Dollar,,2,
+EURUSD BGN Curncy,EURUSD BGN Curncy,,EUR/USD,FX,Majors,,4,
+USDJPY BGN Curncy,USDJPY BGN Curncy,,USD/JPY,FX,Majors,,2,
+GBPUSD BGN Curncy,GBPUSD BGN Curncy,,GBP/USD,FX,Majors,,4,
+EURGBP BGN Curncy,EURGBP BGN Curncy,,EUR/GBP,FX,Majors,,4,
+USDCHF BGN Curncy,USDCHF BGN Curncy,,USD/CHF,FX,Swiss franc,,4,
+EURCHF BGN Curncy,EURCHF BGN Curncy,,EUR/CHF,FX,Swiss franc,,4,
+CHF_REER,,,CHF real effective exchange rate,FX,Swiss franc,M,2,ticker needed (deck slide 75)
+AUDUSD BGN Curncy,AUDUSD BGN Curncy,,AUD/USD,FX,Commodity and EM,,4,
+AUDJPY BGN Curncy,AUDJPY BGN Curncy,,AUD/JPY (risk appetite),FX,Commodity and EM,,2,
+USDCNH BGN Curncy,USDCNH BGN Curncy,,USD/CNH,FX,Commodity and EM,,4,
+USDZAR BGN Curncy,USDZAR BGN Curncy,,USD/ZAR,FX,Commodity and EM,,4,
+EURBRL BGN Curncy,EURBRL BGN Curncy,,EUR/BRL,FX,Commodity and EM,,4,
+EURSEK BGN Curncy,EURSEK BGN Curncy,,EUR/SEK,FX,Scandinavia,,4,
+EURNOK BGN Curncy,EURNOK BGN Curncy,,EUR/NOK,FX,Scandinavia,,4,
+BCOMTR Index,BCOMTR Index,,Bloomberg Commodity Index total return,Commodities,Benchmark,,1,
+BCOM Index,BCOM Index,,Bloomberg Commodity Index,Commodities,Benchmark,,1,
+CL1 Comdty,CL1 Comdty,,WTI crude oil (front month),Commodities,Energy,,2,
+CO1 Comdty,CO1 Comdty,,Brent crude oil (front month),Commodities,Energy,,2,
+NG1 Comdty,NG1 Comdty,,US natural gas (front month),Commodities,Energy,,2,
+XAU Curncy,XAU Curncy,,Gold spot,Commodities,Precious metals,,1,
+XAG Curncy,XAG Curncy,,Silver spot,Commodities,Precious metals,,2,
+XPT Curncy,XPT Curncy,,Platinum spot,Commodities,Precious metals,,1,
+XPD Curncy,XPD Curncy,,Palladium spot,Commodities,Precious metals,,1,
+LMCADS03 Comdty,LMCADS03 Comdty,,Copper LME 3-month,Commodities,Base metals,,1,
+LMAHDS03 Comdty,LMAHDS03 Comdty,,Aluminium LME 3-month,Commodities,Base metals,,1,
+IRON_ORE,,,Iron ore (deck: DC1 futures),Commodities,Base metals,,1,ticker needed (deck slide 93)
+U-U CN Equity,U-U CN Equity,,Sprott Physical Uranium Trust,Commodities,Energy,,2,confirm ticker
+XBTUSD Curncy,XBTUSD Curncy,,Bitcoin,Crypto,Coins,,1,
+XETUSD Curncy,XETUSD Curncy,,Ether,Crypto,Coins,,1,
+SOLANA,,,Solana,Crypto,Coins,,2,ticker needed
+XRP,,,XRP,Crypto,Coins,,4,ticker needed
+BNB,,,Binance Coin,Crypto,Coins,,1,ticker needed
+BGCI Index,BGCI Index,,Bloomberg Galaxy Crypto Index,Crypto,Indices,,1,
+MVDA Index,MVDA Index,,MVIS CryptoCompare Digital Assets 100,Crypto,Indices,,1,confirm ticker
+MVIS_SMALL,,,MVIS CryptoCompare Digital Assets 100 Small-Cap,Crypto,Indices,,1,ticker needed
+VIX Index,VIX Index,,CBOE VIX,Volatility,Equity volatility,,2,
+VIX3M Index,VIX3M Index,,CBOE 3-month VIX,Volatility,Equity volatility,,2,confirm ticker
+VVIX Index,VVIX Index,,CBOE VVIX,Volatility,Equity volatility,,2,
+V2X Index,V2X Index,,VSTOXX,Volatility,Equity volatility,,2,
+MOVE Index,MOVE Index,,ICE BofA MOVE (rates volatility),Volatility,Rates volatility,,2,
+BR_SPX_200D,SPX Index,PCT_MEMB_PX_GT_200D_MOV_AVG,S&P 500 – % members above 200-day,Breadth,% above 200-day,,1,confirm field
+BR_MID_200D,MID Index,PCT_MEMB_PX_GT_200D_MOV_AVG,S&P 400 – % members above 200-day,Breadth,% above 200-day,,1,confirm field
+BR_SML_200D,SML Index,PCT_MEMB_PX_GT_200D_MOV_AVG,S&P 600 – % members above 200-day,Breadth,% above 200-day,,1,confirm field
+BR_NYA_200D,NYA Index,PCT_MEMB_PX_GT_200D_MOV_AVG,NYSE – % members above 200-day,Breadth,% above 200-day,,1,confirm field
+BR_RAY_200D,RAY Index,PCT_MEMB_PX_GT_200D_MOV_AVG,Russell 3000 – % members above 200-day,Breadth,% above 200-day,,1,confirm field
+BR_RIY_200D,RIY Index,PCT_MEMB_PX_GT_200D_MOV_AVG,Russell 1000 – % members above 200-day,Breadth,% above 200-day,,1,confirm field
+BR_RTY_200D,RTY Index,PCT_MEMB_PX_GT_200D_MOV_AVG,Russell 2000 – % members above 200-day,Breadth,% above 200-day,,1,confirm field
+BR_CCMP_200D,CCMP Index,PCT_MEMB_PX_GT_200D_MOV_AVG,Nasdaq Composite – % members above 200-day,Breadth,% above 200-day,,1,confirm field
+BR_SXXP_200D,SXXP Index,PCT_MEMB_PX_GT_200D_MOV_AVG,Stoxx Europe 600 – % members above 200-day,Breadth,% above 200-day,,1,confirm field
+BR_NKY_200D,NKY Index,PCT_MEMB_PX_GT_200D_MOV_AVG,Nikkei 225 – % members above 200-day,Breadth,% above 200-day,,1,confirm field
+BR_SPX_50D,SPX Index,PCT_MEMB_PX_GT_50D_MOV_AVG,S&P 500 – % members above 50-day,Breadth,% above 50-day,,1,confirm field
+BR_MID_50D,MID Index,PCT_MEMB_PX_GT_50D_MOV_AVG,S&P 400 – % members above 50-day,Breadth,% above 50-day,,1,confirm field
+BR_SML_50D,SML Index,PCT_MEMB_PX_GT_50D_MOV_AVG,S&P 600 – % members above 50-day,Breadth,% above 50-day,,1,confirm field
+BR_NYSE_52WH,,,NYSE – new 52-week highs,Breadth,New highs and lows,,0,ticker needed (deck slide 143)
+BR_NYSE_52WL,,,NYSE – new 52-week lows,Breadth,New highs and lows,,0,ticker needed (deck slide 143)
+BR_RAY_52WH,,,Russell 3000 – new 52-week highs (%),Breadth,New highs and lows,,1,ticker needed (deck slide 144)
+BR_RAY_52WL,,,Russell 3000 – new 52-week lows (%),Breadth,New highs and lows,,1,ticker needed (deck slide 144)
+BR_CCMP_52WH,,,Nasdaq – new 52-week highs (%),Breadth,New highs and lows,,1,ticker needed (deck slide 147)
+BR_CCMP_52WL,,,Nasdaq – new 52-week lows (%),Breadth,New highs and lows,,1,ticker needed (deck slide 147)
+BR_SXXP_52WH,,,Stoxx 600 – new 52-week highs (%),Breadth,New highs and lows,,1,ticker needed (deck slide 148)
+BR_SXXP_52WL,,,Stoxx 600 – new 52-week lows (%),Breadth,New highs and lows,,1,ticker needed (deck slide 148)
+BR_NYSE_4WH,,,NYSE – new 4-week highs (%),Breadth,New highs and lows,,1,ticker needed (deck slide 146)
+BR_NYSE_4WL,,,NYSE – new 4-week lows (%),Breadth,New highs and lows,,1,ticker needed (deck slide 146)
+BR_NYSE_RSI70,,,NYSE – % members with RSI above 70,Breadth,Overbought / oversold,,1,ticker needed (deck slide 145)
+BR_NYSE_RSI30,,,NYSE – % members with RSI below 30,Breadth,Overbought / oversold,,1,ticker needed (deck slide 145)
+BR_RTY_ADV,,,Russell 2000 – advancing issues,Breadth,Advance-decline,,0,ticker needed (deck slide 134)
+BR_RTY_DEC,,,Russell 2000 – declining issues,Breadth,Advance-decline,,0,ticker needed (deck slide 134)
+SE_NAAIM,,,NAAIM exposure index,Sentiment,Surveys,W,1,ticker needed (deck slide 158)
+SE_CB_STOCKS_UP,,,Conference Board – stock prices expected to increase,Sentiment,Surveys,M,1,ticker needed (deck slide 156)
+SE_CB_STOCKS_DOWN,,,Conference Board – stock prices expected to decrease,Sentiment,Surveys,M,1,ticker needed (deck slide 157)
+SE_CFTC_SPX,,,CFTC S&P 500 net non-commercial positions,Sentiment,Positioning,W,0,ticker needed (deck slide 159)
+SE_CFTC_GOLD,,,CFTC gold net non-commercial positions,Sentiment,Positioning,W,0,ticker needed (deck slide 88)
+PCUSEQTR Index,PCUSEQTR Index,,CBOE equity put/call ratio,Sentiment,Options,,2,confirm ticker
+SE_PC_TOTAL,,,CBOE total put/call ratio,Sentiment,Options,,2,ticker needed (deck slide 162)
+SE_FIN_STRESS,,,Financial stress index (deck slide 164),Sentiment,Stress,,2,ticker needed (deck slide 164)
