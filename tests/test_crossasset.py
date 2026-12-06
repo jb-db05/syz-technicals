@@ -62,3 +62,61 @@ def test_sentiment_bands_are_mean_plus_minus_one_sd_over_52_weeks():
     assert abs(b["mean"].iloc[-1] - last.mean()) < 1e-12
     assert abs(b.upper.iloc[-1] - (last.mean() + last.std())) < 1e-12
     assert abs(b.lower.iloc[-1] - (last.mean() - last.std())) < 1e-12
+
+
+# ---------------------------------------------------------------- incremental history
+def _export(path, data: dict):
+    """A filled export: one sheet per id, Date / Value, as Bloomberg leaves it."""
+    with pd.ExcelWriter(path) as xw:
+        for sid, s in data.items():
+            pd.DataFrame({"Date": s.index, "Value": s.to_numpy()}).to_excel(xw, sheet_name=sid, index=False)
+    return path
+
+
+def _s(start, n, base=100.0):
+    idx = pd.bdate_range(start, periods=n)
+    return pd.Series(base + pd.RangeIndex(n).to_numpy(dtype=float), index=idx)
+
+
+def test_history_parts_split_the_series_list(tmp_path):
+    a = load_workbook(build_template(tmp_path / "1.xlsx", date(2004, 7, 1), date(2026, 12, 4), part="1")).sheetnames
+    b = load_workbook(build_template(tmp_path / "2.xlsx", date(2004, 7, 1), date(2026, 12, 4), part="2")).sheetnames
+    ids = set(load_universe().ticker)
+    sa, sb = set(a) - {"Instructions", "Settings"}, set(b) - {"Instructions", "Settings"}
+    assert sa | sb == ids and not sa & sb
+    assert "SPX Index" in sa and "XAU Curncy" in sb and "Analyst view" not in a
+
+
+def test_weekly_export_is_appended_and_overlap_checked(tmp_path):
+    from syztech.crossasset.history import update, series
+    arch = tmp_path / "h.csv"
+    full = _s("2004-07-01", 300)
+    update(_export(tmp_path / "p1.xlsx", {"SPX Index": full}), arch)
+    wk = _s("2004-07-01", 320).iloc[250:]             # 70 days: 50 overlap, 20 new
+    out, rep = update(_export(tmp_path / "w.xlsx", {"SPX Index": wk}), arch)
+    assert rep.appended == {"SPX Index": 20} and not rep.revised and not rep.refused
+    assert series(out, "SPX Index").tolist() == _s("2004-07-01", 320).tolist()
+    assert list((tmp_path / "backup").glob("history_*.csv"))
+
+
+def test_revision_is_flagged_and_archive_kept_unless_accepted(tmp_path):
+    from syztech.crossasset.history import update, series
+    arch = tmp_path / "h.csv"
+    update(_export(tmp_path / "p.xlsx", {"SPX Index": _s("2004-07-01", 100)}), arch)
+    wk = _s("2004-07-01", 110).iloc[80:].copy()
+    wk.iloc[5] += 1.5                                  # Bloomberg revised one close
+    out, rep = update(_export(tmp_path / "w.xlsx", {"SPX Index": wk}), arch)
+    d = wk.index[5]
+    assert len(rep.revised["SPX Index"]) == 1 and series(out, "SPX Index")[d] == wk[d] - 1.5
+    out, rep = update(_export(tmp_path / "w.xlsx", {"SPX Index": wk}), arch, accept_revisions=True)
+    assert series(out, "SPX Index")[d] == wk[d]
+
+
+def test_no_overlap_and_short_new_series_are_refused(tmp_path):
+    from syztech.crossasset.history import update, read_archive
+    arch = tmp_path / "h.csv"
+    update(_export(tmp_path / "p.xlsx", {"SPX Index": _s("2004-07-01", 100)}), arch)
+    late = _s("2005-06-01", 10)
+    _, rep = update(_export(tmp_path / "w.xlsx", {"SPX Index": late, "XAU Curncy": late}), arch)
+    assert "no overlap" in rep.refused["SPX Index"] and "full history first" in rep.refused["XAU Curncy"]
+    assert read_archive(arch).id.unique().tolist() == ["SPX Index"] and len(read_archive(arch)) == 100

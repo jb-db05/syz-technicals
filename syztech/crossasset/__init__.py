@@ -51,13 +51,19 @@ QUESTIONS = [
 ]
 
 
-def build_template(out: str | Path, start, end) -> Path:
-    """One workbook with everything the page needs: Bloomberg series (one BDH sheet each), the analyst view,
-    optional drawn levels and the open questions."""
+def build_template(out: str | Path, start, end, part: str = "weekly") -> Path:
+    """part 'weekly': every series plus the analyst view, drawn levels and open questions (start three months back).
+    part '1' / '2': history download only – part 1 equities, rates and credit; part 2 everything else."""
     from openpyxl import load_workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from ..io.template import build_template as _bt, FONT, NAVY, ORANGE
+    from .history import PART1
     uni = load_universe()
+    if part in ("1", "2"):
+        uni = uni[uni.asset_class.isin(PART1) == (part == "1")].reset_index(drop=True)
+        return _bt(uni, out, start, end, intro=(
+            f"Full-history download, part {part} of 2 ({'equities, rates, credit' if part == '1' else 'FX, commodities, crypto, volatility, breadth, sentiment'}) – run once.",
+            "Run part 1 and part 2 on different days if the data limit is a concern. Fill the flagged sheets first."))
     path = _bt(uni, out, start, end, intro=(
         "Single input file for the Cross-Asset Technicals page – Bloomberg series, analyst view, drawn levels, open questions.",
         "Type by hand only in the orange cells of 'Analyst view', 'Levels' and 'Questions', and in F1 / H1 of the flagged sheets."))

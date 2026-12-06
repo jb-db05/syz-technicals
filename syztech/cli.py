@@ -69,11 +69,30 @@ def cmd_price_template(a) -> int:
 
 def cmd_crossasset_template(a) -> int:
     from datetime import date
+    import pandas as pd
     from .crossasset import build_template, load_universe
-    out = build_template(a.out, date.fromisoformat(a.start), date.fromisoformat(a.end))
+    from .crossasset.history import HISTORY_START, PART1
+    end = date.fromisoformat(a.end)
+    if a.part == "weekly":
+        start = date.fromisoformat(a.start) if a.start else (pd.Timestamp(end) - pd.DateOffset(months=3)).date()
+        out = a.out or f"output/Bloomberg_CrossAsset_weekly.xlsx"
+    else:
+        start = date.fromisoformat(a.start) if a.start else HISTORY_START
+        out = a.out or f"output/Bloomberg_CrossAsset_history_part{a.part}.xlsx"
+    build_template(out, start, end, part=a.part)
     u = load_universe()
-    print(f"written: {out} ({len(u)} series, {int(u.check.notna().sum())} to check, {a.start} to {a.end})")
+    if a.part != "weekly":
+        u = u[u.asset_class.isin(PART1) == (a.part == "1")]
+    print(f"written: {out} ({len(u)} series, {int(u.check.notna().sum())} to check, {start} to {end})")
     return 0
+
+
+def cmd_crossasset_update(a) -> int:
+    from .crossasset.history import update
+    _, rep = update(a.export, a.archive, accept_revisions=a.accept_revisions)
+    for line in rep.lines():
+        print(line)
+    return 1 if rep.refused else 0
 
 
 def _lists_of(u) -> list[str]:
@@ -433,11 +452,18 @@ def main(argv=None) -> int:
     s.add_argument("--end", required=True)
     s.add_argument("--reference", action="store_true", help="add a Reference sheet with Bloomberg name and GICS sub-industry")
     s.set_defaults(func=cmd_price_template)
-    s = sub.add_parser("crossasset-template", help="Bloomberg template for the Cross-Asset Technicals page")
-    s.add_argument("--out", default="output/Bloomberg_template_CrossAsset.xlsx")
-    s.add_argument("--start", default="2004-07-01")
+    s = sub.add_parser("crossasset-template", help="Bloomberg workbook(s) for the Cross-Asset Technicals page")
+    s.add_argument("--part", choices=["weekly", "1", "2"], default="weekly",
+                   help="weekly refresh (start 3 months back) or full-history part 1 / 2")
+    s.add_argument("--out")
+    s.add_argument("--start", help="default: 3 months before --end (weekly), 1 Jul 2004 (parts 1 / 2)")
     s.add_argument("--end", required=True)
     s.set_defaults(func=cmd_crossasset_template)
+    s = sub.add_parser("crossasset-update", help="append Bloomberg export(s) to the cross-asset history archive")
+    s.add_argument("export", nargs="+")
+    s.add_argument("--archive", default="data/crossasset/history.csv")
+    s.add_argument("--accept-revisions", action="store_true", help="replace archive values that Bloomberg revised")
+    s.set_defaults(func=cmd_crossasset_update)
     s = sub.add_parser("deck-charts", help="16:9 publication charts for every instrument in the universe")
     s.add_argument("--prices", default="data/prices")
     s.add_argument("--universe", default="data/universe.csv")
