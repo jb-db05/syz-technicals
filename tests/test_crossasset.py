@@ -51,3 +51,14 @@ def test_instruction_links_point_to_their_own_sheet(tmp_path):
               for row in ws.iter_rows(max_col=1) for c in row if c.hyperlink]
     assert len(linked) == 178
     assert all(t == f"#'{v}'!A1" and ref == coord for v, t, ref, coord in linked)
+
+
+def test_sentiment_bands_are_mean_plus_minus_one_sd_over_52_weeks():
+    from syztech.crossasset import sentiment_bands
+    s = pd.Series(range(60), index=pd.date_range("2025-01-03", periods=60, freq="W-FRI"), dtype=float)
+    b = sentiment_bands(s)
+    assert b.upper.iloc[:51].isna().all()
+    last = s.iloc[-52:]
+    assert abs(b["mean"].iloc[-1] - last.mean()) < 1e-12
+    assert abs(b.upper.iloc[-1] - (last.mean() + last.std())) < 1e-12
+    assert abs(b.lower.iloc[-1] - (last.mean() - last.std())) < 1e-12

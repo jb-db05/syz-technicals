@@ -29,16 +29,23 @@ def load_ratios(path: str | Path = HERE / "ratios.csv") -> pd.DataFrame:
     return pd.read_csv(path, dtype=str, keep_default_na=False).replace("", pd.NA)
 
 
+BAND_WEEKS = 52   # sentiment bands: mean ± 1 standard deviation over 52 weeks (Florian, 6 Dec 2026)
+
+
+def sentiment_bands(weekly: pd.Series, weeks: int = BAND_WEEKS) -> pd.DataFrame:
+    """Weekly sentiment reading → value, mean, upper and lower band (mean ± 1 sample standard deviation of the
+    last `weeks` readings, the current one included). No band until `weeks` readings exist – nothing is filled."""
+    s = weekly.dropna().sort_index()
+    m, sd = s.rolling(weeks).mean(), s.rolling(weeks).std()
+    return pd.DataFrame({"value": s, "mean": m, "upper": m + sd, "lower": m - sd})
+
+
 def legs(expr) -> list[str]:
     """'A+B+C' → ['A', 'B', 'C'] (an equal-weight basket); empty → []."""
     return [] if pd.isna(expr) else [x.strip() for x in str(expr).split("+") if x.strip()]
 
 
 QUESTIONS = [
-    ("JPM Global Equity Sentiment – bands",
-     "sent.xlsx carries an upper and a lower band next to the indicator. Are they a Bloomberg series (give the tickers) "
-     "or your own calculation (give the rule, e.g. mean ± 1 standard deviation over n weeks)?"),
-    ("AAII bull–bear – bands", "Same question for the AAII bull–bear spread bands."),
     ("Rows flagged 'To check'", "Type the Bloomberg ticker in F1 (and the field in H1) of each flagged sheet, or delete the sheet "
      "to drop the series. A series without a ticker is left out of the page, never filled."),
 ]
