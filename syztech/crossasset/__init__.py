@@ -57,7 +57,7 @@ LOWRY_HEADER = ["Date", "SPX Index - Last Price", "NYAADV Index - Last Price", "
 
 
 def build_template(out: str | Path, start, end, part: str = "weekly", only: set[str] | None = None,
-                   rolling: bool = False) -> Path:
+                   rolling: bool = False, new: set[str] | None = None) -> Path:
     """part 'weekly': the series in `only` (those with history in the archive) plus the analyst view, drawn levels,
     the Lowry's sheet and open questions; `rolling` sets the dates by formula (end = last weekday, start = 3 months before).
     part '1' / '2': history download – part 1 equities, rates and credit; part 2 everything else.
@@ -68,8 +68,13 @@ def build_template(out: str | Path, start, end, part: str = "weekly", only: set[
     from .history import PART1
     uni = load_universe()
     uni = uni[~uni.ticker.isin(FROM_LOWRY)].reset_index(drop=True)
+    new = set(new or ()) if part == "weekly" else set()
     if only is not None:
-        uni = uni[uni.ticker.isin(only)].reset_index(drop=True)
+        uni = uni[uni.ticker.isin(set(only) | new)].reset_index(drop=True)
+    if new:      # series not yet in the archive ride along with their full history (own start date on their sheet)
+        from .history import HISTORY_START
+        uni = pd.concat([uni[~uni.ticker.isin(new)], uni[uni.ticker.isin(new)]], ignore_index=True)
+        uni["start"] = [HISTORY_START if t in new else None for t in uni.ticker]
     if part == "catchup":
         return _bt(uni, out, start, end, intro=(
             "Catch-up download – full history of the series not yet in the archive. Run once.",
@@ -83,7 +88,10 @@ def build_template(out: str | Path, start, end, part: str = "weekly", only: set[
     path = _bt(uni, out, start, end, intro=(
         "Weekly input file for the Cross-Asset Technicals page – open on the terminal, let every sheet load, save, send.",
         "Dates set themselves (Settings: end = last weekday, start = three months before). Type by hand only in the "
-        "orange cells of 'Analyst view' and 'Levels'; paste the Lowry's sheet values into 'Lowry's'."))
+        "orange cells of 'Analyst view' and 'Levels'; paste the Lowry's sheet values into 'Lowry's'.",
+        *(["Series not yet in the history are at the end, with their own start date (1 Jul 2004, cell J1): they load "
+           "their full history once. Those flagged 'To check' still need a ticker in F1 – leave them empty if unknown."]
+          if new else [])))
     wb = load_workbook(path)
     if rolling:
         st = wb["Settings"]

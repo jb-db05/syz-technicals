@@ -81,8 +81,10 @@ def cmd_crossasset_template(a) -> int:
     if a.part == "weekly":
         start = date.fromisoformat(a.start) if a.start else (pd.Timestamp(end) - pd.DateOffset(months=3)).date()
         out = a.out or "output/Bloomberg_CrossAsset_weekly.xlsx"
+        new = None
         if have is not None:
             only = set(u.ticker) & have
+            new = set(u.ticker) - have
     elif a.part == "catchup":
         start = date.fromisoformat(a.start) if a.start else HISTORY_START
         out = a.out or "output/Bloomberg_CrossAsset_catchup.xlsx"
@@ -93,7 +95,12 @@ def cmd_crossasset_template(a) -> int:
         u = u[u.asset_class.isin(PART1) == (a.part == "1")]
     if only is not None:
         u = u[u.ticker.isin(only)]
-    build_template(out, start, end, part=a.part, only=only, rolling=a.part == "weekly" and not a.end)
+    build_template(out, start, end, part=a.part, only=only, rolling=a.part == "weekly" and not a.end,
+                   new=new if a.part == "weekly" else None)
+    if a.part == "weekly" and new:
+        u = load_universe(); u = u[~u.ticker.isin(FROM_LOWRY)]
+        print(f"  incl. {len(new)} series not yet in the history (full history on their own sheet), "
+              f"{int(u[u.ticker.isin(new)].check.str.contains('needed|confirm', na=False).sum())} still without a confirmed ticker")
     print(f"written: {out} ({len(u)} series, {start} to {end}{' – dates by formula' if a.part == 'weekly' and not a.end else ''})")
     return 0
 

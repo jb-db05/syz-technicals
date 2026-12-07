@@ -200,7 +200,7 @@ M7EU0IT Index,M7EU0IT Index,,MSCI Europe Information Technology,Equities,Sectors
 M7EU0MT Index,M7EU0MT Index,,MSCI Europe Materials,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
 M7EU0TC Index,M7EU0TC Index,,MSCI Europe Communication Services,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
 M7EU0UT Index,M7EU0UT Index,,MSCI Europe Utilities,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
-M7EU0RE Index,M7EU0RE Index,,MSCI Europe Real Estate,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0RE Index,M7EU0RE Index,,MSCI Europe Real Estate,Equities,Sectors – Europe,,1,from the deck's Momentum sheet – no close since 31 May 2023: current ticker needed
 MXASJCD Index,MXASJCD Index,,MSCI AC Asia ex Japan Consumer Discretionary,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
 MXASJCS Index,MXASJCS Index,,MSCI AC Asia ex Japan Consumer Staples,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
 MXASJEN Index,MXASJEN Index,,MSCI AC Asia ex Japan Energy,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
@@ -211,4 +211,16 @@ MXASJIT Index,MXASJIT Index,,MSCI AC Asia ex Japan Information Technology,Equiti
 MXASJMT Index,MXASJMT Index,,MSCI AC Asia ex Japan Materials,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
 MXASJTC Index,MXASJTC Index,,MSCI AC Asia ex Japan Communication Services,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
 MXASJUT Index,MXASJUT Index,,MSCI AC Asia ex Japan Utilities,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
-MXASJRE Index,MXASJRE Index,,MSCI AC Asia ex Japan Real Estate,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
+MXASJRE Index,MXASJRE Index,,MSCI AC Asia ex Japan Real Estate,Equities,Sectors – Asia,,1,from the deck's Momentum sheet – no close since 31 May 2023: current ticker needed
+M7JP Index,M7JP Index,,MSCI Japan (deck benchmark),Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+DABJCDNL Index,DABJCDNL Index,,MSCI Japan Consumer Discretionary,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+DABJCSNL Index,DABJCSNL Index,,MSCI Japan Consumer Staples,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+DABJENNL Index,DABJENNL Index,,MSCI Japan Energy,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+DABJFNNL Index,DABJFNNL Index,,MSCI Japan Financials,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+DABJHCNL Index,DABJHCNL Index,,MSCI Japan Health Care,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+DABJINNL Index,DABJINNL Index,,MSCI Japan Industrials,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+DABJITNL Index,DABJITNL Index,,MSCI Japan Information Technology,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+DABJMTNL Index,DABJMTNL Index,,MSCI Japan Materials,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+DABJTSNL Index,DABJTSNL Index,,MSCI Japan Communication Services,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+DABJUTNL Index,DABJUTNL Index,,MSCI Japan Utilities,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+M7JP0RL Index,M7JP0RL Index,,MSCI Japan Real Estate,Equities,Sectors – Japan,,1,from the deck's Momentum sheet

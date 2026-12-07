@@ -44,10 +44,12 @@ LINKS = [("FX Technicals", "https://claude.ai/artifact/NdtsZAvpU3Ngj3jgCPjw8X", 
 WORLD = "MXWO Index"
 REGIONS = [("North America", "SPTR500N Index", "Sectors – North America", "S&P 500"),
            ("Europe", "M7EU Index", "Sectors – Europe", "MSCI Europe"),
-           ("Asia", "MXASJ Index", "Sectors – Asia", "MSCI AC Asia ex Japan")]
+           ("Asia", "MXASJ Index", "Sectors – Asia", "MSCI AC Asia ex Japan"),
+           ("Japan", "M7JP Index", "Sectors – Japan", "MSCI Japan")]          # fourth column (Florian, 7 Dec 2026)
 REGION_BENCH = {g: (t, lab) for _, t, g, lab in REGIONS}
 SECTORS = ["Consumer Discretionary", "Consumer Staples", "Energy", "Financials", "Health Care", "Industrials",
            "Information Technology", "Materials", "Communication Services", "Utilities", "Real Estate"]
+STALE_DAYS = 10                            # a series without a close for more than 10 days is left out and named
 DD_SHOW = 0.10                             # bottom signal shown only while the S&P 500 is >= 10% below its 52-week high
 NAVY, ORANGE, AMBER, MINT, MULB, BLUEB, GREY = "#202945", "#FF6C0E", "#FFA400", "#3BAF90", "#AC5D85", "#4B5F80", "#B8BFCC"
 SOURCE = "Sources : Syz Research, Bloomberg"
@@ -318,6 +320,9 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
         if r.ticker not in S or len(S[r.ticker]) < 260:
             missing.append(r.name)
             continue
+        if (asof - S[r.ticker].index[-1]).days > STALE_DAYS:      # stopped series: no verdict on old data
+            missing.append(f"{r.name} (no close since {S[r.ticker].index[-1].day} {S[r.ticker].index[-1]:%b %Y})")
+            continue
         b, bn = (bench, "MSCI ACWI") if r.asset_class == "Equities" and r.ticker != BENCH else (None, None)
         if r.group in REGION_BENCH and r.ticker != REGION_BENCH[r.group][0]:
             bt, bn = REGION_BENCH[r.group]
@@ -417,7 +422,7 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
 
     # equity map: World, the three regional indices (vs MSCI World), sectors (vs their regional index)
     def cell(t, b):
-        if t not in S or (b is not None and b not in S):
+        if t not in S or (b is not None and b not in S) or (asof - S[t].index[-1]).days > STALE_DAYS:
             return None
         x = _reading(S[t], S[b] if b else None)
         return dict(t=t, v=_s(x.get("verdict")), s=_s(x.get("slope200")) or None, rel=_s(x.get("rel_state")) or None,

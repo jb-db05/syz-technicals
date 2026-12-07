@@ -184,3 +184,29 @@ def test_lowry_sheet_in_the_weekly_workbook_is_appended(tmp_path):
                       "NYA Index - Decline Volumes": 2e8}).to_excel(xw, sheet_name="Lowry's", index=False)
     _, rep = update(wk, arch)
     assert rep.appended == {"NYSE_UPVOL": 2, "NYSE_DNVOL": 2} and not rep.refused
+
+
+def test_weekly_workbook_carries_new_series_with_their_own_start(tmp_path):
+    wb = load_workbook(build_template(tmp_path / "w.xlsx", date(2026, 9, 4), date(2026, 12, 4),
+                                      only={"SPX Index"}, new={"M7JP Index"}, rolling=True))
+    ws = wb["M7JP Index"]
+    assert ws["I1"].value == "Start" and ws["J1"].value.date() == date(2004, 7, 1)
+    assert ws["A2"].value.startswith("=BDH($F$1,$H$1,$J$1,Settings!$B$3")
+    assert wb["SPX Index"]["A2"].value.startswith("=BDH($F$1,$H$1,Settings!$B$2,")
+    assert wb.sheetnames[-1] == "M7JP Index"                     # new series at the end
+
+
+def test_new_series_accepted_from_a_short_workbook_when_its_sheet_asks_for_full_history(tmp_path):
+    from syztech.crossasset.history import update
+    p = tmp_path / "weekly.xlsx"
+    s = _s("2004-07-01", 30)
+    with pd.ExcelWriter(p) as xw:
+        pd.DataFrame([["Parameter", "Value"], ["Start date", pd.Timestamp("2026-09-04")]]).to_excel(
+            xw, sheet_name="Settings", header=False, index=False)
+        df = pd.DataFrame({"Date": s.index, "Value": s.to_numpy()})
+        df.to_excel(xw, sheet_name="M7JP Index", index=False)
+        df.to_excel(xw, sheet_name="XAU Curncy", index=False)
+    from openpyxl import load_workbook as lw
+    wb = lw(p); wb["M7JP Index"]["I1"], wb["M7JP Index"]["J1"] = "Start", pd.Timestamp("2004-07-01").to_pydatetime(); wb.save(p)
+    _, rep = update(p, tmp_path / "h.csv")
+    assert rep.created == {"M7JP Index": 30} and "full history first" in rep.refused["XAU Curncy"]

@@ -112,6 +112,22 @@ def has_lowry_sheet(path: str | Path) -> bool:
         return False
 
 
+def sheet_start(path, sheet: str) -> pd.Timestamp | None:
+    """Own start date of a sheet (cell J1 under the header 'Start'), used for series new to the archive."""
+    if path is None or not sheet:
+        return None
+    from openpyxl import load_workbook
+    try:
+        wb = load_workbook(path, read_only=True, data_only=True)
+        ws = wb[sheet] if sheet in wb.sheetnames else None
+        v = ws["J1"].value if ws is not None and str(ws["I1"].value).strip() == "Start" else None
+        wb.close()
+    except Exception:
+        return None
+    t = pd.to_datetime(v, errors="coerce")
+    return None if pd.isna(t) else pd.Timestamp(t)
+
+
 def requested_start(path: str | Path) -> pd.Timestamp | None:
     """Start date on the workbook's Settings sheet (the period requested from Bloomberg), if any."""
     from openpyxl import load_workbook
@@ -146,6 +162,7 @@ def update(exports, archive_path: str | Path = ARCHIVE, accept_revisions: bool =
     files = {f2: st for f in files for f2 in ([f] if f.is_file() else sorted(f.glob("*.xls*")))
              for st in [files[f] if f.is_file() else requested_start(f2)]}
     req = {f.name: st for f, st in files.items()}
+    files_by_name = {f.name: f for f in files}
     for sid in loaded.tickers:
         new = loaded.series(sid).dropna()
         if new.empty:
@@ -153,7 +170,8 @@ def update(exports, archive_path: str | Path = ARCHIVE, accept_revisions: bool =
             continue
         old = keep.get(sid)
         if old is None or old.empty:
-            st = req.get(loaded.reports[sid].source.split(" › ")[0])
+            fname, _, sheet = loaded.reports[sid].source.partition(" › ")
+            st = sheet_start(files_by_name.get(fname), sheet) or req.get(fname)
             if st is None or st > start_limit:
                 asked = "unknown" if st is None else f"{st:%d %b %Y}"
                 rep.refused[sid] = (f"new to the archive but the workbook requests data from {asked} only – "

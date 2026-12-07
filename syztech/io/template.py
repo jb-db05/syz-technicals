@@ -24,14 +24,15 @@ def sheet_name(ticker: str) -> str:
 
 
 def bdh_formula(currency: str | None = None, price_return: bool = False, weekly: bool = False,
-                ticker_ref: str = "$D$1", field: str = '"PX_LAST"', per: str | None = None) -> str:
+                ticker_ref: str = "$D$1", field: str = '"PX_LAST"', per: str | None = None,
+                start_ref: str = "Settings!$B$2") -> str:
     """Daily PX_LAST; `currency` (e.g. "USD") converts the series in Bloomberg, otherwise the local currency.
     `price_return`: ordinary cash dividends are not added back (CshAdjNormal=N) – to compare with a price index;
     splits, spin-offs and special dividends stay adjusted."""
     base = [o.replace("CshAdjNormal=Y", "CshAdjNormal=N") for o in BDH_OPTIONS] if price_return else BDH_OPTIONS
     per = per or ("W" if weekly else None)
     opts = base + ([f'"Per={per}"'] if per else []) + ([f'"Currency={currency}"'] if currency else [])   # Per=W / M: one value a week / month
-    return f'=BDH({ticker_ref},{field},Settings!$B$2,Settings!$B$3,{",".join(opts)})'
+    return f'=BDH({ticker_ref},{field},{start_ref},Settings!$B$3,{",".join(opts)})'
 
 
 def _text(v) -> str | None:
@@ -113,8 +114,14 @@ def build_template(universe: pd.DataFrame, out: str | Path, start: date, end: da
             for ref in ("F1", "H1"):
                 ws[ref].fill = PatternFill("solid", fgColor=ORANGE)
             ws.column_dimensions["F"].width, ws.column_dimensions["H"].width = 30, 32
+            own = getattr(u, "start", None)
+            own = None if own is None or (not isinstance(own, (date, pd.Timestamp)) and pd.isna(own)) else own
+            if own is not None:                     # full history for a series not yet in the archive
+                ws["I1"], ws["J1"] = "Start", pd.Timestamp(own).to_pydatetime()
+                ws["I1"].font, ws["I1"].fill = head_font, head_fill
+                ws["J1"].number_format = "yyyy-mm-dd"
             ws["A2"] = bdh_formula(cur if isinstance(cur, str) and cur.strip() else None, price_return=pr, per=per,
-                                   ticker_ref="$F$1", field="$H$1")
+                                   ticker_ref="$F$1", field="$H$1", start_ref="$J$1" if own is not None else "Settings!$B$2")
         else:
             for ref, v in (("A1", "Date"), ("B1", "PX_LAST"), ("C1", "Ticker"), ("D1", t)):
                 ws[ref] = v
