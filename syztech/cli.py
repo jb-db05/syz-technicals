@@ -88,8 +88,13 @@ def cmd_crossasset_template(a) -> int:
 
 
 def cmd_crossasset_update(a) -> int:
-    from .crossasset.history import update
-    _, rep = update(a.export, a.archive, accept_revisions=a.accept_revisions)
+    from pathlib import Path
+    from .crossasset.history import lowry_export, update
+    exports = list(a.export)
+    if a.lowry:
+        out = Path(a.archive).parent / "exports" / "lowry_volumes.xlsx"
+        exports.append(str(lowry_export(a.lowry, out, full_history=a.lowry_full_history)))
+    _, rep = update(exports, a.archive, accept_revisions=a.accept_revisions)
     for line in rep.lines():
         print(line)
     return 1 if rep.refused else 0
@@ -460,7 +465,9 @@ def main(argv=None) -> int:
     s.add_argument("--end", required=True)
     s.set_defaults(func=cmd_crossasset_template)
     s = sub.add_parser("crossasset-update", help="append Bloomberg export(s) to the cross-asset history archive")
-    s.add_argument("export", nargs="+")
+    s.add_argument("export", nargs="*")
+    s.add_argument("--lowry", help="workbook with the 'Lowry's' sheet (NYSE advance / decline volumes)")
+    s.add_argument("--lowry-full-history", action="store_true", help="first load of the Lowry's volumes")
     s.add_argument("--archive", default="data/crossasset/history.csv")
     s.add_argument("--accept-revisions", action="store_true", help="replace archive values that Bloomberg revised")
     s.set_defaults(func=cmd_crossasset_update)

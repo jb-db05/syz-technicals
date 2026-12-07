@@ -38,7 +38,7 @@ def test_single_workbook_has_input_sheets_and_they_are_not_read_as_prices(tmp_pa
     out = build_template(tmp_path / "t.xlsx", date(2004, 7, 1), date(2026, 12, 4))
     wb = load_workbook(out)
     assert wb.sheetnames[:5] == ["Instructions", "Settings", "Analyst view", "Levels", "Questions"]
-    assert {"NYAADV Index", "NYSE_UPVOL", "SE_JPM"} <= set(wb.sheetnames)
+    assert {"NYAADV Index", "SE_JPM"} <= set(wb.sheetnames) and "NYSE_UPVOL" not in wb.sheetnames
     wb["Levels"]["D2"] = 5000.0
     wb.save(out)
     res = load_prices(tmp_path)
@@ -49,7 +49,7 @@ def test_instruction_links_point_to_their_own_sheet(tmp_path):
     ws = load_workbook(build_template(tmp_path / "t.xlsx", date(2004, 7, 1), date(2026, 12, 4)))["Instructions"]
     linked = [(c.value, c.hyperlink.target, c.hyperlink.ref, c.coordinate)
               for row in ws.iter_rows(max_col=1) for c in row if c.hyperlink]
-    assert len(linked) == 178
+    assert len(linked) == 176
     assert all(t == f"#'{v}'!A1" and ref == coord for v, t, ref, coord in linked)
 
 
@@ -83,7 +83,8 @@ def _s(start, n, base=100.0):
 def test_history_parts_split_the_series_list(tmp_path):
     a = load_workbook(build_template(tmp_path / "1.xlsx", date(2004, 7, 1), date(2026, 12, 4), part="1")).sheetnames
     b = load_workbook(build_template(tmp_path / "2.xlsx", date(2004, 7, 1), date(2026, 12, 4), part="2")).sheetnames
-    ids = set(load_universe().ticker)
+    from syztech.crossasset import FROM_LOWRY
+    ids = set(load_universe().ticker) - set(FROM_LOWRY)
     sa, sb = set(a) - {"Instructions", "Settings"}, set(b) - {"Instructions", "Settings"}
     assert sa | sb == ids and not sa & sb
     assert "SPX Index" in sa and "XAU Curncy" in sb and "Analyst view" not in a
@@ -128,3 +129,33 @@ def test_series_starting_late_is_accepted_from_a_full_history_workbook(tmp_path)
     from syztech.crossasset.history import update
     _, rep = update(_export(tmp_path / "p2.xlsx", {"XBTUSD Curncy": _s("2010-07-19", 50)}), tmp_path / "h.csv")
     assert rep.created == {"XBTUSD Curncy": 50} and not rep.refused
+
+
+def test_lowry_sheet_becomes_the_two_volume_series(tmp_path):
+    from syztech.crossasset.history import lowry_export, update, series
+    d = pd.bdate_range("2004-07-16", periods=5)
+    src = tmp_path / "deck.xlsx"
+    pd.DataFrame({"Date": list(d) + [pd.Timestamp("2004-07-23")], "SPX Index - Last Price": [1.0] * 6,
+                  "NYAADV Index - Last Price": [900] * 6, "NYADCL Index - Last Price": [800] * 6,
+                  "NYA Index - Advance Volumes": [5e8, 6e8, 7e8, 8e8, 9e8, None],
+                  "NYA Index - Decline Volumes": [4e8] * 5 + [None]}).to_excel(src, sheet_name="Lowry's", index=False)
+    out, rep = update(lowry_export(src, tmp_path / "v.xlsx", full_history=True), tmp_path / "h.csv")
+    assert rep.created == {"NYSE_UPVOL": 5, "NYSE_DNVOL": 5}
+    assert series(out, "NYSE_UPVOL").tolist() == [5e8, 6e8, 7e8, 8e8, 9e8]
+
+
+def test_breadth_engine_needs_every_input():
+    from syztech.crossasset.breadth import frame
+    arch = pd.DataFrame({"date": pd.bdate_range("2026-01-05", periods=3), "id": "SPX Index", "value": 1.0})
+    import pytest
+    with pytest.raises(ValueError, match="insufficient_data: NYAADV Index"):
+        frame(arch)
+
+
+def test_thrust_days_thresholds():
+    from syztech.crossasset.breadth import thrust_days
+    d = pd.DataFrame({"date": pd.bdate_range("2026-01-05", periods=4), "upvol": [90.0, 80.0, 10.0, 50.0],
+                      "dnvol": [10.0, 20.0, 90.0, 50.0]})
+    t = thrust_days(d)
+    assert t.up90.tolist() == [True, False, False, False] and t.up80.tolist() == [True, True, False, False]
+    assert t.down90.tolist() == [False, False, True, False]

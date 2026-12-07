@@ -20,7 +20,7 @@ MXEU Index,MXEU Index,,MSCI Europe,Equities,Europe,,1,
 SXXP Index,SXXP Index,,Stoxx Europe 600,Equities,Europe,,1,
 SX5E Index,SX5E Index,,Euro Stoxx 50,Equities,Europe,,1,
 SX5P Index,SX5P Index,,Stoxx Europe 50,Equities,Europe,,1,confirm ticker
-MSCI_EU_MID,,,MSCI Europe Mid Cap,Equities,Europe,,1,ticker needed (deck slide 29)
+MSCI_EU_MID,M7EUMC Index,,MSCI Europe Mid Cap,Equities,Europe,,1,ticker from the deck's Momentum sheet – full history still to download
 MSCI_EU_SMALL,,,MSCI Europe Small Cap,Equities,Europe,,1,ticker needed (deck slide 124)
 DAX Index,DAX Index,,DAX,Equities,Europe,,1,
 CAC Index,CAC Index,,CAC 40,Equities,Europe,,1,
@@ -171,8 +171,8 @@ SE_PC_TOTAL,,,CBOE total put/call ratio,Sentiment,Options,,2,ticker needed (deck
 SE_FIN_STRESS,,,Financial stress index (deck slide 164),Sentiment,Stress,,2,ticker needed (deck slide 164)
 NYAADV Index,NYAADV Index,,NYSE advancing issues,Breadth,NYSE breadth engine,,0,
 NYADCL Index,NYADCL Index,,NYSE declining issues,Breadth,NYSE breadth engine,,0,
-NYSE_UPVOL,,,NYSE advancing volume,Breadth,NYSE breadth engine,,0,ticker needed – same as column 5 of NYA_Lowry.xlsx
-NYSE_DNVOL,,,NYSE declining volume,Breadth,NYSE breadth engine,,0,ticker needed – same as column 6 of NYA_Lowry.xlsx
+NYSE_UPVOL,,,NYSE advancing volume,Breadth,NYSE breadth engine,,0,from the Lowry's sheet (crossasset-update --lowry) – leave F1 empty
+NYSE_DNVOL,,,NYSE declining volume,Breadth,NYSE breadth engine,,0,from the Lowry's sheet (crossasset-update --lowry) – leave F1 empty
 SE_VIX_3M_FUT,,,VIX 3-month future (for VIX spot − 3M future),Sentiment,VIX curve,,2,ticker needed – the future used in sheet 'VIX Curve' of sent.xlsx
 SE_JPM,,,JPM Global Equity Sentiment indicator,Sentiment,Surveys,W,2,ticker needed – as in sheet 'JPM Sentiment' of sent.xlsx
 SE_AAII_BULL,AAIIBULL Index,,AAII – % bullish,Sentiment,Surveys,W,1,confirm ticker

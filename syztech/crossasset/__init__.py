@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 HERE = Path(__file__).parent
+FROM_LOWRY = ("NYSE_UPVOL", "NYSE_DNVOL")   # loaded from Florian's Lowry's sheet, never requested through the template
 SECTIONS = ["Equities", "Rates", "Credit", "FX", "Commodities", "Crypto", "Volatility", "Breadth", "Sentiment"]
 
 
@@ -59,6 +60,7 @@ def build_template(out: str | Path, start, end, part: str = "weekly") -> Path:
     from ..io.template import build_template as _bt, FONT, NAVY, ORANGE
     from .history import PART1
     uni = load_universe()
+    uni = uni[~uni.ticker.isin(FROM_LOWRY)].reset_index(drop=True)
     if part in ("1", "2"):
         uni = uni[uni.asset_class.isin(PART1) == (part == "1")].reset_index(drop=True)
         return _bt(uni, out, start, end, intro=(

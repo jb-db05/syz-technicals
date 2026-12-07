@@ -72,6 +72,31 @@ def _same(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.isclose(a, b, rtol=REL_TOL, atol=0.0)
 
 
+LOWRY_COLUMNS = {"NYA Index - Advance Volumes": "NYSE_UPVOL", "NYA Index - Decline Volumes": "NYSE_DNVOL"}
+
+
+def lowry_export(source: str | Path, out: str | Path, full_history: bool) -> Path:
+    """Florian's "Lowry's" sheet (Date | SPX | NYAADV | NYADCL | NYA advance volume | NYA decline volume, pasted values)
+    → an export workbook with the two volume series, ready for `update`. Columns are found by their header text;
+    a sheet without them is refused. `full_history` marks the workbook as a full-history request (first load only)."""
+    raw = pd.read_excel(source, sheet_name="Lowry's")
+    cols = {c: sid for c, sid in LOWRY_COLUMNS.items() if c in raw.columns}
+    if len(cols) < 2 or "Date" not in raw.columns:
+        raise ValueError(f"insufficient_data: sheet 'Lowry's' needs columns Date, {', '.join(LOWRY_COLUMNS)}")
+    raw["Date"] = pd.to_datetime(raw["Date"], errors="coerce")
+    raw = raw.dropna(subset=["Date"]).sort_values("Date")
+    first = HISTORY_START if full_history else raw.dropna(subset=list(cols)).Date.min()
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with pd.ExcelWriter(out) as xw:
+        pd.DataFrame([["Parameter", "Value"], ["Start date", pd.Timestamp(first)], ["End date", raw.Date.max()]]).to_excel(
+            xw, sheet_name="Settings", header=False, index=False)
+        for c, sid in cols.items():
+            s = raw[["Date", c]].dropna()
+            pd.DataFrame({"Date": s.Date, "Value": s[c]}).to_excel(xw, sheet_name=sid, index=False)
+    return out
+
+
 def requested_start(path: str | Path) -> pd.Timestamp | None:
     """Start date on the workbook's Settings sheet (the period requested from Bloomberg), if any."""
     from openpyxl import load_workbook
