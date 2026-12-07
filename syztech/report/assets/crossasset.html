@@ -249,7 +249,11 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
 .emap table.heat { min-width: 720px; width: 100%; table-layout: fixed } .emap th:first-child { width: 26% }
 .emap td.rh { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .emap tr.idx td { border-bottom: 3px solid var(--bg) } .emap tr.world td.rh { font-size: 14px }
-.emap td.cell.na { font-size: 11.5px } .f-na { background: var(--surface) !important; color: var(--muted) }
+.emap td.cell.na { font-size: 11.5px }
+.emap tr.sg td { height: 28px !important; background: var(--surface); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding-left: 10px }
+.emap tr.ir td { height: auto } .emap tr.ir td.cell { padding: 0 } .emap td.blank { background: var(--bg) !important; cursor: default }
+.emap em.inm { display: block; font-style: normal; font-weight: 800; font-size: 11.5px; color: var(--ink); background: var(--surface); padding: 3px 6px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.emap tr.ir td.split > div { height: 30px } .emap tr.ir td.cell:not(.split) { padding-bottom: 6px } .f-na { background: var(--surface) !important; color: var(--muted) }
 .dash { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
 .dt { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; min-width: 0 }
 .dt h3 { margin: 0; padding: 9px 14px; color: #fff; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; font-weight: 800; display: flex; justify-content: space-between; gap: 8px }
@@ -312,7 +316,7 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
     <div class="sh"><span class="k">Equity map</span><h2 id="e-title"></h2><p id="e-sub"></p></div>
     <div class="controls" id="e-views" role="group" aria-label="Reading shown in the map"></div>
     <div class="tw emap"><table class="heat t" id="e-table"></table></div>
-    <p class="note">Momentum: direction of the 200-day average (▲ rising, ◆ flat, ▼ falling). Relative trend: slope of the 200-day average of the relative-strength line – sectors against their regional index, regional indices against the MSCI World, the MSCI World against the MSCI ACWI. Sector and index tickers as in the weekly deck (S&P 500 net-return sectors, MSCI Europe, MSCI AC Asia ex Japan, MSCI Japan). Europe and Asia ex Japan real estate are left out: their indices have had no close since 31 May 2023. Click a cell for the chart.</p>
+    <p class="note">Momentum: direction of the 200-day average (▲ rising, ◆ flat, ▼ falling). Relative trend: slope of the 200-day average of the relative-strength line – indices against the benchmark named on hover (US price indices vs the S&P 500, MSCI USA growth / value vs the S&P 500 net return, European country indices vs the Stoxx 600, MSCI Europe size / style vs MSCI Europe, Asian and Japanese indices vs their regional MSCI index; local currencies, so Asian ratios include the currency), sectors against their regional index, regional indices against the MSCI World, the MSCI World against the MSCI ACWI. Sector and index tickers as in the weekly deck (S&P 500 net-return sectors, MSCI Europe, MSCI AC Asia ex Japan, MSCI Japan). Europe and Asia ex Japan real estate are left out: their indices have had no close since 31 May 2023. Click a cell for the chart.</p>
   </section>
   <section id="changes">
     <div class="sh"><span class="k">Changes this week</span><h2 id="c-title"></h2><p id="c-sub"></p></div>
@@ -465,6 +469,11 @@ function drawEmap() {
   $("e-table").innerHTML = `<thead><tr><th></th>${R.map(r => `<th class="c">${esc(r.n)}<small style="display:block;font-weight:600;opacity:.75;font-size:10.5px">${esc(r.idx)}</small></th>`).join("")}</tr></thead><tbody>`
     + `<tr class="world"><td class="rh">MSCI World</td>${ecell(w, "vs MSCI ACWI").replace("<td ", `<td colspan="${R.length}" `)}</tr>`
     + `<tr class="idx"><td class="rh">Regional index</td>${R.map(r => ecell(r.i, "vs MSCI World")).join("")}</tr>`
+    + `<tr class="sg"><td colspan="${R.length + 1}">Indices, size and style – each against the benchmark named in the cell</td></tr>`
+    + Array.from({length: Math.max(...R.map(r => r.inds.length))}, (_, i) => `<tr class="ir"><td class="rh"></td>${R.map(r => {
+        const x = r.inds[i]; if (!x) return `<td class="cell blank"></td>`;
+        return ecell(x.c, "vs " + x.vs).replace(/^<td([^>]*)>/, `<td$1><em class="inm" title="vs ${esc(x.vs)}">${esc(x.n)}</em>`); }).join("")}</tr>`).join("")
+    + `<tr class="sg"><td colspan="${R.length + 1}">Sectors – each against its regional index</td></tr>`
     + D.emap.sectors.map(s => `<tr><td class="rh">${esc(s)}</td>${R.map(r => ecell(r.secs[s], "vs " + r.idx)).join("")}</tr>`).join("") + "</tbody>";
   $("e-table").querySelectorAll("td[data-t]").forEach(td => td.onclick = () => openOne(td.dataset.t));
 }

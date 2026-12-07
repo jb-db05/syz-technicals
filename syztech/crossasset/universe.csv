@@ -21,7 +21,7 @@ SXXP Index,SXXP Index,,Stoxx Europe 600,Equities,Europe,,1,
 SX5E Index,SX5E Index,,Euro Stoxx 50,Equities,Europe,,1,
 SX5P Index,SX5P Index,,Stoxx Europe 50,Equities,Europe,,1,confirm ticker
 MSCI_EU_MID,M7EUMC Index,,MSCI Europe Mid Cap,Equities,Europe,,1,ticker from the deck's Momentum sheet – full history still to download
-MSCI_EU_SMALL,,,MSCI Europe Small Cap,Equities,Europe,,1,ticker needed (deck slide 124)
+MSCI_EU_SMALL,M7EUSC Index,,MSCI Europe Small Cap,Equities,Europe,,1,from the deck's Momentum sheet
 DAX Index,DAX Index,,DAX,Equities,Europe,,1,
 CAC Index,CAC Index,,CAC 40,Equities,Europe,,1,
 FTSEMIB Index,FTSEMIB Index,,FTSE MIB (Italy),Equities,Europe,,1,
@@ -224,3 +224,15 @@ DABJMTNL Index,DABJMTNL Index,,MSCI Japan Materials,Equities,Sectors – Japan,,
 DABJTSNL Index,DABJTSNL Index,,MSCI Japan Communication Services,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
 DABJUTNL Index,DABJUTNL Index,,MSCI Japan Utilities,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
 M7JP0RL Index,M7JP0RL Index,,MSCI Japan Real Estate,Equities,Sectors – Japan,,1,from the deck's Momentum sheet
+M1US000G Index,M1US000G Index,,MSCI USA Growth,Equities,United States,,1,from the deck's Momentum sheet
+M1US000V Index,M1US000V Index,,MSCI USA Value,Equities,United States,,1,from the deck's Momentum sheet
+MSGEUNTR Index,MSGEUNTR Index,,MSCI Europe Growth,Equities,Europe,,1,from the deck's Momentum sheet
+MSVEUNTR Index,MSVEUNTR Index,,MSCI Europe Value,Equities,Europe,,1,from the deck's Momentum sheet
+MMDUAAJN Index,MMDUAAJN Index,,MSCI AC Asia ex Japan Mid Cap,Equities,Asia,,1,from the deck's Momentum sheet
+M1ASJSC Index,M1ASJSC Index,,MSCI AC Asia ex Japan Small Cap,Equities,Asia,,1,from the deck's Momentum sheet
+M1ASJ00G Index,M1ASJ00G Index,,MSCI AC Asia ex Japan Growth,Equities,Asia,,1,from the deck's Momentum sheet
+M1ASJ00V Index,M1ASJ00V Index,,MSCI AC Asia ex Japan Value,Equities,Asia,,1,from the deck's Momentum sheet
+M7JPMC Index,M7JPMC Index,,MSCI Japan Mid Cap,Equities,Japan,,1,from the deck's Momentum sheet
+NCLAJN Index,NCLAJN Index,,MSCI Japan Small Cap,Equities,Japan,,1,from the deck's Momentum sheet
+NAGLJN Index,NAGLJN Index,,MSCI Japan Growth,Equities,Japan,,1,from the deck's Momentum sheet
+NAVLJN Index,NAVLJN Index,,MSCI Japan Value,Equities,Japan,,1,from the deck's Momentum sheet

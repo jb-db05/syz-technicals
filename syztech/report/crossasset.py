@@ -49,6 +49,28 @@ REGIONS = [("North America", "SPTR500N Index", "Sectors – North America", "S&P
 REGION_BENCH = {g: (t, lab) for _, t, g, lab in REGIONS}
 SECTORS = ["Consumer Discretionary", "Consumer Staples", "Energy", "Financials", "Health Care", "Industrials",
            "Information Technology", "Materials", "Communication Services", "Utilities", "Real Estate"]
+# Indices shown at the top of each region column (Florian, 7 Dec 2026), each with the benchmark of its relative trend.
+# North America: price indices vs the S&P 500 price index, MSCI (net) vs the S&P 500 net; Europe: local indices vs the
+# Stoxx 600, MSCI size / style vs MSCI Europe (pairing of the deck); Asia ex Japan and Japan: vs the regional MSCI index.
+MAP_INDICES = {
+    "North America": [("NDX Index", "SPX Index"), ("SPW Index", "SPX Index"), ("RTY Index", "SPX Index"),
+                      ("MID Index", "SPX Index"), ("SML Index", "SPX Index"),
+                      ("M1US000G Index", "SPTR500N Index"), ("M1US000V Index", "SPTR500N Index")],
+    "Europe": [("SX5E Index", "SXXP Index"), ("DAX Index", "SXXP Index"), ("CAC Index", "SXXP Index"),
+               ("UKX Index", "SXXP Index"), ("FTSEMIB Index", "SXXP Index"), ("IBEX Index", "SXXP Index"),
+               ("SPI Index", "SXXP Index"), ("MSCI_EU_MID", "M7EU Index"), ("MSCI_EU_SMALL", "M7EU Index"),
+               ("MSGEUNTR Index", "M7EU Index"), ("MSVEUNTR Index", "M7EU Index")],
+    "Asia": [("SHSZ300 Index", "MXASJ Index"), ("HSI Index", "MXASJ Index"), ("HSCEI Index", "MXASJ Index"),
+             ("MXCN Index", "MXASJ Index"), ("TWSE Index", "MXASJ Index"), ("KOSPI Index", "MXASJ Index"),
+             ("NIFTY Index", "MXASJ Index"), ("JCI Index", "MXASJ Index"), ("VNINDEX Index", "MXASJ Index"),
+             ("MMDUAAJN Index", "MXASJ Index"), ("M1ASJSC Index", "MXASJ Index"),
+             ("M1ASJ00G Index", "MXASJ Index"), ("M1ASJ00V Index", "MXASJ Index")],
+    "Japan": [("NKY Index", "M7JP Index"), ("TPX Index", "M7JP Index"), ("M7JPMC Index", "M7JP Index"),
+              ("NCLAJN Index", "M7JP Index"), ("NAGLJN Index", "M7JP Index"), ("NAVLJN Index", "M7JP Index")],
+}
+SHORT = {"S&P 500 Equal Weighted": "S&P 500 Equal Weight", "Russell 2000": "Russell 2000", "Shanghai Shenzhen CSI 300": "CSI 300",
+         "Hang Seng China Enterprises": "HSCEI", "India Nifty 50": "Nifty 50", "Jakarta Composite": "Jakarta Composite",
+         "Vietnam VN Index": "VN Index"}
 STALE_DAYS = 10                            # a series without a close for more than 10 days is left out and named
 DD_SHOW = 0.10                             # bottom signal shown only while the S&P 500 is >= 10% below its 52-week high
 NAVY, ORANGE, AMBER, MINT, MULB, BLUEB, GREY = "#202945", "#FF6C0E", "#FFA400", "#3BAF90", "#AC5D85", "#4B5F80", "#B8BFCC"
@@ -438,7 +460,17 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
             sec = next((x for x in SECTORS if name.endswith(x)), None)
             if sec:
                 secs[sec] = cell(tk, t)
-        emap["regions"].append(dict(n=reg, idx=lab, i=cell(t, WORLD), secs=secs))
+        names = dict(zip(u.ticker, u.name))
+        bl = {"SPX Index": "S&P 500", "SPTR500N Index": "S&P 500 net", "SXXP Index": "Stoxx 600", t: lab}
+        inds = []
+        for tk, bk in MAP_INDICES.get(reg, []):
+            nm = names.get(tk, tk)
+            nm = SHORT.get(nm, nm).replace("MSCI AC Asia ex Japan ", "MSCI Asia ex Japan ")
+            c = cell(tk, bk)
+            if c is None:
+                missing.append(f"{nm} (equity map)")
+            inds.append(dict(n=nm, vs=bl.get(bk, names.get(bk, bk)), c=c))
+        emap["regions"].append(dict(n=reg, idx=lab, i=cell(t, WORLD), secs=secs, inds=inds))
 
     data = dict(emap=emap, asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, rows=rows, ratios=ratios, dash=dash, br=br, brc=brc,
                 vol=vol, sec=sec, bot=bot, view=analyst_view(), links=[dict(n=a, u=b, d=c) for a, b, c in LINKS],
