@@ -246,6 +246,10 @@ tr.gh td { background: var(--surface); font-weight: 800; letter-spacing: .04em; 
 .lbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); min-width: 120px } .lbar i { display: block; height: 100% }
 td.rk { font-weight: 800; color: var(--muted); width: 34px }
 /* cross-asset */
+.emap table.heat { min-width: 720px; width: 100%; table-layout: fixed } .emap th:first-child { width: 26% }
+.emap td.rh { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.emap tr.idx td { border-bottom: 3px solid var(--bg) } .emap tr.world td.rh { font-size: 14px }
+.emap td.cell.na { font-size: 11.5px } .f-na { background: var(--surface) !important; color: var(--muted) }
 .dash { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
 .dt { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; min-width: 0 }
 .dt h3 { margin: 0; padding: 9px 14px; color: #fff; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; font-weight: 800; display: flex; justify-content: space-between; gap: 8px }
@@ -304,6 +308,12 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
     <div class="sh"><span class="k">Dashboard</span><h2 id="d-title"></h2><p>One tile per asset class: the verdict of its reference series, then the verdicts of every series in the class (Mint Bullish, Blueberry Neutral, Mulberry Bearish) and how many have a rising 200-day average. Click a reference series for its chart.</p></div>
     <div class="dash" id="d-tiles"></div>
   </section>
+  <section id="emap">
+    <div class="sh"><span class="k">Equity map</span><h2 id="e-title"></h2><p id="e-sub"></p></div>
+    <div class="controls" id="e-views" role="group" aria-label="Reading shown in the map"></div>
+    <div class="tw emap"><table class="heat t" id="e-table"></table></div>
+    <p class="note">Momentum: direction of the 200-day average (▲ rising, ◆ flat, ▼ falling). Relative trend: slope of the 200-day average of the relative-strength line – sectors against their regional index, regional indices against the MSCI World, the MSCI World against the MSCI ACWI. Sector and index tickers as in the weekly deck (S&P 500 net-return sectors, MSCI Europe, MSCI AC Asia ex Japan). Click a cell for the chart.</p>
+  </section>
   <section id="changes">
     <div class="sh"><span class="k">Changes this week</span><h2 id="c-title"></h2><p id="c-sub"></p></div>
     <div class="tw"><table class="t" id="c-table"></table></div>
@@ -317,7 +327,7 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
     <div class="tw"><table class="t" id="g-table"></table></div>
   </section>
   <section id="matrix">
-    <div class="sh"><span class="k">Verdict matrix</span><h2 id="x-title"></h2><p>Every series on the page. Equities carry their relative trend against the MSCI ACWI (slope of the 200-day average of the relative-strength line). Yields, spreads and curves show changes in basis points. Click a row for the chart.</p></div>
+    <div class="sh"><span class="k">Verdict matrix</span><h2 id="x-title"></h2><p>Every series on the page. Equities carry their relative trend (slope of the 200-day average of the relative-strength line) against the MSCI ACWI – regional sectors against their regional index. Yields, spreads and curves show changes in basis points. Click a row for the chart.</p></div>
     <div class="controls" id="x-chips"></div>
     <div class="tw"><table class="t" id="x-table"></table></div>
   </section>
@@ -398,7 +408,7 @@ $("m-sub").textContent = `Syz Research · ${D.rows.length} series and ${D.ratios
 { const c = {Bullish: 0, Neutral: 0, Bearish: 0}; D.rows.forEach(r => { const f = fam(r.v); if (f in c) c[f]++; });
   $("m-counts").innerHTML = [["Bullish", "bull"], ["Neutral", "neu"], ["Bearish", "bear"]].map(([k, cl]) => `<div class="count ${cl}"><b>${c[k]}</b><span>${k}</span></div>`).join("")
     + `<div class="counts-note">Verdicts across the ${D.rows.length} series (ratios excluded).</div>`; }
-const NAV = [["dash", "Dashboard"], ["changes", "Changes"], ["watch", "Watch list"], ["regime", "Regime"], ["matrix", "Matrix"], ["breadth", "Breadth"], ["sentiment", "Sentiment"], ["pages", "Specialist pages"], ["method", "Method"]];
+const NAV = [["dash", "Dashboard"], ["emap", "Equity map"], ["changes", "Changes"], ["watch", "Watch list"], ["regime", "Regime"], ["matrix", "Matrix"], ["breadth", "Breadth"], ["sentiment", "Sentiment"], ["pages", "Specialist pages"], ["method", "Method"]];
 $("nav").innerHTML = NAV.map(([id, l]) => `<a href="#${id}">${l}</a>`).join("");
 
 /* analyst view */
@@ -430,6 +440,37 @@ $("v-box").innerHTML = D.view.lines.length
       ${vol.pc10 != null ? `<div class="kv"><span>Equity put/call, 10-day</span><b>${num(vol.pc10, 2)}</b></div>` : ""}</div></div>`);
   $("d-tiles").innerHTML = tiles.filter(Boolean).join("");
   document.querySelectorAll(".dt .an").forEach(e => e.onclick = () => openOne(e.dataset.t)); }
+
+/* equity map */
+let EV = "both";
+const EVIEWS = [["both", "Momentum | Relative trend"], ["mom", "Momentum"], ["rel", "Relative trend"], ["verdict", "Verdict"]];
+const SF = {rising: "Bullish", flat: "Neutral", falling: "Bearish"}, RF = {Outperform: "Bullish", Underperform: "Bearish", Neutral: "Neutral"};
+function ecell(c, vsLabel) {
+  if (!c || !c.t) return `<td class="cell na" title="Data to come">${ND}</td>`;
+  const m = SLO[c.s], r = REL[c.rel], tt = `data-t="${esc(c.t)}"`;
+  const half = (f, txt) => `<span class="f-${f || "na"}">${txt}</span>`;
+  if (EV === "verdict") return `<td class="cell f-${fam(c.v)}" ${tt}>${hasV(c.v) ? GLY[c.v] + " " + esc(D.vlabel[c.v]) : ND}</td>`;
+  if (EV === "mom") return `<td class="cell f-${m ? m[2] : "na"}" ${tt}>${m ? m[0] + " " + m[1] : ND}</td>`;
+  if (EV === "rel") return `<td class="cell f-${r ? r[1] : "na"}" ${tt}>${r ? r[0] + " " + c.rel : ND}<small>${esc(vsLabel)}</small></td>`;
+  return `<td class="cell split" ${tt}><div>${half(m && m[2], m ? m[0] + " " + m[1] : ND)}${half(r && r[1], r ? r[0] + " " + c.rel : ND)}</div></td>`;
+}
+function drawEmap() {
+  const E = D.emap, R = E.regions, w = E.world;
+  const nSec = R.reduce((a, r) => a + Object.values(r.secs).filter(Boolean).length, 0);
+  const rising = R.reduce((a, r) => a + Object.values(r.secs).filter(c => c && c.s === "rising").length, 0);
+  const outp = R.reduce((a, r) => a + Object.values(r.secs).filter(c => c && c.rel === "Outperform").length, 0);
+  $("e-title").textContent = nSec ? `${rising} of ${nSec} regional sectors with a rising 200-day; ${outp} outperforming their region` : "MSCI World and the three regions – sector data to come";
+  $("e-sub").textContent = EV === "both" ? "Each cell split in two: momentum (left) and relative trend (right)." : EV === "verdict" ? "Trend verdict of each index and sector." : EV === "mom" ? "Direction of the 200-day average." : "Relative trend against the benchmark named in the row.";
+  const span = EV === "both" ? `<th class="split"><div><span>Momentum</span><span class="vs">Relative</span></div></th>` : "";
+  $("e-table").innerHTML = `<thead><tr><th></th>${R.map(r => `<th class="c">${esc(r.n)}<small style="display:block;font-weight:600;opacity:.75;font-size:10.5px">${esc(r.idx)}</small></th>`).join("")}</tr></thead><tbody>`
+    + `<tr class="world"><td class="rh">MSCI World</td>${ecell(w, "vs MSCI ACWI").replace("<td ", `<td colspan="${R.length}" `)}</tr>`
+    + `<tr class="idx"><td class="rh">Regional index</td>${R.map(r => ecell(r.i, "vs MSCI World")).join("")}</tr>`
+    + D.emap.sectors.map(s => `<tr><td class="rh">${esc(s)}</td>${R.map(r => ecell(r.secs[s], "vs " + r.idx)).join("")}</tr>`).join("") + "</tbody>";
+  $("e-table").querySelectorAll("td[data-t]").forEach(td => td.onclick = () => openOne(td.dataset.t));
+}
+$("e-views").innerHTML = EVIEWS.map(([k, l]) => `<button class="chip" data-v="${k}" aria-pressed="${k === EV}">${l}</button>`).join("");
+$("e-views").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; EV = b.dataset.v; $("e-views").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); drawEmap(); };
+drawEmap();
 
 /* changes */
 { const ch = ALL.filter(r => hasV(r.v) && hasV(r.v1w) && r.v !== r.v1w);
@@ -464,10 +505,10 @@ function drawMatrix() {
   const b = rs.filter(r => fam(r.v) === "Bullish").length;
   $("x-title").textContent = `${XF === "All" ? "All asset classes" : XF}: ${b} of ${rs.length} Bullish`;
   const groups = [...new Set(rs.map(r => r.c + "|" + r.g))];
-  $("x-table").innerHTML = `<thead><tr><th>Series</th><th class="c">Verdict</th><th class="c">200-day</th><th class="r">vs 200-day</th><th class="r">1 month</th><th class="r">3 months</th><th class="r">12 months</th><th class="r">From 52w high</th><th class="c">vs MSCI ACWI</th></tr></thead><tbody>`
+  $("x-table").innerHTML = `<thead><tr><th>Series</th><th class="c">Verdict</th><th class="c">200-day</th><th class="r">vs 200-day</th><th class="r">1 month</th><th class="r">3 months</th><th class="r">12 months</th><th class="r">From 52w high</th><th class="c">Relative trend</th></tr></thead><tbody>`
     + groups.map(k => { const [c, g] = k.split("|"); const gr = rs.filter(r => r.c === c && r.g === g);
       return `<tr class="gh"><td colspan="9">${esc(c)} · ${esc(g)}${RA[gr[0].ra] ? ` <span style="text-transform:none;letter-spacing:0;font-weight:600">(${RA[gr[0].ra]})</span>` : ""}</td></tr>`
-        + gr.map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(tk(r.t))}</span></td><td class="c">${pill(r.v)}</td><td class="c">${slope(r.s)}</td><td class="r">${v200(r)}</td><td class="r">${chg(r, 1)}</td><td class="r">${chg(r, 3)}</td><td class="r">${chg(r, 12)}</td><td class="r">${isBp(r) ? ND : `<span class="${cls(r.fh)}">${pct(r.fh)}</span>`}</td><td class="c">${r.c === "Equities" ? rel(r.rel) : `<span class="dim">${ND}</span>`}</td></tr>`).join(""); }).join("") + "</tbody>";
+        + gr.map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(tk(r.t))}</span></td><td class="c">${pill(r.v)}</td><td class="c">${slope(r.s)}</td><td class="r">${v200(r)}</td><td class="r">${chg(r, 1)}</td><td class="r">${chg(r, 3)}</td><td class="r">${chg(r, 12)}</td><td class="r">${isBp(r) ? ND : `<span class="${cls(r.fh)}">${pct(r.fh)}</span>`}</td><td class="c" title="${esc(r.bn ? "vs " + r.bn : "")}">${r.c === "Equities" ? rel(r.rel) : `<span class="dim">${ND}</span>`}</td></tr>`).join(""); }).join("") + "</tbody>";
   bindRows("x-table", rs);
 }
 $("x-chips").innerHTML = ["All", ...D.dash.map(t => t.k)].map(k => `<button class="chip" data-k="${k}" aria-pressed="${k === XF}">${k}</button>`).join("");

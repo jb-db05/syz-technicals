@@ -177,3 +177,38 @@ SE_VIX_3M_FUT,,,VIX 3-month future (for VIX spot − 3M future),Sentiment,VIX cu
 SE_JPM,,,JPM Global Equity Sentiment indicator,Sentiment,Surveys,W,2,ticker needed – as in sheet 'JPM Sentiment' of sent.xlsx
 SE_AAII_BULL,AAIIBULL Index,,AAII – % bullish,Sentiment,Surveys,W,1,confirm ticker
 SE_AAII_BEAR,AAIIBEAR Index,,AAII – % bearish,Sentiment,Surveys,W,1,confirm ticker
+SPTR500N Index,SPTR500N Index,,S&P 500 (net total return),Equities,Sectors – North America,,1,from the deck's Momentum sheet
+M7EU Index,M7EU Index,,MSCI Europe (deck benchmark),Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+SP5NCOND Index,SP5NCOND Index,,S&P 500 Consumer Discretionary,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+SP5NCONS Index,SP5NCONS Index,,S&P 500 Consumer Staples,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+SP5NENRS Index,SP5NENRS Index,,S&P 500 Energy,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+SP5NFINLS Index,SP5NFINLS Index,,S&P 500 Financials,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+SP5NHLTH Index,SP5NHLTH Index,,S&P 500 Health Care,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+SP5NINDU Index,SP5NINDU Index,,S&P 500 Industrials,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+SP5NINFT Index,SP5NINFT Index,,S&P 500 Information Technology,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+SP5NMATR Index,SP5NMATR Index,,S&P 500 Materials,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+SP5NTELS Index,SP5NTELS Index,,S&P 500 Communication Services,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+SP5NUTIL Index,SP5NUTIL Index,,S&P 500 Utilities,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+SP5NRLST Index,SP5NRLST Index,,S&P 500 Real Estate,Equities,Sectors – North America,,1,from the deck's Momentum sheet
+M7EU0CD Index,M7EU0CD Index,,MSCI Europe Consumer Discretionary,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0CS Index,M7EU0CS Index,,MSCI Europe Consumer Staples,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0EN Index,M7EU0EN Index,,MSCI Europe Energy,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0FN Index,M7EU0FN Index,,MSCI Europe Financials,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0HC Index,M7EU0HC Index,,MSCI Europe Health Care,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0IN Index,M7EU0IN Index,,MSCI Europe Industrials,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0IT Index,M7EU0IT Index,,MSCI Europe Information Technology,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0MT Index,M7EU0MT Index,,MSCI Europe Materials,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0TC Index,M7EU0TC Index,,MSCI Europe Communication Services,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0UT Index,M7EU0UT Index,,MSCI Europe Utilities,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+M7EU0RE Index,M7EU0RE Index,,MSCI Europe Real Estate,Equities,Sectors – Europe,,1,from the deck's Momentum sheet
+MXASJCD Index,MXASJCD Index,,MSCI AC Asia ex Japan Consumer Discretionary,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
+MXASJCS Index,MXASJCS Index,,MSCI AC Asia ex Japan Consumer Staples,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
+MXASJEN Index,MXASJEN Index,,MSCI AC Asia ex Japan Energy,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
+MXASJFN Index,MXASJFN Index,,MSCI AC Asia ex Japan Financials,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
+MXASJHC Index,MXASJHC Index,,MSCI AC Asia ex Japan Health Care,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
+M1APJIN Index,M1APJIN Index,,MSCI AC Asia ex Japan Industrials,Equities,Sectors – Asia,,1,from the deck's Momentum sheet (MSCI AC Asia Pacific ex Japan industrials – as in the deck)
+MXASJIT Index,MXASJIT Index,,MSCI AC Asia ex Japan Information Technology,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
+MXASJMT Index,MXASJMT Index,,MSCI AC Asia ex Japan Materials,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
+MXASJTC Index,MXASJTC Index,,MSCI AC Asia ex Japan Communication Services,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
+MXASJUT Index,MXASJUT Index,,MSCI AC Asia ex Japan Utilities,Equities,Sectors – Asia,,1,from the deck's Momentum sheet
+MXASJRE Index,MXASJRE Index,,MSCI AC Asia ex Japan Real Estate,Equities,Sectors – Asia,,1,from the deck's Momentum sheet

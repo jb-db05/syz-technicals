@@ -39,6 +39,15 @@ LINKS = [("FX Technicals", "https://claude.ai/artifact/NdtsZAvpU3Ngj3jgCPjw8X", 
          ("Commodities", "https://claude.ai/artifact/DdPeV7U43EWuUpWsshExtF", "63 commodities, sub-groups, ratios"),
          ("Sectors & Style", "https://claude.ai/artifact/1F6tFZo1HHJ1uN9n4gNRF2", "global sector map, style and size"),
          ("Thematic review", "https://claude.ai/artifact/2KZ9TkFxYFqKPTU1jSu3yS", "themes, clusters, shortlist")]
+# Equity map (Florian, 7 Dec 2026): MSCI World on top, then North America | Europe | Asia, sectors below.
+# Index and sector tickers as in the deck's Momentum sheet; each sector read against its regional index.
+WORLD = "MXWO Index"
+REGIONS = [("North America", "SPTR500N Index", "Sectors – North America", "S&P 500"),
+           ("Europe", "M7EU Index", "Sectors – Europe", "MSCI Europe"),
+           ("Asia", "MXASJ Index", "Sectors – Asia", "MSCI AC Asia ex Japan")]
+REGION_BENCH = {g: (t, lab) for _, t, g, lab in REGIONS}
+SECTORS = ["Consumer Discretionary", "Consumer Staples", "Energy", "Financials", "Health Care", "Industrials",
+           "Information Technology", "Materials", "Communication Services", "Utilities", "Real Estate"]
 DD_SHOW = 0.10                             # bottom signal shown only while the S&P 500 is >= 10% below its 52-week high
 NAVY, ORANGE, AMBER, MINT, MULB, BLUEB, GREY = "#202945", "#FF6C0E", "#FFA400", "#3BAF90", "#AC5D85", "#4B5F80", "#B8BFCC"
 SOURCE = "Sources : Syz Research, Bloomberg"
@@ -309,9 +318,16 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
         if r.ticker not in S or len(S[r.ticker]) < 260:
             missing.append(r.name)
             continue
-        b = bench if r.asset_class == "Equities" and r.ticker != BENCH else None
+        b, bn = (bench, "MSCI ACWI") if r.asset_class == "Equities" and r.ticker != BENCH else (None, None)
+        if r.group in REGION_BENCH and r.ticker != REGION_BENCH[r.group][0]:
+            bt, bn = REGION_BENCH[r.group]
+            b = S.get(bt)
+            if b is None:
+                missing.append(f"{r.name} (benchmark {bt} not in the data)")
+                continue
         rows.append(_row(r.ticker, r.name, r.asset_class, GROUP_LABEL.get(r.group, r.group), int(r.decimals),
                          S[r.ticker], b, asof, READS_AS.get(r.asset_class, "")))
+        rows[-1]["bn"] = bn
 
     ratios = []
     for q in load_ratios().itertuples():
@@ -388,9 +404,10 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
                    "support_origin": x["so"], "resistance_origin": x["ro"]}
             png = work / f"{_slug(x['t'])}.png"
             try:
-                b = bench if x["c"] == "Equities" and x["t"] != BENCH else None
+                bn = x.get("bn")
+                b = None if not bn else bench if bn == "MSCI ACWI" else S.get(next(t for t, lab in REGION_BENCH.values() if lab == bn))
                 deck_chart(s, row, png, badge=x["v"] if x["v"] in badges else None, badge_kind="mechanical", page="a4",
-                           show_band100=False, benchmark=b, benchmark_name="MSCI ACWI" if b is not None else None)
+                           show_band100=False, benchmark=b, benchmark_name=bn)
                 with Image.open(png) as im:
                     im.convert("RGB").resize((1400, int(1400 * im.height / im.width)), Image.LANCZOS).save(p, quality=84)
             except Exception as e:                              # one bad series must not stop the run
@@ -398,7 +415,27 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
         x["img"] = f"charts/{p.name}" if p.exists() else None
         x.pop("_x", None)
 
-    data = dict(asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, rows=rows, ratios=ratios, dash=dash, br=br, brc=brc,
+    # equity map: World, the three regional indices (vs MSCI World), sectors (vs their regional index)
+    def cell(t, b):
+        if t not in S or (b is not None and b not in S):
+            return None
+        x = _reading(S[t], S[b] if b else None)
+        return dict(t=t, v=_s(x.get("verdict")), s=_s(x.get("slope200")) or None, rel=_s(x.get("rel_state")) or None,
+                    c3=_f(x.get("chg3m")))
+    by_group = {}
+    for r in u.itertuples():
+        if r.group in REGION_BENCH and r.ticker != REGION_BENCH[r.group][0]:
+            by_group.setdefault(r.group, {})[r.name] = r.ticker
+    emap = dict(world=dict(n="MSCI World", **(cell(WORLD, BENCH) or {})), regions=[], sectors=SECTORS)
+    for reg, t, g, lab in REGIONS:
+        secs = {}
+        for name, tk in by_group.get(g, {}).items():
+            sec = next((x for x in SECTORS if name.endswith(x)), None)
+            if sec:
+                secs[sec] = cell(tk, t)
+        emap["regions"].append(dict(n=reg, idx=lab, i=cell(t, WORLD), secs=secs))
+
+    data = dict(emap=emap, asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, rows=rows, ratios=ratios, dash=dash, br=br, brc=brc,
                 vol=vol, sec=sec, bot=bot, view=analyst_view(), links=[dict(n=a, u=b, d=c) for a, b, c in LINKS],
                 missing=sorted(set(missing)), wk=f"{(asof - pd.Timedelta(days=7)).day} {(asof - pd.Timedelta(days=7)):%B}")
     html = (ASSETS / "crossasset.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
