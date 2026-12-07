@@ -497,6 +497,34 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
     return page
 
 
+def standalone_light(page: Path, out: Path, width: int = 1000, quality: int = 68) -> Path:
+    """One self-contained file to send by e-mail: like `commodities.standalone`, but each chart re-encoded at `width`
+    pixels (JPEG `quality`) so ~200 charts fit in a file that opens quickly."""
+    import base64
+    import io
+    import re
+    h = page.read_text(encoding="utf-8")
+
+    def emb(m):
+        f = page.parent / m.group(1)
+        if not f.exists():
+            return m.group(0)
+        if f.suffix == ".png":
+            return f'"data:image/png;base64,{base64.b64encode(f.read_bytes()).decode()}"'
+        with Image.open(f) as im:
+            im = im.convert("RGB")
+            if im.width > width:
+                im = im.resize((width, int(width * im.height / im.width)), Image.LANCZOS)
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=quality, optimize=True)
+        return f'"data:image/jpeg;base64,{base64.b64encode(buf.getvalue()).decode()}"'
+    h = re.sub(r'"((?:charts/[^"]+\.jpg)|syz_logo\.png)"', emb, h)
+    h = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+         + h.replace("</style>", "</style>\n</head>\n<body>", 1) + "\n</body>\n</html>\n")
+    out.write_text(h, encoding="utf-8")
+    return out
+
+
 def _ratio_series(rid: str, S: dict) -> pd.Series:
     q = next(q for q in load_ratios().itertuples() if q.id == rid)
     num, den = legs(q.numerator), legs(q.denominator)
@@ -515,4 +543,4 @@ if __name__ == "__main__":
     import sys
     pg = build(charts="--no-charts" not in sys.argv)
     d = json.loads(pg.read_text(encoding="utf-8").split("const D = ", 1)[1].split(";\n", 1)[0])
-    print("standalone:", standalone(pg, Path("output") / f"Syz_Cross_Asset_Technicals_{d['asof'].replace(' ', '_')}.html"))
+    print("standalone:", standalone_light(pg, Path("output") / f"Syz_Cross_Asset_Technicals_{d['asof'].replace(' ', '_')}.html"))
