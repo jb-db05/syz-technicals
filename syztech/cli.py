@@ -70,7 +70,7 @@ def cmd_price_template(a) -> int:
 def cmd_crossasset_template(a) -> int:
     from datetime import date
     import pandas as pd
-    from .crossasset import build_template, load_universe
+    from .crossasset import FROM_LOWRY, build_template, load_universe
     from .crossasset.history import HISTORY_START, PART1
     end = date.fromisoformat(a.end)
     if a.part == "weekly":
@@ -81,6 +81,7 @@ def cmd_crossasset_template(a) -> int:
         out = a.out or f"output/Bloomberg_CrossAsset_history_part{a.part}.xlsx"
     build_template(out, start, end, part=a.part)
     u = load_universe()
+    u = u[~u.ticker.isin(FROM_LOWRY)]
     if a.part != "weekly":
         u = u[u.asset_class.isin(PART1) == (a.part == "1")]
     print(f"written: {out} ({len(u)} series, {int(u.check.notna().sum())} to check, {start} to {end})")
