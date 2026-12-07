@@ -52,24 +52,44 @@ QUESTIONS = [
 ]
 
 
-def build_template(out: str | Path, start, end, part: str = "weekly") -> Path:
-    """part 'weekly': every series plus the analyst view, drawn levels and open questions (start three months back).
-    part '1' / '2': history download only – part 1 equities, rates and credit; part 2 everything else."""
+LOWRY_HEADER = ["Date", "SPX Index - Last Price", "NYAADV Index - Last Price", "NYADCL Index - Last Price",
+                "NYA Index - Advance Volumes", "NYA Index - Decline Volumes"]
+
+
+def build_template(out: str | Path, start, end, part: str = "weekly", only: set[str] | None = None,
+                   rolling: bool = False) -> Path:
+    """part 'weekly': the series in `only` (those with history in the archive) plus the analyst view, drawn levels,
+    the Lowry's sheet and open questions; `rolling` sets the dates by formula (end = last weekday, start = 3 months before).
+    part '1' / '2': history download – part 1 equities, rates and credit; part 2 everything else.
+    part 'catchup': full history of the series in `only` (those still missing from the archive)."""
     from openpyxl import load_workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from ..io.template import build_template as _bt, FONT, NAVY, ORANGE
     from .history import PART1
     uni = load_universe()
     uni = uni[~uni.ticker.isin(FROM_LOWRY)].reset_index(drop=True)
+    if only is not None:
+        uni = uni[uni.ticker.isin(only)].reset_index(drop=True)
+    if part == "catchup":
+        return _bt(uni, out, start, end, intro=(
+            "Catch-up download – full history of the series not yet in the archive. Run once.",
+            "Type the Bloomberg ticker in F1 (and the field in H1) where it is empty or rejected; delete a sheet to drop "
+            "that series. A series left without data is simply not on the page."))
     if part in ("1", "2"):
         uni = uni[uni.asset_class.isin(PART1) == (part == "1")].reset_index(drop=True)
         return _bt(uni, out, start, end, intro=(
             f"Full-history download, part {part} of 2 ({'equities, rates, credit' if part == '1' else 'FX, commodities, crypto, volatility, breadth, sentiment'}) – run once.",
             "Run part 1 and part 2 on different days if the data limit is a concern. Fill the flagged sheets first."))
     path = _bt(uni, out, start, end, intro=(
-        "Single input file for the Cross-Asset Technicals page – Bloomberg series, analyst view, drawn levels, open questions.",
-        "Type by hand only in the orange cells of 'Analyst view', 'Levels' and 'Questions', and in F1 / H1 of the flagged sheets."))
+        "Weekly input file for the Cross-Asset Technicals page – open on the terminal, let every sheet load, save, send.",
+        "Dates set themselves (Settings: end = last weekday, start = three months before). Type by hand only in the "
+        "orange cells of 'Analyst view' and 'Levels'; paste the Lowry's sheet values into 'Lowry's'."))
     wb = load_workbook(path)
+    if rolling:
+        st = wb["Settings"]
+        st["B3"] = "=WORKDAY(TODAY(),-1)"
+        st["B2"] = "=EDATE(B3,-3)"
+        st["C2"], st["C3"] = "three months before the end date", "last weekday – overwrite with a date if needed"
     head = dict(font=Font(name=FONT, bold=True, color="FFFFFF"), fill=PatternFill("solid", fgColor=NAVY))
     body, inp = Font(name=FONT, color=NAVY), PatternFill("solid", fgColor="FFF1E6")
 
@@ -97,11 +117,12 @@ def build_template(out: str | Path, start, end, part: str = "weekly") -> Path:
             lv.cell(i, j).fill = inp
         lv.cell(i, 6).number_format = "yyyy-mm-dd"
 
-    qs = wb.create_sheet("Questions", 4)
-    header(qs, ["Question", "Detail", "Answer"], [36, 100, 50])
-    for i, (q, d) in enumerate(QUESTIONS, start=2):
-        qs.cell(i, 1, q).font = Font(name=FONT, bold=True, color=NAVY)
-        qs.cell(i, 2, d).font, qs.cell(i, 2).alignment = body, Alignment(wrap_text=True, vertical="top")
-        qs.cell(i, 3).fill = inp
+    lw = wb.create_sheet("Lowry's", 4)
+    header(lw, LOWRY_HEADER, [12, 22, 24, 24, 26, 26])
+    lw.freeze_panes = "A2"
+    note = lw.cell(1, 8, "Paste here the values of the Lowry's sheet (same six columns, any date order) – at least the "
+                         "last three months. NYSE advancing / declining volume come only from this sheet.")
+    note.font = Font(name=FONT, bold=True, color=ORANGE)
+    lw.column_dimensions["H"].width = 90
     wb.save(path)
     return path

@@ -39,6 +39,7 @@ class UpdateReport:
     refused: dict[str, str] = field(default_factory=dict)         # id → reason
     missing_in_export: dict[str, int] = field(default_factory=dict)
     accepted_revisions: bool = False
+    notes: list[str] = field(default_factory=list)
 
     def lines(self) -> list[str]:
         out = [f"appended: {len(self.appended)} series, {sum(self.appended.values())} new values",
@@ -49,6 +50,7 @@ class UpdateReport:
             out.append(f"REVISED {k}: {len(rows)} value(s) differ – largest {d:%d %b %Y} {a:g} → {e:g} ({act})")
         for k, why in self.refused.items():
             out.append(f"REFUSED {k}: {why}")
+        out += [f"NOTE {n}" for n in self.notes]
         for k, n in self.missing_in_export.items():
             out.append(f"NOTE {k}: {n} archive date(s) absent from the export overlap – kept")
         return out
@@ -85,6 +87,8 @@ def lowry_export(source: str | Path, out: str | Path, full_history: bool) -> Pat
         raise ValueError(f"insufficient_data: sheet 'Lowry's' needs columns Date, {', '.join(LOWRY_COLUMNS)}")
     raw["Date"] = pd.to_datetime(raw["Date"], errors="coerce")
     raw = raw.dropna(subset=["Date"]).sort_values("Date")
+    if raw.dropna(subset=list(cols)).empty:
+        raise ValueError("insufficient_data: sheet 'Lowry's' holds no volume values")
     first = HISTORY_START if full_history else raw.dropna(subset=list(cols)).Date.min()
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -95,6 +99,17 @@ def lowry_export(source: str | Path, out: str | Path, full_history: bool) -> Pat
             s = raw[["Date", c]].dropna()
             pd.DataFrame({"Date": s.Date, "Value": s[c]}).to_excel(xw, sheet_name=sid, index=False)
     return out
+
+
+def has_lowry_sheet(path: str | Path) -> bool:
+    from openpyxl import load_workbook
+    try:
+        wb = load_workbook(path, read_only=True)
+        ok = "Lowry's" in wb.sheetnames
+        wb.close()
+        return ok
+    except Exception:
+        return False
 
 
 def requested_start(path: str | Path) -> pd.Timestamp | None:
@@ -114,9 +129,17 @@ def update(exports, archive_path: str | Path = ARCHIVE, accept_revisions: bool =
            history_start: date = HISTORY_START, write: bool = True) -> tuple[pd.DataFrame, UpdateReport]:
     """Merge one or several export workbooks into the archive. Returns (new archive, report)."""
     paths = [exports] if isinstance(exports, (str, Path)) else list(exports)
+    notes = []
+    for x in list(paths):                      # a weekly workbook may carry the Lowry's sheet: add its volumes
+        if Path(x).is_file() and has_lowry_sheet(x):
+            try:
+                paths.append(lowry_export(x, Path(archive_path).parent / "exports" / f"lowry_from_{Path(x).stem}.xlsx",
+                                          full_history=False))
+            except ValueError as e:
+                notes.append(f"{Path(x).name}: {e}")
     loaded = load_prices(",".join(str(p) for p in paths))
     arch = read_archive(archive_path)
-    rep = UpdateReport(accepted_revisions=accept_revisions)
+    rep = UpdateReport(accepted_revisions=accept_revisions, notes=notes)
     keep = {sid: g for sid, g in arch.groupby("id")} if len(arch) else {}
     start_limit = pd.Timestamp(history_start) + pd.Timedelta(days=10)
     files = {Path(x): requested_start(x) for x in paths}

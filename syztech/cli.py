@@ -69,22 +69,32 @@ def cmd_price_template(a) -> int:
 
 def cmd_crossasset_template(a) -> int:
     from datetime import date
+    from pathlib import Path
     import pandas as pd
     from .crossasset import FROM_LOWRY, build_template, load_universe
-    from .crossasset.history import HISTORY_START, PART1
-    end = date.fromisoformat(a.end)
+    from .crossasset.history import HISTORY_START, PART1, read_archive
+    end = date.fromisoformat(a.end) if a.end else (pd.Timestamp.today() - pd.offsets.BDay(1)).date()
+    u = load_universe()
+    u = u[~u.ticker.isin(FROM_LOWRY)]
+    have = set(read_archive(a.archive).id) if Path(a.archive).exists() else None
+    only = None
     if a.part == "weekly":
         start = date.fromisoformat(a.start) if a.start else (pd.Timestamp(end) - pd.DateOffset(months=3)).date()
-        out = a.out or f"output/Bloomberg_CrossAsset_weekly.xlsx"
+        out = a.out or "output/Bloomberg_CrossAsset_weekly.xlsx"
+        if have is not None:
+            only = set(u.ticker) & have
+    elif a.part == "catchup":
+        start = date.fromisoformat(a.start) if a.start else HISTORY_START
+        out = a.out or "output/Bloomberg_CrossAsset_catchup.xlsx"
+        only = set(u.ticker) - (have or set())
     else:
         start = date.fromisoformat(a.start) if a.start else HISTORY_START
         out = a.out or f"output/Bloomberg_CrossAsset_history_part{a.part}.xlsx"
-    build_template(out, start, end, part=a.part)
-    u = load_universe()
-    u = u[~u.ticker.isin(FROM_LOWRY)]
-    if a.part != "weekly":
         u = u[u.asset_class.isin(PART1) == (a.part == "1")]
-    print(f"written: {out} ({len(u)} series, {int(u.check.notna().sum())} to check, {start} to {end})")
+    if only is not None:
+        u = u[u.ticker.isin(only)]
+    build_template(out, start, end, part=a.part, only=only, rolling=a.part == "weekly" and not a.end)
+    print(f"written: {out} ({len(u)} series, {start} to {end}{' – dates by formula' if a.part == 'weekly' and not a.end else ''})")
     return 0
 
 
@@ -459,11 +469,13 @@ def main(argv=None) -> int:
     s.add_argument("--reference", action="store_true", help="add a Reference sheet with Bloomberg name and GICS sub-industry")
     s.set_defaults(func=cmd_price_template)
     s = sub.add_parser("crossasset-template", help="Bloomberg workbook(s) for the Cross-Asset Technicals page")
-    s.add_argument("--part", choices=["weekly", "1", "2"], default="weekly",
-                   help="weekly refresh (start 3 months back) or full-history part 1 / 2")
+    s.add_argument("--part", choices=["weekly", "1", "2", "catchup"], default="weekly",
+                   help="weekly refresh (series already in the archive, start 3 months back), full-history part 1 / 2, "
+                        "or catchup (full history of the series still missing)")
+    s.add_argument("--archive", default="data/crossasset/history.csv")
     s.add_argument("--out")
     s.add_argument("--start", help="default: 3 months before --end (weekly), 1 Jul 2004 (parts 1 / 2)")
-    s.add_argument("--end", required=True)
+    s.add_argument("--end", help="default for weekly: dates set by formula in the workbook")
     s.set_defaults(func=cmd_crossasset_template)
     s = sub.add_parser("crossasset-update", help="append Bloomberg export(s) to the cross-asset history archive")
     s.add_argument("export", nargs="*")

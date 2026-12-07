@@ -37,12 +37,12 @@ def test_template_field_series_round_trip(tmp_path):
 def test_single_workbook_has_input_sheets_and_they_are_not_read_as_prices(tmp_path):
     out = build_template(tmp_path / "t.xlsx", date(2004, 7, 1), date(2026, 12, 4))
     wb = load_workbook(out)
-    assert wb.sheetnames[:5] == ["Instructions", "Settings", "Analyst view", "Levels", "Questions"]
+    assert wb.sheetnames[:5] == ["Instructions", "Settings", "Analyst view", "Levels", "Lowry's"]
     assert {"NYAADV Index", "SE_JPM"} <= set(wb.sheetnames) and "NYSE_UPVOL" not in wb.sheetnames
     wb["Levels"]["D2"] = 5000.0
     wb.save(out)
     res = load_prices(tmp_path)
-    assert not {"Analyst view", "Levels", "Questions"} & set(res.reports)
+    assert not {"Analyst view", "Levels", "Lowry's"} & set(res.reports)
 
 
 def test_instruction_links_point_to_their_own_sheet(tmp_path):
@@ -159,3 +159,27 @@ def test_thrust_days_thresholds():
     t = thrust_days(d)
     assert t.up90.tolist() == [True, False, False, False] and t.up80.tolist() == [True, True, False, False]
     assert t.down90.tolist() == [False, False, True, False]
+
+
+def test_weekly_workbook_keeps_archive_series_and_sets_its_dates(tmp_path):
+    wb = load_workbook(build_template(tmp_path / "w.xlsx", date(2026, 9, 4), date(2026, 12, 4),
+                                      only={"SPX Index", "XAU Curncy"}, rolling=True))
+    assert [n for n in wb.sheetnames if n in ("SPX Index", "XAU Curncy", "SE_JPM")] == ["SPX Index", "XAU Curncy"]
+    assert wb["Settings"]["B3"].value == "=WORKDAY(TODAY(),-1)" and wb["Settings"]["B2"].value == "=EDATE(B3,-3)"
+
+
+def test_lowry_sheet_in_the_weekly_workbook_is_appended(tmp_path):
+    from syztech.crossasset.history import update
+    arch = tmp_path / "h.csv"
+    d = pd.bdate_range("2004-07-16", periods=8)
+    first = _export(tmp_path / "p.xlsx", {"NYSE_UPVOL": pd.Series([1e8] * 6, index=d[:6]),
+                                          "NYSE_DNVOL": pd.Series([2e8] * 6, index=d[:6])})
+    update(first, arch)
+    wk = tmp_path / "weekly.xlsx"
+    with pd.ExcelWriter(wk) as xw:
+        pd.DataFrame([["Parameter", "Value"], ["Start date", d[3]]]).to_excel(xw, sheet_name="Settings", header=False, index=False)
+        pd.DataFrame({"Date": d[3:], "SPX Index - Last Price": 1.0, "NYAADV Index - Last Price": 900,
+                      "NYADCL Index - Last Price": 800, "NYA Index - Advance Volumes": 1e8,
+                      "NYA Index - Decline Volumes": 2e8}).to_excel(xw, sheet_name="Lowry's", index=False)
+    _, rep = update(wk, arch)
+    assert rep.appended == {"NYSE_UPVOL": 2, "NYSE_DNVOL": 2} and not rep.refused
