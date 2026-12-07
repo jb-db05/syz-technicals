@@ -49,7 +49,8 @@ def test_instruction_links_point_to_their_own_sheet(tmp_path):
     ws = load_workbook(build_template(tmp_path / "t.xlsx", date(2004, 7, 1), date(2026, 12, 4)))["Instructions"]
     linked = [(c.value, c.hyperlink.target, c.hyperlink.ref, c.coordinate)
               for row in ws.iter_rows(max_col=1) for c in row if c.hyperlink]
-    assert len(linked) == 176
+    from syztech.crossasset import FROM_LOWRY
+    assert len(linked) == len(set(load_universe().ticker) - set(FROM_LOWRY))
     assert all(t == f"#'{v}'!A1" and ref == coord for v, t, ref, coord in linked)
 
 
