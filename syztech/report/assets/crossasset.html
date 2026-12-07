@@ -469,9 +469,13 @@ function drawEmap() {
   $("e-table").innerHTML = `<thead><tr><th></th>${R.map(r => `<th class="c">${esc(r.n)}<small style="display:block;font-weight:600;opacity:.75;font-size:10.5px">${esc(r.idx)}</small></th>`).join("")}</tr></thead><tbody>`
     + `<tr class="world"><td class="rh">MSCI World</td>${ecell(w, "vs MSCI ACWI").replace("<td ", `<td colspan="${R.length}" `)}</tr>`
     + `<tr class="idx"><td class="rh">Regional index</td>${R.map(r => ecell(r.i, "vs MSCI World")).join("")}</tr>`
-    + `<tr class="sg"><td colspan="${R.length + 1}">Indices, size and style – each against the benchmark named in the cell</td></tr>`
+    + `<tr class="sg"><td colspan="${R.length + 1}">Indices – each against the benchmark named on hover</td></tr>`
     + Array.from({length: Math.max(...R.map(r => r.inds.length))}, (_, i) => `<tr class="ir"><td class="rh"></td>${R.map(r => {
         const x = r.inds[i]; if (!x) return `<td class="cell blank"></td>`;
+        return ecell(x.c, "vs " + x.vs).replace(/^<td([^>]*)>/, `<td$1><em class="inm" title="vs ${esc(x.vs)}">${esc(x.n)}</em>`); }).join("")}</tr>`).join("")
+    + `<tr class="sg"><td colspan="${R.length + 1}">Size and style – each against the benchmark named on hover</td></tr>`
+    + D.emap.style_rows.map((lab, i) => `<tr class="ir"><td class="rh">${esc(lab)}</td>${R.map(r => {
+        const x = r.style[i]; if (!x) return `<td class="cell blank"></td>`;
         return ecell(x.c, "vs " + x.vs).replace(/^<td([^>]*)>/, `<td$1><em class="inm" title="vs ${esc(x.vs)}">${esc(x.n)}</em>`); }).join("")}</tr>`).join("")
     + `<tr class="sg"><td colspan="${R.length + 1}">Sectors – each against its regional index</td></tr>`
     + D.emap.sectors.map(s => `<tr><td class="rh">${esc(s)}</td>${R.map(r => ecell(r.secs[s], "vs " + r.idx)).join("")}</tr>`).join("") + "</tbody>";
