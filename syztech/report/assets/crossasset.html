@@ -1,0 +1,549 @@
+<title>Cross-Asset Technicals</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<style>
+/* Layout: navy masthead band, sticky section nav, then report sections in one 1180px column; charts sit on white plates in both themes. */
+:root {
+  --bg: #FFFFFF; --surface: #F5F6F9; --ink: #202945; --muted: #5A6A88; --line: #E2E6ED;
+  --orange: #FF6C0E; --amber: #FFA400; --mint: #3BAF90; --mulb: #AC5D85; --blueb: #4B5F80; --sky: #79D6FF;
+  --navy: #202945; --on-navy: #FFFFFF; --mint-soft: #E3F4EF; --mulb-soft: #F6E8EF; --orange-soft: #FFF0E5;
+  --plate: #FFFFFF; --shadow: 0 1px 2px rgba(32,41,69,.06), 0 4px 16px rgba(32,41,69,.05);
+  --font: "Nunito Sans", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #131A2C; --surface: #1B2339; --ink: #E7EBF3; --muted: #A3AFC6; --line: #2B3553;
+  --mint: #4CC4A3; --mulb: #C982A7; --blueb: #8EA2C6; --navy: #0E1424; --on-navy: #FFFFFF;
+  --mint-soft: #1C3A36; --mulb-soft: #3A2436; --orange-soft: #3A2718; --plate: #FFFFFF; --shadow: none; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #131A2C; --surface: #1B2339; --ink: #E7EBF3; --muted: #A3AFC6; --line: #2B3553;
+  --mint: #4CC4A3; --mulb: #C982A7; --blueb: #8EA2C6; --navy: #0E1424; --on-navy: #FFFFFF;
+  --mint-soft: #1C3A36; --mulb-soft: #3A2436; --orange-soft: #3A2718; --plate: #FFFFFF; --shadow: none; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { text-wrap: balance; margin: 0 }
+.num, td.r, .tab { font-variant-numeric: tabular-nums }
+a { color: inherit }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px }
+
+/* masthead */
+.mast { background: var(--navy); color: var(--on-navy); position: relative; overflow: hidden }
+.mast::after { content: ""; position: absolute; inset: auto 0 0 0; height: 4px; background: linear-gradient(90deg, var(--orange), var(--amber)) }
+.mast .wrap { padding-block: 36px 40px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: end }
+.mast img { width: 58px; height: auto; display: block; margin-bottom: 22px }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--amber) }
+.mast h1 { font-size: clamp(28px, 4vw, 42px); font-weight: 800; line-height: 1.12; margin: 8px 0 10px }
+.mast .sub { color: #B9C3D8; font-size: 14px }
+.draft { display: inline-block; margin-top: 14px; font-size: 11px; font-weight: 800; letter-spacing: .1em; color: var(--orange); border: 1px solid var(--orange); border-radius: 999px; padding: 3px 10px }
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.count { background: rgba(255,255,255,.06); border-radius: 14px; padding: 14px 16px }
+.count b { display: block; font-size: 40px; font-weight: 800; line-height: 1 }
+.count span { font-size: 13px; color: #C9D1E2 }
+.count.bull b { color: #5FD3B2 } .count.neu b { color: var(--sky) } .count.bear b { color: #E6A4AD }
+.counts-note { grid-column: 1 / -1; font-size: 12px; color: #9AA6BF }
+
+/* nav */
+nav.sec { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg) }
+nav.sec .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 8px; scrollbar-width: none }
+nav.sec a { text-decoration: none; font-size: 13px; font-weight: 600; color: var(--muted); padding: 6px 12px; border-radius: 999px; white-space: nowrap }
+nav.sec a:hover { color: var(--ink); background: var(--surface) }
+
+section { padding-block: 44px 8px; scroll-margin-top: 56px }
+.sh { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px }
+.sh .k { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--orange) }
+.sh h2 { font-size: clamp(21px, 2.6vw, 27px); font-weight: 800; line-height: 1.2 }
+.sh p { margin: 0; color: var(--muted); font-size: 14px; max-width: 75ch }
+.note { color: var(--muted); font-size: 12px; margin-top: 10px; max-width: 110ch }
+
+/* sector */
+.sector { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; align-items: start }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.tile { background: var(--surface); border-radius: 12px; padding: 12px 14px; position: relative; overflow: hidden }
+.tile::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--blueb) }
+.tile:nth-child(odd)::before { background: linear-gradient(var(--orange), var(--amber)) }
+.tile .l { font-size: 12px; color: var(--muted) }
+.tile .v { font-size: 22px; font-weight: 800; line-height: 1.25; margin-top: 2px }
+.plate { background: var(--plate); border-radius: 12px; box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; display: block; padding: 0; cursor: zoom-in; width: 100% }
+.plate img { display: block; width: 100%; height: auto }
+.pos { color: var(--mint) } .neg { color: var(--mulb) } .flat { color: var(--blueb) } .dim { color: var(--muted) }
+
+/* breadth */
+.breadth { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px; align-items: stretch }
+.stats { display: grid; gap: 10px }
+.stat { background: var(--surface); border-radius: 12px; padding: 12px 16px; display: flex; gap: 14px; align-items: center }
+.stat b { font-size: 26px; font-weight: 800; min-width: 84px }
+.stat span { font-size: 13px; color: var(--muted); line-height: 1.3 }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0 }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-bottom: 6px }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px }
+svg text { fill: var(--muted); font-family: var(--font) }
+svg .ink { fill: var(--ink) }
+
+/* tables */
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; min-width: 0 }
+table { border-collapse: collapse; width: 100%; font-size: 13px }
+th { background: var(--navy); color: var(--on-navy); font-weight: 700; text-align: left; padding: 8px 10px; white-space: nowrap; font-size: 12px; position: relative }
+th.r, td.r { text-align: right } th.c, td.c { text-align: center }
+td { padding: 6px 10px; border-top: 1px solid var(--line); white-space: nowrap }
+tbody tr:nth-child(even) td { background: var(--surface) }
+tr.total td { background: var(--orange-soft) !important; font-weight: 800 }
+th.sort { cursor: pointer; user-select: none }
+th.sort:hover { background: var(--blueb) }
+th .ar { opacity: .7; font-size: 10px; margin-left: 4px }
+tr.click { cursor: pointer }
+tr.click:hover td { background: var(--orange-soft) }
+.tk { color: var(--muted); font-size: 11px; margin-left: 6px }
+.grp th { background: transparent; padding: 0 2px 6px; border: 0 }
+.grp span { display: block; border-radius: 999px; color: #fff; text-align: center; font-size: 11px; padding: 3px 0; letter-spacing: .04em }
+.pill { display: inline-block; min-width: 96px; text-align: center; border-radius: 6px; padding: 2px 8px; font-weight: 700; font-size: 12px; color: #fff }
+.p-Bullish { background: var(--mint) } .p-Bearish, .p-Bearish_LM { background: var(--mulb) }
+.p-Neutral, .p-Neutral\+, .p-Neutral- { background: var(--blueb) } .pill.sm { min-width: 104px } .p-na { background: var(--line); color: var(--muted) }
+.rsm { font-weight: 800; white-space: nowrap; font-size: 12px } .rsm.neu { color: var(--blueb) }
+.lt { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 800; border: 1.5px solid; white-space: nowrap; margin-right: 3px }
+.lt-m { color: var(--orange); border-color: var(--orange) } .lt-f { color: var(--ink); border-color: var(--ink) }
+.thumb .lt { font-size: 10px; padding: 0 6px }
+.thumb .lt-f { color: #202945; border-color: #202945 }
+
+/* controls */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted) }
+.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--on-navy) }
+:root[data-theme="dark"] .chip[aria-pressed="true"] { background: var(--orange); border-color: var(--orange) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip[aria-pressed="true"] { background: var(--orange); border-color: var(--orange) } }
+select, input[type=search] { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 5px 12px }
+input[type=search] { min-width: 0; width: 180px }
+.count-line { font-size: 13px; color: var(--muted); margin-left: auto }
+
+/* RS bars */
+.rsbars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px }
+.rsbars h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px }
+.bar { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr) 58px; gap: 10px; align-items: center; font-size: 13px; padding: 3px 0; cursor: pointer; border-radius: 6px }
+.bar:hover { background: var(--surface) }
+.bar .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.bar .tr { height: 14px; background: var(--surface); border-radius: 4px; overflow: hidden }
+.bar .fl { height: 100%; border-radius: 4px }
+.bar .vv { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums }
+
+/* grid */
+.grid2 td { white-space: normal; vertical-align: top; padding: 10px }
+.grid2 td:first-child { width: 130px }
+.grid2 .cell-out { background: var(--mint-soft) !important } .grid2 .cell-under { background: var(--mulb-soft) !important }
+.nchip { display: inline-block; margin: 2px 3px 2px 0; padding: 1px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; cursor: pointer }
+.nchip:hover { border-color: var(--orange) }
+
+/* gallery */
+.gal h3 { font-size: 16px; font-weight: 800; margin: 22px 0 10px }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px }
+.thumb { background: var(--plate); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: zoom-in; padding: 0; text-align: left }
+.thumb img { display: block; width: 100%; aspect-ratio: 10.65 / 7.45; object-fit: cover; max-width: 100% }
+.thumb div { padding: 6px 10px; font-size: 12px; font-weight: 700; color: #202945; display: flex; justify-content: space-between; gap: 8px }
+
+/* method */
+.method { display: grid; gap: 10px }
+.mrow { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: center }
+.mrow b { border-radius: 10px; padding: 14px 16px; color: #fff; font-weight: 800 }
+.mrow:nth-child(odd) b { background: linear-gradient(90deg, var(--orange), var(--amber)) }
+.mrow:nth-child(even) b { background: var(--navy) }
+:root[data-theme="dark"] .mrow:nth-child(even) b { background: var(--blueb) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mrow:nth-child(even) b { background: var(--blueb) } }
+
+footer { margin-top: 48px; border-top: 1px solid var(--line); padding-block: 20px 40px }
+.src { font-size: 12px; color: var(--muted) }
+.disc { font-size: 10px; color: var(--muted); line-height: 1.45; margin-top: 18px }
+.disc h4 { font-size: 10px; letter-spacing: .1em; margin: 0 0 6px }
+.disc p { margin: 0 0 6px }
+
+/* lightbox */
+dialog { border: 0; padding: 0; border-radius: 14px; max-width: min(1200px, 96vw); width: 96vw; background: var(--bg); color: var(--ink) }
+dialog::backdrop { background: rgba(14,20,36,.72) }
+.lbh { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line) }
+.lbh .t { font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lbh button { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 4px 10px; cursor: pointer }
+.lbimg { background: #fff } .lbimg img { display: block; width: 100%; height: auto }
+.lbf { padding: 8px 14px; font-size: 12px; color: var(--muted) }
+
+@media (max-width: 900px) {
+  .mast .wrap, .sector, .breadth, .rsbars { grid-template-columns: minmax(0, 1fr) }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .mrow { grid-template-columns: minmax(0, 1fr) }
+  .bar { grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 52px }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }
+/* ── additions for the sectors & style page */
+.regions4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
+.rc { background: rgba(255,255,255,.06); border-radius: 14px; padding: 12px 14px; cursor: pointer; border: 0; text-align: left; color: inherit }
+.rc:hover { background: rgba(255,255,255,.11) }
+.rc b { display: block; font-size: 15px; font-weight: 800; margin-bottom: 4px }
+.rc .vv { font-size: 13px; font-weight: 800 }
+.rc .sm { display: block; font-size: 12px; color: #B9C3D8; margin-top: 2px }
+.vb-Bullish { color: #5FD3B2 } .vb-Neutral { color: var(--sky) } .vb-Bearish { color: #E6A4AD }
+.readings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
+.rd { background: var(--surface); border-radius: 12px; overflow: hidden }
+.rd h3 { margin: 0; padding: 10px 14px; color: #fff; font-size: 14px; font-weight: 800 }
+.rd:nth-child(odd) h3 { background: linear-gradient(90deg, var(--orange), var(--amber)) }
+.rd:nth-child(even) h3 { background: var(--navy) }
+:root[data-theme="dark"] .rd:nth-child(even) h3 { background: var(--blueb) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rd:nth-child(even) h3 { background: var(--blueb) } }
+.rd ul { margin: 0; padding: 12px 16px 14px 30px; font-size: 14px; display: grid; gap: 6px }
+.heat { table-layout: fixed; min-width: 760px }
+.heat td.cell { cursor: pointer; text-align: center; color: #fff; font-weight: 700; font-size: 12.5px; border: 2px solid var(--bg); border-radius: 0 }
+.heat td.cell small { display: block; font-weight: 600; opacity: .92; font-size: 11.5px }
+.heat td.split { padding: 0; background: transparent !important } .heat td.split > div { display: flex; gap: 2px } .heat td.split span { flex: 1 1 0; padding: 9px 4px; font-size: 12px; white-space: nowrap }
+.heat th.reg { border-left: 2px solid var(--bg); text-align: center } .heat th.split { padding-left: 0; padding-right: 0 } .heat th.split > div { display: flex; gap: 2px } .heat th.split span { flex: 1 1 0; text-align: center } .heat th.split .vs { font-weight: 600; color: #C9D1E2 }
+#h-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 3.05vw, 26px) }
+.heat thead th { height: 38px; padding-top: 0; padding-bottom: 0 } .heat tbody td { height: 38px; padding-top: 0; padding-bottom: 0 }
+.heat td.split > div { height: 36px } .heat td.split span { padding: 0 4px; display: flex; align-items: center; justify-content: center }
+#h-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: var(--orange); margin: 2px 0 2px }
+.heat td.cell:hover { outline: 2px solid var(--orange); outline-offset: -2px }
+.heat td.na { background: var(--surface) !important; color: var(--muted); font-weight: 600; cursor: default }
+.f-Bullish { background: var(--mint) !important } .f-Neutral { background: var(--blueb) !important } .f-Bearish { background: var(--mulb) !important }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
+.two .mapcard { width: 100%; max-width: 860px; justify-self: center }
+.mapcard { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px; position: relative; min-width: 0 }
+.mapcard svg { display: block; width: 100%; height: auto }
+.tip { position: absolute; pointer-events: none; background: var(--navy); color: var(--on-navy); font-size: 12px; padding: 6px 9px; border-radius: 8px; white-space: nowrap; z-index: 5 }
+.regsec { border-top: 4px solid var(--line); margin-top: 36px }
+.sub3 { font-size: 17px; font-weight: 800; margin: 26px 0 10px }
+.lead { font-weight: 800 }
+@media (max-width: 900px) { .regions4, .readings { grid-template-columns: minmax(0, 1fr) } }
+
+/* commodities */
+.kp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
+.kpc { border: 1px solid var(--line); border-radius: 14px; overflow: hidden } .kpc h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #fff; padding: 9px 14px; background: var(--orange) }
+.kpc:nth-child(2) h3 { background: var(--navy) } .kpc ul { margin: 0; padding: 12px 14px 12px 30px; font-size: 14px } .kpc li { margin-bottom: 5px }
+.bar3 { display: flex; height: 12px; border-radius: 6px; overflow: hidden; min-width: 110px; background: var(--line) } .bar3 i { display: block; height: 100% }
+table.t { font-size: 12.5px } table.t th, table.t td { padding-left: 6px; padding-right: 6px } .pill.sm { min-width: 84px; padding: 2px 5px }
+td.nm { white-space: normal; min-width: 180px } td.wrap { white-space: normal; font-size: 12px; color: var(--muted) }
+tr.gh td { background: var(--surface); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; font-size: 11.5px; color: var(--muted) }
+.wkt { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 0 6px; margin-left: 5px; border: 1.5px solid var(--line); color: var(--muted); white-space: nowrap }
+#map #h-sub, #ratios #q-sub { min-height: 3.2em } @media (max-width: 600px) { #map #h-sub, #ratios #q-sub { min-height: 4.8em } } #ratios #q-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.qmap table.heat { min-width: 0; width: 100% } .qmap th:first-child { width: 34% } .qmap td.ld { font-weight: 700; font-size: 12.5px; white-space: nowrap } .qmap td.cn { font-weight: 700; font-size: 12.5px; cursor: pointer }
+.qmap tr.sg td { height: 26px !important; background: var(--surface); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted) } #map #h-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.cmap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start }
+.cmap td.split span { font-size: 11.5px; white-space: nowrap; overflow: hidden } .cmap th:first-child { width: 40% }
+.cmap .tw { border-radius: 12px } .cmap table.heat { min-width: 0; width: 100% } .cmap th:first-child { width: 42% }
+.cmap td.cn { font-weight: 700; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer }
+.cmap tr.sg td { height: 26px !important; background: var(--surface); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }
+@media (max-width: 1100px) { .cmap { grid-template-columns: repeat(2, minmax(0, 1fr)) } } @media (max-width: 760px) { .cmap { grid-template-columns: minmax(0, 1fr) } }
+.grid2c { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px }
+@media (max-width: 900px) { .kp { grid-template-columns: minmax(0, 1fr) } }
+/* fx */
+.fxm table.heat { min-width: 940px; width: 100% } .fxm th:first-child { width: 124px } .fxm th.lc { width: 74px }
+.fxm thead th { text-align: center; font-size: 12.5px } .fxm thead th small { display: block; font-weight: 600; opacity: .75; font-size: 10px; letter-spacing: 0 }
+.fxm td.rh { font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap } .fxm td.rh small { display: block; font-weight: 600; color: var(--muted); font-size: 10.5px }
+.fxm td.cell { font-size: 11.5px; padding: 0 2px } .fxm td.diag { background: var(--surface) !important; color: var(--muted); font-weight: 800; text-align: center; font-size: 12px }
+.fxm td.split span { font-size: 13px; padding: 0 } .fxm td.lc { text-align: center; font-weight: 800; font-size: 13px }
+#x-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 3.05vw, 26px) } #x-sub { min-height: 3.2em }
+@media (max-width: 600px) { #x-sub { min-height: 4.8em } }
+#o-sel .sc { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 6px 3px 10px; font-size: 12.5px; font-weight: 700; color: #fff }
+#o-sel .sc button { border: 0; background: rgba(255,255,255,.25); color: #fff; border-radius: 999px; width: 20px; height: 20px; cursor: pointer; font-weight: 800; line-height: 1 }
+#rotation select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink, inherit) }
+.lbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); min-width: 120px } .lbar i { display: block; height: 100% }
+td.rk { font-weight: 800; color: var(--muted); width: 34px }
+/* cross-asset */
+.dash { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+.dt { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; min-width: 0 }
+.dt h3 { margin: 0; padding: 9px 14px; color: #fff; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; font-weight: 800; display: flex; justify-content: space-between; gap: 8px }
+.dt:nth-child(odd) h3 { background: linear-gradient(90deg, var(--orange), var(--amber)) }
+.dt:nth-child(even) h3 { background: var(--navy) }
+:root[data-theme="dark"] .dt:nth-child(even) h3 { background: var(--blueb) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dt:nth-child(even) h3 { background: var(--blueb) } }
+.dt h3 small { font-weight: 700; opacity: .85; text-transform: none; letter-spacing: 0 }
+.dt .bd { padding: 12px 14px; display: grid; gap: 8px; font-size: 13px }
+.dt .an { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer }
+.dt .an b { font-size: 14px; line-height: 1.25 } .dt .an .pill { flex: none }
+.dt .ra { font-size: 11.5px; color: var(--muted) }
+.dt .kv { display: flex; justify-content: space-between; gap: 8px; color: var(--muted) } .dt .kv b { color: var(--ink) }
+.bar3 i.b { background: var(--mint) } .bar3 i.n { background: var(--blueb) } .bar3 i.r { background: var(--mulb) }
+.view { border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: 0 12px 12px 0; padding: 14px 18px; background: var(--surface) }
+.view.empty { border-style: dashed; border-left-style: solid; color: var(--muted); background: var(--bg) }
+.view ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; font-weight: 600 }
+.lab { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--orange) }
+.chg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
+.statg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px }
+.statg .stat { flex-direction: column; align-items: flex-start; gap: 2px }
+.statg .stat b { font-size: 24px; min-width: 0 }
+.plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.cond { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.cond div { border-radius: 12px; padding: 12px 14px; background: var(--surface) }
+.cond .st { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 800; color: #fff; margin-bottom: 6px }
+.links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+.lk { display: block; text-decoration: none; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--bg) }
+.lk:hover { border-color: var(--orange) } .lk b { display: block; font-size: 15px; font-weight: 800; margin-bottom: 4px } .lk span { font-size: 12.5px; color: var(--muted) }
+.lk i { font-style: normal; display: block; margin-top: 8px; font-size: 13px }
+@media (max-width: 1000px) { .dash, .links, .statg { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 640px) { .dash, .links, .statg, .plates, .cond { grid-template-columns: minmax(0, 1fr) } }
+</style>
+<header class="mast">
+  <div class="wrap">
+    <div>
+      <img src="syz_logo.png" alt="Syz">
+      <div class="eyebrow" id="m-ed"></div>
+      <h1>Cross-Asset Technicals</h1>
+      <div class="sub" id="m-sub"></div>
+      <span class="draft">DRAFT</span>
+    </div>
+    <div class="counts" id="m-counts"></div>
+  </div>
+</header>
+<nav class="sec" aria-label="Sections"><div class="wrap" id="nav"></div></nav>
+<main class="wrap">
+  <section id="about" style="padding-block:28px 0">
+    <div class="intro" style="border-left:4px solid var(--orange);background:var(--surface);border-radius:0 12px 12px 0;padding:14px 18px;max-width:900px">
+      <div class="lab" style="margin-bottom:6px">About this page</div>
+      <p style="margin:0 0 6px"><b>A quantitative, rules-based assessment of trends across asset classes</b> – equities, government bond yields, credit spreads, currencies, commodities, crypto-assets and volatility – using daily closing prices. Every series receives a Bullish, Neutral or Bearish verdict from the same rules: the direction of its 200-day moving average, price structure against its last swing levels and the position of the 50-day moving average relative to the 200-day. No discretionary input enters the readings.</p>
+      <p style="margin:0">Yields, spreads and volatility are read on the series itself: ▲ means rising yields, wider spreads or higher volatility. Market breadth uses Syz replicas of NYSE breadth indicators. The verdict describes the current trend; it is not a forecast. Currencies, commodities, sectors and themes have their own pages, linked at the end.</p>
+    </div>
+  </section>
+  <section id="view" style="padding-block:24px 0"><div id="v-box"></div></section>
+  <section id="dash">
+    <div class="sh"><span class="k">Dashboard</span><h2 id="d-title"></h2><p>One tile per asset class: the verdict of its reference series, then the verdicts of every series in the class (Mint Bullish, Blueberry Neutral, Mulberry Bearish) and how many have a rising 200-day average. Click a reference series for its chart.</p></div>
+    <div class="dash" id="d-tiles"></div>
+  </section>
+  <section id="changes">
+    <div class="sh"><span class="k">Changes this week</span><h2 id="c-title"></h2><p id="c-sub"></p></div>
+    <div class="tw"><table class="t" id="c-table"></table></div>
+  </section>
+  <section id="watch">
+    <div class="sh"><span class="k">Watch list</span><h2 id="w-title"></h2><p>The series whose last close sits nearest to its support (below) or resistance (above), measured in one-month moves – the typical one-month swing of the series (standard deviation of daily returns over 100 days × √20). A distance under 0.5 means an ordinary week can reach the level. Click a row for the chart.</p></div>
+    <div class="tw"><table class="t" id="w-table"></table></div>
+  </section>
+  <section id="regime">
+    <div class="sh"><span class="k">Cross-asset regime</span><h2 id="g-title"></h2><p>Ratios and curve spreads read with the same rules. A rising ratio means the first-named leg leads; for the curves, ▲ means steepening. Click a row for the chart.</p></div>
+    <div class="tw"><table class="t" id="g-table"></table></div>
+  </section>
+  <section id="matrix">
+    <div class="sh"><span class="k">Verdict matrix</span><h2 id="x-title"></h2><p>Every series on the page. Equities carry their relative trend against the MSCI ACWI (slope of the 200-day average of the relative-strength line). Yields, spreads and curves show changes in basis points. Click a row for the chart.</p></div>
+    <div class="controls" id="x-chips"></div>
+    <div class="tw"><table class="t" id="x-table"></table></div>
+  </section>
+  <section id="breadth">
+    <div class="sh"><span class="k">Market breadth – NYSE</span><h2 id="b-title"></h2><p>Syz replicas of NYSE breadth indicators, calibrated on published readings, and the share of index members above their 50-day average. Click a chart to enlarge.</p></div>
+    <div class="statg" id="b-stats"></div>
+    <div class="plates" id="b-charts"></div>
+    <p class="note" id="b-note"></p>
+  </section>
+  <section id="sentiment">
+    <div class="sh"><span class="k">Volatility and sentiment</span><h2 id="s-title"></h2><p>Equity and rates volatility, the VIX curve, investor survey and option positioning. Click a chart to enlarge.</p></div>
+    <div class="statg" id="s-stats"></div>
+    <div id="s-bottom"></div>
+    <div class="plates" id="s-charts"></div>
+  </section>
+  <section id="pages">
+    <div class="sh"><span class="k">Specialist pages</span><h2>Currencies, commodities, sectors and themes in depth</h2><p>Read with the same engine; each page opens on claude.ai.</p></div>
+    <div class="links" id="l-cards"></div>
+  </section>
+  <section id="method">
+    <div class="sh"><span class="k">Method</span><h2>How to read this page</h2></div>
+    <div class="method" id="m-list"></div>
+  </section>
+  <footer>
+    <div class="src" id="f-src"></div>
+    <div class="disc">
+      <h4>LEGAL DISCLAIMER</h4>
+      <p>This communication has been sent to recipients for information purposes only and cannot be considered to constitute an advertisement, an offer or a personalised recommendation to buy or sell a financial instrument, enter into a foreign exchange transaction or make any other investment.</p>
+      <p>This communication does not constitute investment research within the meaning of regulatory rules applicable in the European Economic Area, or research under the rules of the U.S. Self-Regulatory Organizations.</p>
+      <p>This communication is made solely for professional and institutional clients as defined by the Swiss Financial Services Act, as well as qualified investors according to the Swiss Collective Investment Schemes Act. It is not intended for retail clients or non-qualified investors and consequently cannot be transmitted to any third party.</p>
+      <p>This communication is not directed to any person in any jurisdiction where, by reason of that person’s nationality, residence or otherwise, its dissemination or use is prohibited. It cannot be quoted, reproduced, disclosed, distributed or otherwise referred to, in whole or in part, to any third party without the Bank’s prior written consent.</p>
+      <p>This communication may contain information on past performances of financial products, currencies or foreign exchange markets, all kinds of economic and financial valuations and analyses, as well as opinions of the Bank or of third parties. Any market valuations, exchange rates, terms and calculation methods, yields, forecasts and opinions expressed are subject to change without notice. The information and opinions contained herein have been compiled and provided in good faith, based on information obtained from sources believed to be trustworthy. However, such information has not been independently verified. No guarantee, representation, or warranty of any kind, whether express or implied, is provided by the Bank or by relevant data vendors and other sources with respect to the accuracy, reliability, currentness or exhaustiveness of the information communicated, the methodology employed or the prices and exchange rates contained herein.</p>
+      <p>Past performance is not a reliable indicator of current or future results. Any reference to the past performance of an investment, currency or foreign exchange strategy does not guarantee its future performance. Fluctuations in exchange rates may adversely affect the value, price, income or performance of any investment or foreign exchange position.</p>
+      <p>Nothing in the present communication constitutes investment, legal, accounting or tax advice. This information is purely objective since it does not take into consideration the personal situation (including financial knowledge and experience), the investment objectives and risk profile of any recipient. Moreover, certain financial instruments or foreign exchange transactions mentioned, in particular, but not exclusively, derivatives, options, futures and other leveraged instruments, involve a high risk of loss and may not be suitable. Accordingly, recipients should consult their own advisors on such matters, including but not limited to the possible tax consequences of investing in any financial product or entering into any foreign exchange transaction mentioned herein, and make their own assessment of the suitability of such investment product or transaction.</p>
+      <p>Should a recipient make an investment or enter into a foreign exchange transaction on the basis of the present communication, the recipient alone shall bear the consequences thereof. In no event shall the Bank, its directors, employees, affiliates or agents be held responsible for damages of any kind arising out of the use of all or part of the information provided herein.</p>
+    </div>
+  </footer>
+</main>
+<dialog id="lb" aria-label="Chart">
+  <div class="lbh"><span class="t" id="lb-t"></span><button id="lb-p" aria-label="Previous chart">‹</button><button id="lb-n" aria-label="Next chart">›</button><button id="lb-x" aria-label="Close">Close</button></div>
+  <div class="lbimg"><img id="lb-img" alt=""></div>
+  <div class="lbf" id="lb-f"></div>
+</dialog>
+<script>
+const D = /*__DATA__*/null;
+const $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const MINUS = "–", ND = "–";
+const pct = (v, d = 1) => v == null ? ND : (v >= 0 ? "+" : MINUS) + Math.abs(v * 100).toFixed(d) + "%";
+const bps = v => v == null ? ND : (v >= 0 ? "+" : MINUS) + Math.abs(v).toFixed(0) + "bp";
+const cls = v => v == null ? "dim" : v >= 0 ? "pos" : "neg";
+const num = (v, d) => v == null ? ND : (v < 0 ? MINUS : "") + Math.abs(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const GLY = {"Bullish": "▲", "Neutral+": "◆", "Neutral": "◆", "Neutral-": "◆", "Bearish_LM": "▼", "Bearish": "▼"};
+const hasV = v => v in GLY, fam = v => v === "Bullish" ? "Bullish" : String(v).startsWith("Bearish") ? "Bearish" : hasV(v) ? "Neutral" : "na";
+const pill = v => hasV(v) ? `<span class="pill sm p-${fam(v)}">${GLY[v]} ${esc(D.vlabel[v])}</span>` : `<span class="pill sm p-na">n/a</span>`;
+const SLO = {rising: ["▲", "Rising", "Bullish"], flat: ["◆", "Flat", "Neutral"], falling: ["▼", "Falling", "Bearish"]};
+const slope = k => SLO[k] ? `<span class="pill sm p-${SLO[k][2]}">${SLO[k][0]} ${SLO[k][1]}</span>` : `<span class="dim">${ND}</span>`;
+const REL = {Outperform: ["▲", "Bullish"], Underperform: ["▼", "Bearish"], Neutral: ["◆", "Neutral"]};
+const rel = k => REL[k] ? `<span class="pill sm p-${REL[k][1]}">${REL[k][0]} ${k}</span>` : `<span class="dim">${ND}</span>`;
+const RA = {yield: "▲ = rising yields", spread: "▲ = wider spreads", volatility: "▲ = higher volatility", bp: "▲ = steeper curve"};
+const isBp = r => r.bp != null;
+const RULE = {rising_support_intact: "Rising 200-day, support intact, 50-day above the 200-day",
+  rising_support_intact_ma50_below: "Rising 200-day, support intact, 50-day below the 200-day",
+  rising_support_broken_death_cross: "Rising 200-day, support broken, 50-day below the 200-day",
+  rising_support_broken: "Rising 200-day, support broken", falling_losing_momentum: "Falling 200-day, support broken, price above the 200-day and the 50-day turning up",
+  falling_support_broken: "Falling 200-day, support broken", falling_resistance_broken: "Falling 200-day, resistance broken",
+  falling_range_intact: "Falling 200-day, support intact", flat_support_broken_ma50_weak: "Flat 200-day, support broken, 50-day weak",
+  flat_negative: "Flat 200-day, support broken, death cross or price below the 200-day", flat_positive: "Flat 200-day, resistance broken, golden cross or price above the 200-day",
+  flat_neutral: "Flat 200-day"};
+const rule = k => RULE[k] || String(k || "").replaceAll("_", " ");
+const chg = (r, k) => isBp(r) ? `<span class="${cls(r.bp["d" + k])}">${bps(r.bp["d" + k])}</span>` : `<span class="${cls(r["c" + k])}">${pct(r["c" + k])}</span>`;
+const v200 = r => isBp(r) ? `<span class="${cls(r.bp.d200)}">${bps(r.bp.d200)}</span>` : `<span class="${cls(r.vs200)}">${pct(r.vs200)}</span>`;
+const lvl = (r, x) => x == null ? ND : r.u === "bp" ? num(x, 1) + "bp" : r.ra === "yield" || r.ra === "spread" ? num(x, 2) + "%" : num(x, Math.min(4, Math.max(r.dec, x >= 1000 ? 0 : 1)));
+const ALL = [...D.rows, ...D.ratios], byT = {}; ALL.forEach(r => byT[r.t] = r);
+const tk = t => t.replace(/ (Index|Curncy|Comdty|Corp|Equity)$/, "").replace(" BGN", "");
+
+$("m-ed").textContent = `Weekly · data to ${D.asof}`;
+$("m-sub").textContent = `Syz Research · ${D.rows.length} series and ${D.ratios.length} ratios read with one set of rules`;
+{ const c = {Bullish: 0, Neutral: 0, Bearish: 0}; D.rows.forEach(r => { const f = fam(r.v); if (f in c) c[f]++; });
+  $("m-counts").innerHTML = [["Bullish", "bull"], ["Neutral", "neu"], ["Bearish", "bear"]].map(([k, cl]) => `<div class="count ${cl}"><b>${c[k]}</b><span>${k}</span></div>`).join("")
+    + `<div class="counts-note">Verdicts across the ${D.rows.length} series (ratios excluded).</div>`; }
+const NAV = [["dash", "Dashboard"], ["changes", "Changes"], ["watch", "Watch list"], ["regime", "Regime"], ["matrix", "Matrix"], ["breadth", "Breadth"], ["sentiment", "Sentiment"], ["pages", "Specialist pages"], ["method", "Method"]];
+$("nav").innerHTML = NAV.map(([id, l]) => `<a href="#${id}">${l}</a>`).join("");
+
+/* analyst view */
+$("v-box").innerHTML = D.view.lines.length
+  ? `<div class="view"><div class="lab">Analyst view</div><ol>${D.view.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ol>${D.view.notes ? `<p class="note">${esc(D.view.notes)}</p>` : ""}</div>`
+  : `<div class="view empty"><div class="lab">Analyst view</div><p style="margin:6px 0 0">Three lines written by the analyst each week ('Analyst view' sheet of the weekly workbook). Not yet provided for this edition.</p></div>`;
+
+/* dashboard */
+{ const n = D.dash.reduce((a, t) => a + t.n, 0), b = D.dash.reduce((a, t) => a + t.cnt.Bullish, 0);
+  $("d-title").textContent = `${b} of ${n} series Bullish; reference verdicts across seven asset classes`;
+  const tiles = D.dash.map(t => {
+    const a = t.a, tot = Math.max(1, t.n), w = k => (100 * t.cnt[k] / tot).toFixed(1);
+    return `<div class="dt"><h3>${esc(t.k)}<small>${t.n} series</small></h3><div class="bd">
+      ${a ? `<div class="an" data-t="${esc(a.t)}"><b>${esc(a.n)}</b>${pill(a.v)}</div>` : `<div class="dim">No reference series</div>`}
+      ${t.ra ? `<div class="ra">${RA[t.ra]}</div>` : ""}
+      <div class="bar3" title="Bullish ${t.cnt.Bullish} · Neutral ${t.cnt.Neutral} · Bearish ${t.cnt.Bearish}"><i class="b" style="width:${w("Bullish")}%"></i><i class="n" style="width:${w("Neutral")}%"></i><i class="r" style="width:${w("Bearish")}%"></i></div>
+      <div class="kv"><span>▲ ${t.cnt.Bullish} · ◆ ${t.cnt.Neutral} · ▼ ${t.cnt.Bearish}</span><span><b>${t.rising}</b> of ${t.n} rising 200-day</span></div>
+      ${a ? `<div class="kv"><span>${esc(tk(a.t))} vs 200-day</span><b class="${cls(a.vs200)}">${pct(a.vs200)}</b></div><div class="kv"><span>3 months</span><b class="${cls(a.c3)}">${pct(a.c3)}</b></div>` : ""}
+    </div></div>`; });
+  const br = D.br, vol = D.vol;
+  if (br) tiles.push(`<div class="dt"><h3>Breadth<small>NYSE</small></h3><div class="bd">
+      <div class="kv"><span>Short-Term Buying Interest</span><b>${br.st}</b></div>
+      <div class="kv"><span>Volume Demand / Supply</span><b>${br.vd.toFixed(1)} / ${br.vs.toFixed(1)}</b></div>
+      <div class="kv"><span>Buying Power − Selling Pressure</span><b class="${cls(br.bp - br.sp)}">${br.bp - br.sp >= 0 ? "+" : MINUS}${Math.abs(br.bp - br.sp)}</b></div>
+      ${Object.entries(br.p50).map(([k, v]) => `<div class="kv"><span>${esc(k)} above 50-day</span><b>${v.toFixed(0)}%</b></div>`).join("")}</div></div>`);
+  if (vol.vix != null) tiles.push(`<div class="dt"><h3>Sentiment<small>levels</small></h3><div class="bd">
+      <div class="kv"><span>VIX − VIX3M</span><b class="${vol.vix - vol.vix3m > 0 ? "neg" : ""}">${num(vol.vix - vol.vix3m, 1)}</b></div>
+      ${vol.aaii ? `<div class="kv"><span>AAII bull − bear (${esc(vol.aaii.d)})</span><b>${num(vol.aaii.v, 1)}</b></div><div class="kv"><span>52-week band</span><b>${num(vol.aaii.lo, 1)} to ${num(vol.aaii.up, 1)}</b></div>` : ""}
+      ${vol.pc10 != null ? `<div class="kv"><span>Equity put/call, 10-day</span><b>${num(vol.pc10, 2)}</b></div>` : ""}</div></div>`);
+  $("d-tiles").innerHTML = tiles.filter(Boolean).join("");
+  document.querySelectorAll(".dt .an").forEach(e => e.onclick = () => openOne(e.dataset.t)); }
+
+/* changes */
+{ const ch = ALL.filter(r => hasV(r.v) && hasV(r.v1w) && r.v !== r.v1w);
+  const fch = ch.filter(r => fam(r.v) !== fam(r.v1w));
+  $("c-title").textContent = ch.length ? `${fch.length} change${fch.length === 1 ? "" : "s"} of verdict, ${ch.length - fch.length} of tilt` : "No verdict changed this week";
+  $("c-sub").textContent = `Each series read with the same rules on its data to ${D.wk} and to ${D.asof}. A change of tilt (Neutral + / Neutral –, Bearish (LM)) keeps the badge; a change of verdict moves it.`;
+  ch.sort((a, b) => (fam(a.v) === fam(a.v1w)) - (fam(b.v) === fam(b.v1w)));
+  $("c-table").innerHTML = `<thead><tr><th>Series</th><th>Class</th><th class="c">A week ago</th><th class="c">Now</th><th class="c">200-day</th><th>Rule now</th><th class="r">1 month</th></tr></thead><tbody>`
+    + (ch.length ? ch.map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b>${r.ra ? `<span class="tk">${RA[r.ra]}</span>` : ""}</td><td>${esc(r.c === "Ratios" ? r.g : r.c)}</td><td class="c">${pill(r.v1w)}</td><td class="c">${pill(r.v)}</td><td class="c">${slope(r.s)}</td><td class="wrap">${esc(rule(r.rule))}</td><td class="r">${chg(r, 1)}</td></tr>`).join("")
+       : `<tr><td colspan="7" class="dim">No series changed verdict between ${D.wk} and ${D.asof}.</td></tr>`) + "</tbody>";
+  bindRows("c-table", ch); }
+
+/* watch list */
+{ const w = ALL.filter(r => r.w).sort((a, b) => a.w.units - b.w.units).slice(0, 15);
+  $("w-title").textContent = `${ALL.filter(r => r.w && r.w.units < 0.5).length} series within half a one-month move of a level`;
+  $("w-table").innerHTML = `<thead><tr><th>Series</th><th>Class</th><th class="c">Verdict</th><th>Nearest level</th><th class="r">Level</th><th class="r">Last</th><th class="r">Distance</th><th class="r">One-month moves</th></tr></thead><tbody>`
+    + w.map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b></td><td>${esc(r.c === "Ratios" ? r.g : r.c)}</td><td class="c">${pill(r.v)}</td><td>${r.w.kind === "support" ? "Support" : "Resistance"} <span class="tk">${esc(r.w.origin)}</span></td><td class="r">${lvl(r, r.w.level)}</td><td class="r">${lvl(r, r.close)}</td><td class="r">${pct(r.w.dist)}</td><td class="r"><b>${r.w.units.toFixed(2)}</b></td></tr>`).join("") + "</tbody>";
+  bindRows("w-table", w); }
+
+/* regime */
+{ const g = [...new Set(D.ratios.map(r => r.g))];
+  const lead = D.ratios.filter(r => fam(r.v) === "Bullish").length;
+  $("g-title").textContent = `${lead} of ${D.ratios.length} ratios and curves Bullish`;
+  $("g-table").innerHTML = `<thead><tr><th>Ratio</th><th class="c">200-day</th><th class="c">Verdict</th><th class="r">vs 200-day</th><th class="r">3 months</th><th class="r">12 months</th></tr></thead><tbody>`
+    + g.map(k => `<tr class="gh"><td colspan="6">${esc(k)}</td></tr>` + D.ratios.filter(r => r.g === k).map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b></td><td class="c">${slope(r.s)}</td><td class="c">${pill(r.v)}</td><td class="r">${v200(r)}</td><td class="r">${chg(r, 3)}</td><td class="r">${chg(r, 12)}</td></tr>`).join("")).join("") + "</tbody>";
+  bindRows("g-table", D.ratios); }
+
+/* matrix */
+let XF = "All";
+function drawMatrix() {
+  const rs = D.rows.filter(r => XF === "All" || r.c === XF);
+  const b = rs.filter(r => fam(r.v) === "Bullish").length;
+  $("x-title").textContent = `${XF === "All" ? "All asset classes" : XF}: ${b} of ${rs.length} Bullish`;
+  const groups = [...new Set(rs.map(r => r.c + "|" + r.g))];
+  $("x-table").innerHTML = `<thead><tr><th>Series</th><th class="c">Verdict</th><th class="c">200-day</th><th class="r">vs 200-day</th><th class="r">1 month</th><th class="r">3 months</th><th class="r">12 months</th><th class="r">From 52w high</th><th class="c">vs MSCI ACWI</th></tr></thead><tbody>`
+    + groups.map(k => { const [c, g] = k.split("|"); const gr = rs.filter(r => r.c === c && r.g === g);
+      return `<tr class="gh"><td colspan="9">${esc(c)} · ${esc(g)}${RA[gr[0].ra] ? ` <span style="text-transform:none;letter-spacing:0;font-weight:600">(${RA[gr[0].ra]})</span>` : ""}</td></tr>`
+        + gr.map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(tk(r.t))}</span></td><td class="c">${pill(r.v)}</td><td class="c">${slope(r.s)}</td><td class="r">${v200(r)}</td><td class="r">${chg(r, 1)}</td><td class="r">${chg(r, 3)}</td><td class="r">${chg(r, 12)}</td><td class="r">${isBp(r) ? ND : `<span class="${cls(r.fh)}">${pct(r.fh)}</span>`}</td><td class="c">${r.c === "Equities" ? rel(r.rel) : `<span class="dim">${ND}</span>`}</td></tr>`).join(""); }).join("") + "</tbody>";
+  bindRows("x-table", rs);
+}
+$("x-chips").innerHTML = ["All", ...D.dash.map(t => t.k)].map(k => `<button class="chip" data-k="${k}" aria-pressed="${k === XF}">${k}</button>`).join("");
+$("x-chips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; XF = b.dataset.k; $("x-chips").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); drawMatrix(); };
+drawMatrix();
+
+/* breadth */
+const plateList = [];
+function plates(el, items) {
+  $(el).innerHTML = items.filter(i => i.img).map(i => { plateList.push(i); return `<button class="plate" data-i="${plateList.length - 1}" aria-label="${esc(i.n)}"><img src="${i.img}" alt="${esc(i.n)}" loading="lazy"></button>`; }).join("");
+  $(el).querySelectorAll(".plate").forEach(p => p.onclick = () => openLB(plateList, +p.dataset.i));
+}
+if (D.br) { const b = D.br, dd = (a, c) => `<span class="${cls(a - c)}">${a - c >= 0 ? "+" : MINUS}${Math.abs(a - c).toFixed(Number.isInteger(a) ? 0 : 1)} on the week</span>`;
+  $("b-title").textContent = `Short-Term Buying Interest ${b.st}; Volume Demand ${b.vd.toFixed(1)} against Supply ${b.vs.toFixed(1)}`;
+  $("b-stats").innerHTML = [
+    [b.st, "Short-Term Buying Interest", `${dd(b.st, b.st1w)} · 30-session low ${b.st_min} (${b.st_min_date})`],
+    [`${b.vd.toFixed(1)} / ${b.vs.toFixed(1)}`, "Volume Demand / Supply", dd(b.vd, b.vd1w)],
+    [`${b.bp} / ${b.sp}`, "Buying Power / Selling Pressure", `spread ${b.bp - b.sp >= 0 ? "+" : MINUS}${Math.abs(b.bp - b.sp)} (a week ago ${b.bp1w - b.sp1w >= 0 ? "+" : MINUS}${Math.abs(b.bp1w - b.sp1w)})`],
+    [b.thrust.length, "80% / 90% days, last 30 sessions", b.thrust.length ? b.thrust.map(t => `${t.d}: ${t.k} (${t.u.toFixed(0)}% up volume)`).join(" · ") : "none"],
+    ...Object.entries(b.p50).map(([k, v]) => [`${v.toFixed(0)}%`, `${k} above 50-day`, dd(v, b.p50w[k])])
+  ].map(([v, l, s]) => `<div class="stat"><b>${v}</b><span><b style="font-size:13px;min-width:0;color:var(--ink)">${l}</b><br>${s}</span></div>`).join("");
+  plates("b-charts", [{n: "S&P 500 and Short-Term Buying Interest", img: D.brc.st}, {n: "Volume Demand / Supply and Buying Power / Selling Pressure", img: D.brc.vd},
+                      {n: "NYSE advance–decline line", img: D.brc.ad}, {n: "% of members above their 50-day average", img: D.brc.p50}]);
+  $("b-note").textContent = `Replica fit on published readings: mean absolute error ${b.fit.st} points (Short-Term) and ${b.fit.bp} points (Buying Power / Selling Pressure). Data to ${b.asof}.`;
+} else { $("b-title").textContent = "Breadth inputs not available"; }
+
+/* sentiment and bottom signal */
+{ const v = D.vol, st = [];
+  if (v.vix != null) st.push([num(v.vix, 1), "VIX", `VIX3M ${num(v.vix3m, 1)} · curve ${v.vix > v.vix3m ? "inverted" : "in contango"} (${num(v.vix - v.vix3m, 1)})`]);
+  if (v.move != null) st.push([num(v.move, 1), "MOVE (rates volatility)", v.v2x != null ? `VSTOXX ${num(v.v2x, 1)}` : ""]);
+  if (v.aaii) st.push([num(v.aaii.v, 1), "AAII bull − bear", `${esc(v.aaii.d)} · 52-week mean ${num(v.aaii.m, 1)}, band ${num(v.aaii.lo, 1)} to ${num(v.aaii.up, 1)}${v.aaii.v > v.aaii.up ? " · above the band" : v.aaii.v < v.aaii.lo ? " · below the band" : ""}`]);
+  if (v.pc10 != null) st.push([num(v.pc10, 2), "Equity put/call, 10-day average", `last session ${num(v.pc, 2)}`]);
+  $("s-title").textContent = v.vix != null ? `VIX ${num(v.vix, 1)}, ${v.vix > v.vix3m ? "above" : "below"} the 3-month VIX` : "Volatility and sentiment";
+  $("s-stats").innerHTML = st.map(([a, l, s]) => `<div class="stat"><b>${a}</b><span><b style="font-size:13px;min-width:0;color:var(--ink)">${l}</b><br>${s}</span></div>`).join("");
+  const bo = D.bot;
+  if (bo && bo.show) { const col = s => s === "MET" ? "var(--mint)" : s === "PARTLY MET" ? "var(--amber)" : "var(--orange)";
+    const L = [["1 · Oversold", `Short-Term Buying Interest at or below 66 in the last 30 sessions (low ${bo.st_min} on ${esc(bo.st_min_date)}).`],
+               ["2 · Pessimism", `${esc(bo.why) || "No reading."}${bo.capit ? " A 90% down day printed." : " No 90% down day (capitulation)."}${bo.jpm ? "" : " JPM Global Equity Sentiment not yet in the data."}`],
+               ["3 · Demand", bo.up80.length ? `80% up days since the low: ${bo.up80.join(", ")}. Trigger: a 90% up day, or two consecutive 80% up days.` : "Trigger: a 90% up day, or two consecutive 80% up days."]];
+    $("s-bottom").innerHTML = `<div class="card" style="margin-bottom:16px"><div class="lab">Bottom signal – S&P 500 ${pct(bo.dd)} from its 52-week high</div><div class="cond" style="margin-top:10px">`
+      + L.map(([h, t], i) => `<div><span class="st" style="background:${col(bo.c[i])}">${esc(bo.c[i])}</span><b style="display:block">${h}</b><span style="font-size:13px;color:var(--muted)">${t}</span></div>`).join("") + `</div></div>`; }
+  plates("s-charts", [{n: "VIX and the VIX curve", img: D.sec.vix}, {n: "AAII bull − bear", img: D.sec.aaii}, {n: "Put/call ratio and MOVE", img: D.sec.pc}]); }
+
+/* specialist pages */
+{ const f = t => byT[t] ? `${esc(byT[t].n)} ${pill(byT[t].v)}` : "";
+  const sect = D.rows.filter(r => r.g === "World sectors"), sb = sect.filter(r => fam(r.v) === "Bullish").length;
+  const facts = {"FX Technicals": f("DXY Curncy"), "Commodities": f("BCOMTR Index"), "Sectors & Style": sect.length ? `${sb} of ${sect.length} MSCI World sectors Bullish` : "", "Thematic review": ""};
+  $("l-cards").innerHTML = D.links.map(l => `<a class="lk" href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.n)} ↗</b><span>${esc(l.d)}</span>${facts[l.n] ? `<i>${facts[l.n]}</i>` : ""}</a>`).join(""); }
+
+/* method */
+$("m-list").innerHTML = [
+  ["Verdict", "Bullish: rising 200-day average, support intact and the 50-day above the 200-day. Bearish: falling 200-day and support broken. Otherwise Neutral, with a tilt (Neutral + / Neutral –). The 200-day sets the regime; going against it needs both a broken level and the 50-day on the wrong side."],
+  ["Levels", "Support and resistance are the last confirmed swing low and swing high: a reversal of 1.5 times the median one-month move of the past year, on closes. A broken level stays in force until the opposite level breaks. Where no swing is confirmed or values turn negative, the 52-week low and high are used."],
+  ["Momentum", "Direction of the 200-day average over 20 trading days: rising, flat (within 0.20%) or falling."],
+  ["Relative trend", "Equities only: slope of the 200-day average of the line price ÷ MSCI ACWI × 100. Informational; it never changes the verdict."],
+  ["Yields, spreads, volatility", "Read on the series as quoted: Bullish means rising yields, wider spreads or higher volatility. Curves in basis points (long minus short yield); ▲ means steepening."],
+  ["Ratios", "Price of the first leg ÷ price of the second, rebased to 100; cyclicals ÷ defensives uses equal-weight baskets of MSCI World sectors (technology, discretionary, industrials, financials, materials, energy ÷ staples, health care, utilities)."],
+  ["Breadth", "Syz replicas of NYSE breadth (advancing and declining issues and volume): Short-Term Buying Interest, Buying Power and Selling Pressure, Volume Demand and Supply; 90% days use the upside share of volume."],
+  ["Bottom signal", "Shown only while the S&P 500 is at least 10% below its 52-week high: oversold (Short-Term ≤ 66), pessimism (VIX − VIX3M ≥ 10, AAII bull − bear ≤ −20 or JPM Global Equity Sentiment ≤ −1 or below its band), then demand (a 90% up day or two consecutive 80% up days)."],
+  ["Changes", "This week's verdict against the verdict on the data to the same day a week earlier, same rules."]
+].map(([k, t]) => `<div class="mrow"><b>${k}</b><span>${t}</span></div>`).join("");
+$("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}.` + (D.missing.length ? ` Not yet in the data: ${D.missing.join(", ")}.` : "");
+
+/* rows → chart */
+function bindRows(id, list) { $(id).querySelectorAll("tr.click").forEach(tr => tr.onclick = () => openOne(tr.dataset.t, list)); }
+
+/* lightbox */
+let lbList = [], lbI = 0;
+function showLB() { const r = lbList[lbI]; $("lb-t").textContent = r.t ? `${r.n} · ${tk(r.t)}` : r.n; $("lb-img").src = r.img || ""; $("lb-img").alt = `${r.n} chart`;
+  $("lb-f").textContent = (r.t ? `${hasV(r.v) ? D.vlabel[r.v] : "No verdict"} · 200-day ${r.s || ND} · vs 200d ${isBp(r) ? bps(r.bp.d200) : pct(r.vs200)} · 3m ${isBp(r) ? bps(r.bp.d3) : pct(r.c3)} · ` : "") + `${lbI + 1} of ${lbList.length}`; }
+function openLB(l, i) { if (!l.length) return; lbList = l; lbI = Math.max(0, i); showLB(); if (!$("lb").open) $("lb").showModal(); }
+function openOne(t, ctx) { const l = (ctx || [byT[t]]).filter(r => r && r.img); openLB(l, l.findIndex(r => r.t === t)); }
+$("lb-p").onclick = () => { lbI = (lbI - 1 + lbList.length) % lbList.length; showLB(); };
+$("lb-n").onclick = () => { lbI = (lbI + 1) % lbList.length; showLB(); };
+$("lb-x").onclick = () => $("lb").close();
+$("lb").addEventListener("click", e => { if (e.target === $("lb")) $("lb").close(); });
+document.addEventListener("keydown", e => { if (!$("lb").open) return; if (e.key === "ArrowRight") $("lb-n").click(); if (e.key === "ArrowLeft") $("lb-p").click(); });
+</script>
