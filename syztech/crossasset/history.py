@@ -8,8 +8,9 @@ Rules – nothing is repaired silently:
 * a series must overlap the archive by at least one date, otherwise it is refused (re-run with an earlier start);
 * on the overlap every value is compared with the archive; a difference is a *revision*: reported, and the archive
   value is kept unless the run is made with `accept_revisions=True`;
-* a series that is new to the archive is accepted only if its export starts within 10 days of the history start;
-  otherwise it is refused – its history must come from the full download first;
+* a series that is new to the archive is accepted only from a full-history workbook (Settings start date within
+  10 days of 1 Jul 2004) – whatever date its own values begin (bitcoin 2010, CDX 2011); from a short weekly
+  workbook it is refused – its history must come from the full download first;
 * dates already in the archive but missing from the overlap of the export are reported, never deleted.
 """
 from __future__ import annotations
@@ -71,6 +72,19 @@ def _same(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.isclose(a, b, rtol=REL_TOL, atol=0.0)
 
 
+def requested_start(path: str | Path) -> pd.Timestamp | None:
+    """Start date on the workbook's Settings sheet (the period requested from Bloomberg), if any."""
+    from openpyxl import load_workbook
+    try:
+        wb = load_workbook(path, read_only=True, data_only=True)
+        v = wb["Settings"]["B2"].value if "Settings" in wb.sheetnames else None
+        wb.close()
+    except Exception:
+        return None
+    t = pd.to_datetime(v, errors="coerce")
+    return None if pd.isna(t) else pd.Timestamp(t)
+
+
 def update(exports, archive_path: str | Path = ARCHIVE, accept_revisions: bool = False,
            history_start: date = HISTORY_START, write: bool = True) -> tuple[pd.DataFrame, UpdateReport]:
     """Merge one or several export workbooks into the archive. Returns (new archive, report)."""
@@ -80,6 +94,10 @@ def update(exports, archive_path: str | Path = ARCHIVE, accept_revisions: bool =
     rep = UpdateReport(accepted_revisions=accept_revisions)
     keep = {sid: g for sid, g in arch.groupby("id")} if len(arch) else {}
     start_limit = pd.Timestamp(history_start) + pd.Timedelta(days=10)
+    files = {Path(x): requested_start(x) for x in paths}
+    files = {f2: st for f in files for f2 in ([f] if f.is_file() else sorted(f.glob("*.xls*")))
+             for st in [files[f] if f.is_file() else requested_start(f2)]}
+    req = {f.name: st for f, st in files.items()}
     for sid in loaded.tickers:
         new = loaded.series(sid).dropna()
         if new.empty:
@@ -87,8 +105,10 @@ def update(exports, archive_path: str | Path = ARCHIVE, accept_revisions: bool =
             continue
         old = keep.get(sid)
         if old is None or old.empty:
-            if new.index[0] > start_limit:
-                rep.refused[sid] = (f"new to the archive but the export starts on {new.index[0]:%d %b %Y} – "
+            st = req.get(loaded.reports[sid].source.split(" › ")[0])
+            if st is None or st > start_limit:
+                asked = "unknown" if st is None else f"{st:%d %b %Y}"
+                rep.refused[sid] = (f"new to the archive but the workbook requests data from {asked} only – "
                                     "download its full history first")
                 continue
             keep[sid] = pd.DataFrame({"date": new.index, "id": sid, "value": new.to_numpy()})

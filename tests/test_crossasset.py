@@ -65,9 +65,11 @@ def test_sentiment_bands_are_mean_plus_minus_one_sd_over_52_weeks():
 
 
 # ---------------------------------------------------------------- incremental history
-def _export(path, data: dict):
-    """A filled export: one sheet per id, Date / Value, as Bloomberg leaves it."""
+def _export(path, data: dict, start="2004-07-01"):
+    """A filled export: Settings (requested start) and one sheet per id, Date / Value, as Bloomberg leaves it."""
     with pd.ExcelWriter(path) as xw:
+        pd.DataFrame([["Parameter", "Value"], ["Start date", pd.Timestamp(start)]]).to_excel(
+            xw, sheet_name="Settings", header=False, index=False)
         for sid, s in data.items():
             pd.DataFrame({"Date": s.index, "Value": s.to_numpy()}).to_excel(xw, sheet_name=sid, index=False)
     return path
@@ -93,7 +95,7 @@ def test_weekly_export_is_appended_and_overlap_checked(tmp_path):
     full = _s("2004-07-01", 300)
     update(_export(tmp_path / "p1.xlsx", {"SPX Index": full}), arch)
     wk = _s("2004-07-01", 320).iloc[250:]             # 70 days: 50 overlap, 20 new
-    out, rep = update(_export(tmp_path / "w.xlsx", {"SPX Index": wk}), arch)
+    out, rep = update(_export(tmp_path / "w.xlsx", {"SPX Index": wk}, start=wk.index[0]), arch)
     assert rep.appended == {"SPX Index": 20} and not rep.revised and not rep.refused
     assert series(out, "SPX Index").tolist() == _s("2004-07-01", 320).tolist()
     assert list((tmp_path / "backup").glob("history_*.csv"))
@@ -117,6 +119,12 @@ def test_no_overlap_and_short_new_series_are_refused(tmp_path):
     arch = tmp_path / "h.csv"
     update(_export(tmp_path / "p.xlsx", {"SPX Index": _s("2004-07-01", 100)}), arch)
     late = _s("2005-06-01", 10)
-    _, rep = update(_export(tmp_path / "w.xlsx", {"SPX Index": late, "XAU Curncy": late}), arch)
+    _, rep = update(_export(tmp_path / "w.xlsx", {"SPX Index": late, "XAU Curncy": late}, start="2005-06-01"), arch)
     assert "no overlap" in rep.refused["SPX Index"] and "full history first" in rep.refused["XAU Curncy"]
     assert read_archive(arch).id.unique().tolist() == ["SPX Index"] and len(read_archive(arch)) == 100
+
+
+def test_series_starting_late_is_accepted_from_a_full_history_workbook(tmp_path):
+    from syztech.crossasset.history import update
+    _, rep = update(_export(tmp_path / "p2.xlsx", {"XBTUSD Curncy": _s("2010-07-19", 50)}), tmp_path / "h.csv")
+    assert rep.created == {"XBTUSD Curncy": 50} and not rep.refused
