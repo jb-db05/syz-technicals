@@ -325,6 +325,33 @@ def momentum_test(rv: Review, prices_dir="data/prices_thematics", step: int = 21
     return out
 
 
+# Diversification check of a selection (Florian, 14 Dec 2026): what the flagged names have in common once the MSCI ACWI
+# move is removed. Same weekly residual returns as the clustering, but on the three years to the edition (not frozen).
+FACTORS = {"rates_10y": "US 10-year yield", "dollar": "US dollar", "brent": "Oil", "copper": "Copper", "gold": "Gold",
+           "growth_value": "Growth vs value", "small_large": "Small vs large", "nasdaq_spx": "Nasdaq vs S&P 500",
+           "semis_spx": "Semis vs S&P 500"}
+
+
+def diversification_data(lines: list[str], prices_dir="data/prices_thematics", universe="data/universe_thematics.csv") -> dict:
+    """For the page: order of the lines, residual correlations (upper triangle, ×100, rounded), each line's factor
+    exposures (correlation of its residual with the factor move, ×100) and market beta; the estimation window."""
+    info, C, _z, d0, d1 = run_clusters(prices_dir, universe)
+    order = [t for t in lines if t in C.index]
+    M = C.loc[order, order].to_numpy()
+    iu = np.triu_indices(len(order), 1)
+    expo = {t: [int(round(100 * float(info.loc[t, k]))) if pd.notna(info.loc[t, k]) else None for k in FACTORS] for t in order}
+    beta = {t: round(float(info.loc[t, "beta"]), 2) for t in order}
+    return dict(order=order, corr=[int(round(100 * v)) for v in M[iu]], factors=list(FACTORS.values()), expo=expo, beta=beta,
+                window=[f"{d0.day} {d0:%B %Y}", f"{d1.day} {d1:%B %Y}"])
+
+
+def effective_bets(C: np.ndarray) -> float:
+    """Number of independent bets in an equal-weight selection: N² / Σ ρ_ij² (participation ratio of the correlation
+    matrix). N names that move alone → N; N copies of one exposure → 1."""
+    n = len(C)
+    return float(n * n / np.sum(np.asarray(C, float) ** 2)) if n else 0.0
+
+
 if __name__ == "__main__":
     import sys
     if "--freeze" in sys.argv:

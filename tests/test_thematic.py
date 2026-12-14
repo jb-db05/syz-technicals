@@ -47,3 +47,13 @@ def test_frozen_clusters_file_roundtrip(tmp_path):
     assert th.groupby("cid").single.first().sum() == 3                 # 12 clusters + 3 stand-alone themes
     assert st.ticker.is_unique and not set(st.ticker) & {d for v in dropped.values() for d in v}
     assert window[0] < window[1]
+
+
+def test_effective_bets():
+    """Independent names count fully, copies of one exposure count once, partial overlap in between."""
+    import numpy as np
+    from syztech.report.thematic import effective_bets
+    assert effective_bets(np.eye(4)) == 4
+    assert abs(effective_bets(np.ones((4, 4))) - 1) < 1e-9
+    C = np.array([[1, .8, 0], [.8, 1, 0], [0, 0, 1]])
+    assert 1.9 < effective_bets(C) < 2.2

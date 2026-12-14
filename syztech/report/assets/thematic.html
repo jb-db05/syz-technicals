@@ -223,8 +223,8 @@ dialog::backdrop { background: rgba(14,20,36,.72) }
 .par { font-size: 10.5px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; margin-left: 6px; white-space: nowrap }
 tr.sub td { background: var(--surface) } tr.sub td:first-child { padding-left: 26px } tr.cl2 td:first-child { font-weight: 800 }
 tr.cl2 .car { display: inline-block; width: 14px; color: var(--muted); transition: transform .15s } tr.cl2.open .car { transform: rotate(90deg) }
-#c-table, #s-table, #w-table, #l-table { font-size: 12.5px } #c-table th, #c-table td, #s-table th, #s-table td, #w-table th, #w-table td, #l-table th, #l-table td { padding-left: 5px; padding-right: 5px }
-#l-table td.nm { white-space: normal; min-width: 190px } #l-table td:nth-child(2) { min-width: 130px; max-width: 170px; font-size: 12px } #l-table .pill.sm { min-width: 84px; padding: 2px 5px }
+#c-table, #s-table, #w-table, #l-table, #l-cand { font-size: 12.5px } #c-table th, #c-table td, #s-table th, #s-table td, #w-table th, #w-table td, #l-table th, #l-table td, #l-cand th, #l-cand td { padding-left: 5px; padding-right: 5px }
+#l-table td.nm, #l-cand td.nm { white-space: normal; min-width: 190px } #l-table td:nth-child(2), #l-cand td:nth-child(2) { white-space: normal; min-width: 130px; max-width: 170px; font-size: 12px } #l-table .pill.sm, #l-cand .pill.sm { min-width: 84px; padding: 2px 5px }
 #c-table .bar3 { min-width: 60px } #c-table .brd small { white-space: normal; line-height: 1.2 }
 #p-table, #p-semi, #p-year { font-size: 12.5px } #p-table th, #p-table td, #p-semi th, #p-semi td, #p-year th, #p-year td { padding-left: 6px; padding-right: 6px } #p-table td:first-child, #p-semi td:first-child, #p-year td:first-child { white-space: normal; min-width: 200px } #p-semi th, #p-year th { white-space: normal; vertical-align: bottom }
 #a-table { font-size: 12.5px } #a-table th, #a-table td { padding-left: 5px; padding-right: 5px } #a-table td.nm { white-space: normal; min-width: 190px } #a-table .pill.sm { min-width: 84px; padding: 2px 5px }
@@ -237,6 +237,15 @@ tr.cl2 .car { display: inline-block; width: 14px; color: var(--muted); transitio
 button.flag { all: unset; cursor: pointer; font-size: 13px; line-height: 1; padding: 3px 3px; color: var(--line); border-radius: 6px; letter-spacing: -1px }
 button.flag:hover { color: var(--amber) } button.flag[aria-pressed="true"] { color: var(--orange) } button.flag:focus-visible { outline: 2px solid var(--orange) }
 .fl { white-space: nowrap } .lbfl { font-weight: 700 } .lbfl[aria-pressed="true"] { background: var(--orange) !important; border-color: var(--orange) !important; color: #fff }
+.dv { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr) minmax(0, 1.1fr); gap: 14px; margin-top: 18px }
+.dv h3 { font-size: 15px; font-weight: 800; margin: 26px 0 4px } .dvc { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0 }
+.dvc h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--orange) }
+.big { font-size: 34px; font-weight: 800; line-height: 1.1 } .dvc ul { margin: 0; padding-left: 18px; font-size: 13px } .dvc li { margin-bottom: 4px }
+.fb { display: grid; grid-template-columns: 118px minmax(0, 1fr) 40px; gap: 8px; align-items: center; font-size: 12.5px; padding: 2px 0 }
+.fb .tr { position: relative; height: 12px; background: var(--surface); border-radius: 4px } .fb .tr::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--muted) }
+.fb .tr i { position: absolute; top: 0; height: 100%; border-radius: 3px } .fb .tr b { position: absolute; top: -3px; width: 2px; height: 18px; background: var(--ink) }
+.fb.hot { font-weight: 800 } .fb .vv { text-align: right; font-variant-numeric: tabular-nums }
+@media (max-width: 900px) { .dv { grid-template-columns: minmax(0, 1fr) } }
 .msg { font-size: 13px; color: var(--muted) } #l-area { width: 100%; min-height: 90px; font: 12px monospace; margin-top: 8px }
 </style>
 <header class="mast">
@@ -270,6 +279,7 @@ button.flag:hover { color: var(--amber) } button.flag[aria-pressed="true"] { col
     <div class="controls"><span id="l-f"></span><button class="chip" id="l-copy" type="button">Copy Bloomberg tickers</button><button class="chip" id="l-clear" type="button">Clear</button><span class="msg" id="l-msg"></span></div>
     <div class="tw"><table id="l-table"></table></div>
     <textarea id="l-area" hidden aria-label="Tickers to copy"></textarea>
+    <div id="l-div"></div>
   </section>
   <section id="clusters">
     <div class="sh"><span class="k">Clusters</span><h2 id="c-title"></h2><p>Each cluster is read through an equal-weight composite of its themes. Click a cluster for its themes, a theme for its chart. Rank: momentum score, 100 = strongest.</p></div>
@@ -526,7 +536,51 @@ function drawL() {
   $("l-f").innerHTML = [[1, "All"], [2, "★★ or more"], [3, "★★★"]].map(([k, l]) => `<button class="chip" type="button" data-m="${k}" aria-pressed="${lMin === k}">${l}</button>`).join(" ");
   $("l-table").innerHTML = TH.replace("<th>Cluster</th>", "<th>Cluster / anchor</th>") + "<tbody>" + (myRows.map(r => trow(r, false).replace("</td>", `</td><td class="dim" style="white-space:normal">${esc(grpOf(r))}</td>`)).join("")
     || `<tr><td colspan="13" class="dim">${n ? "No name with this many stars." : "Click ★, ★★ or ★★★ at the right of a row to add it here."}</td></tr>`) + "</tbody>";
+  drawDiv();
   const a = document.querySelector('nav.sec a[href="#mylist"]'); if (a) a.textContent = `My short list${n ? " (" + n + ")" : ""}`;
+}
+/* diversification check: residual correlations (ACWI move removed) and factor exposures of the names shown */
+const DV = D.div, DI = {}; DV.order.forEach((t, i) => DI[t] = i);
+const NDV = DV.order.length, rho = (a, b) => { if (a === b) return 1; let i = DI[a], j = DI[b]; if (i == null || j == null) return null; if (i > j) [i, j] = [j, i];
+  return DV.corr[i * NDV - i * (i + 1) / 2 + (j - i - 1)] / 100; };
+const TAVG = DV.factors.map((_, k) => { const v = T.map(r => DV.expo[r.t] && DV.expo[r.t][k]).filter(x => x != null); return v.reduce((a, b) => a + b, 0) / v.length; });
+const BAVG = T.map(r => DV.beta[r.t]).filter(x => x != null).reduce((a, b, _, arr) => a + b / arr.length, 0);
+const TPAIR = (() => { const tt = T.filter(r => DI[r.t] != null); let sm = 0, k = 0; tt.forEach((a, i) => tt.slice(i + 1).forEach(b => { sm += rho(a.t, b.t); k++; })); return sm / k; })();
+const TILT = 20;                                       // a tilt is flagged at 0.20 of correlation from the average theme (about one standard deviation)
+function drawDiv() {
+  const sel = myRows.filter(r => DI[r.t] != null), n = sel.length;
+  if (n < 2) { $("l-div").innerHTML = n ? `<h3>Diversification check</h3><p class="note">Flag at least two names to compare what drives them.</p>` : ""; return; }
+  let s2 = 0, sp = 0; const pairs = [];
+  sel.forEach((a, i) => sel.forEach((b, j) => { const c = rho(a.t, b.t); s2 += c * c; if (j > i) { sp += c; pairs.push([a, b, c]); } }));
+  const neff = n * n / s2, avg = sp / pairs.length;
+  const close = pairs.filter(p => p[2] >= 0.5).sort((x, y) => y[2] - x[2]);
+  const grp = {}; sel.forEach(r => { const g = grpOf(r); grp[g] = (grp[g] || 0) + 1; });
+  const heavy = Object.entries(grp).filter(([g, k]) => k >= 3 || (n >= 4 && k / n > 0.4)).sort((a, b) => b[1] - a[1]);
+  const fav = DV.factors.map((f, k) => { const v = sel.map(r => DV.expo[r.t][k]).filter(x => x != null); return [f, v.reduce((a, b) => a + b, 0) / v.length, TAVG[k]]; });
+  const hot = fav.filter(([, m, t]) => Math.abs(m - t) >= TILT).sort((a, b) => Math.abs(b[1] - b[2]) - Math.abs(a[1] - a[2]));
+  const beta = sel.reduce((a, r) => a + DV.beta[r.t], 0) / n;
+  const nm = r => `<b>${esc(r.n)}</b> <span class="tk">${esc(r.t.replace(/ (Equity|Index|Curncy)$/, ""))}</span>`;
+  const bar = ([f, m, t]) => { const x = v => 50 + Math.max(-100, Math.min(100, v)) / 2, d = m - t, h = Math.abs(d) >= TILT;
+    return `<div class="fb ${h ? "hot" : ""}" title="Your list ${(m / 100).toFixed(2)} · average theme ${(t / 100).toFixed(2)}"><span>${esc(f)}</span><span class="tr"><i style="left:${Math.min(x(m), 50)}%;width:${Math.abs(x(m) - 50)}%;background:${h ? "var(--orange)" : "var(--blueb)"}"></i><b style="left:calc(${x(t)}% - 1px)"></b></span><span class="vv">${(m >= 0 ? "+" : MINUS) + Math.abs(m / 100).toFixed(2)}</span></div>`; };
+  // themes that would add the least overlap: Bullish or Neutral+, rising 200-day, Outperform, not flagged, outside the clusters already held
+  const held = new Set(sel.map(r => r.cid).filter(Boolean));
+  const cand = T.filter(r => !FL.has(r.t) && DI[r.t] != null && (r.v === "Bullish" || r.v === "Neutral+") && r.s200 === "rising" && r.rs === "Outperform" && !held.has(r.cid))
+    .map(r => [r, Math.max(...sel.map(x => rho(r.t, x.t)))]).filter(([, m]) => m < 0.3).sort((a, b) => (b[0].mom ?? -9) - (a[0].mom ?? -9))
+    .reduce((acc, c) => { if (acc.length < 5 && acc.every(([x]) => x.cid !== c[0].cid && rho(x.t, c[0].t) < 0.3)) acc.push(c); return acc; }, []);   // one per cluster, low overlap among themselves too
+  $("l-div").innerHTML = `<h3>Diversification check – the ${n} names shown</h3>
+  <p class="note" style="margin-top:0">What the names have in common once the MSCI ACWI move is removed: weekly returns in USD, ${DV.window[0]} to ${DV.window[1]}. A portfolio-construction aid; it does not enter any verdict.</p>
+  <div class="dv">
+    <div class="dvc"><h4>Independent bets</h4><div class="big">${neff.toFixed(1)}<span style="font-size:16px;color:var(--muted)"> of ${n}</span></div>
+      <p class="note" style="margin-top:4px">${n} equal-weight names behave like ${neff.toFixed(1)} independent ones (N² ÷ Σ ρ², on the correlations below). ${neff / n >= 0.75 ? "Little overlap." : neff / n >= 0.5 ? "Some overlap." : "Large overlap – several names carry the same exposure."}</p>
+      <ul><li>Average correlation between two names: ${(avg >= 0 ? "+" : MINUS) + Math.abs(avg).toFixed(2)} (average pair of themes ${(TPAIR >= 0 ? "+" : MINUS) + Math.abs(TPAIR).toFixed(2)})</li><li>Market beta: ${beta.toFixed(2)} (average theme ${BAVG.toFixed(2)})</li>
+      <li>${heavy.length ? "Concentrated: " + heavy.map(([g, k]) => `${esc(g)} ${k} of ${n}`).join("; ") : `Spread over ${Object.keys(grp).length} clusters / anchor types`}</li></ul></div>
+    <div class="dvc"><h4>Same exposure – pairs above 0.50</h4>${close.length ? `<ul>${close.slice(0, 8).map(([a, b, c]) => `<li>${nm(a)} · ${nm(b)}: <b>${c.toFixed(2)}</b>${c >= 0.7 ? " – near substitutes" : ""}</li>`).join("")}</ul>${close.length > 8 ? `<p class="note">and ${close.length - 8} more pairs</p>` : ""}` : `<p class="note" style="margin:0">No pair above 0.50 (about the top 5% of all pairs).</p>`}</div>
+    <div class="dvc"><h4>Factor tilts – your list vs the average theme</h4>${fav.map(bar).join("")}
+      <p class="note">Bar: average correlation of the names' residual returns with the factor move; black mark: the average theme. Orange: tilt of 0.20 or more.${hot.length ? " Tilts: " + hot.map(([f, m, t]) => `${esc(f)} ${m > t ? "+" : MINUS}${Math.abs((m - t) / 100).toFixed(2)}`).join(", ") + "." : " No tilt."}</p></div>
+  </div>
+  ${cand.length ? `<h3>Lowest overlap with your list</h3><p class="note" style="margin-top:0">Themes with a rising 200-day, Outperform and a Bullish or Neutral + verdict, outside the clusters you hold, with a correlation below 0.30 to every name shown and to each other; one per cluster, highest momentum score first.</p>
+  <div class="tw"><table class="cand" id="l-cand">${TH.replace("<th>Cluster</th>", "<th>Cluster</th>")}<tbody>${cand.map(([r]) => trow(r)).join("")}</tbody></table></div>` : ""}`;
+  const ct = $("l-cand"); if (ct) ct.onclick = e => { if (flagClick(e)) return; const tr = e.target.closest("tr.click"); if (tr) openOne(tr.dataset.t, cand.map(c => c[0])); };
 }
 $("l-f").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; lMin = +b.dataset.m; try { localStorage.setItem("syz-thematic-lmin", String(lMin)); } catch (e) {} drawL(); };
 $("l-table").onclick = e => { if (flagClick(e)) return; const tr = e.target.closest("tr.click"); if (tr) openOne(tr.dataset.t, myRows); };
