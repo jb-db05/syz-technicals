@@ -1,0 +1,330 @@
+ticker,name,asset_class,group
+MXWD Index,MSCI ACWI – benchmark,index,Factors
+SPX Index,S&P 500,index,Factors
+NDX Index,Nasdaq 100,index,Factors
+RTY Index,Russell 2000 (size),index,Factors
+SGX Index,S&P 500 Growth (style),index,Factors
+SVX Index,S&P 500 Value (style),index,Factors
+SOX Index,Philadelphia Semiconductor,index,Factors
+USGG10YR Index,US 10-year yield (rate sensitivity),rate,Factors
+USGG2YR Index,US 2-year yield,rate,Factors
+DXY Curncy,US dollar index,fx,Factors
+CO1 Comdty,"Brent, front month",commodity,Factors
+HG1 Comdty,"Copper, front month",commodity,Factors
+VIX Index,VIX (risk appetite),index,Factors
+LF98OAS Index,US high-yield spread (ticker to confirm),rate,Factors
+BOAT US Equity,BOAT US Equity,equity,Themes
+KRE US Equity,KRE US Equity,equity,Themes
+EMXC US Equity,EMXC US Equity,equity,Themes
+EEM US Equity,EEM US Equity,equity,Themes
+BION SW Equity,BION SW Equity,equity,Themes
+IBB US Equity,IBB US Equity,equity,Themes
+GRID US Equity,GRID US Equity,equity,Themes
+XXSC GY Equity,XXSC GY Equity,equity,Themes
+XSW US Equity,XSW US Equity,equity,Themes
+XLP US Equity,XLP US Equity,equity,Themes
+XLG US Equity,XLG US Equity,equity,Themes
+XDWH LN Equity,XDWH LN Equity,equity,Themes
+XDWF LN Equity,XDWF LN Equity,equity,Themes
+XDN0 GY Equity,XDN0 GY Equity,equity,Themes
+XDEW LN Equity,XDEW LN Equity,equity,Themes
+XDAT US Equity,XDAT US Equity,equity,Themes
+XBTUSD BGN Curncy,XBTUSD BGN Curncy,crypto,Themes
+XBI US Equity,XBI US Equity,equity,Themes
+XAIX GY Equity,XAIX GY Equity,equity,Themes
+WXAG LN Equity,WXAG LN Equity,equity,Themes
+WTAI LN Equity,WTAI LN Equity,equity,Themes
+WMAT LN Equity,WMAT LN Equity,equity,Themes
+WCOG LN Equity,WCOG LN Equity,equity,Themes
+WCOA LN Equity,WCOA LN Equity,equity,Themes
+WCLD LN Equity,WCLD LN Equity,equity,Themes
+VHYD LN Equity,VHYD LN Equity,equity,Themes
+VGWD GY Equity,VGWD GY Equity,equity,Themes
+VEGI US Equity,VEGI US Equity,equity,Themes
+UDVD LN Equity,UDVD LN Equity,equity,Themes
+TRAN Index,TRAN Index,index,Themes
+SXXPIEX GY Equity,SXXPIEX GY Equity,equity,Themes
+SXTPEX GY Equity,SXTPEX GY Equity,equity,Themes
+SXTP Index,SXTP Index,index,Themes
+SXPPEX GY Equity,SXPPEX GY Equity,equity,Themes
+SXMP Index,SXMP Index,index,Themes
+SXLK LN Equity,SXLK LN Equity,equity,Themes
+SXKPEX GY Equity,SXKPEX GY Equity,equity,Themes
+SXIPEX GY Equity,SXIPEX GY Equity,equity,Themes
+SXIP Index,SXIP Index,index,Themes
+SXFP Index,SXFP Index,index,Themes
+SXEPEX GY Equity,SXEPEX GY Equity,equity,Themes
+SX8PEX GY Equity,SX8PEX GY Equity,equity,Themes
+SX8P Index,SX8P Index,index,Themes
+SX7PEX GY Equity,SX7PEX GY Equity,equity,Themes
+SX7EEX GY Equity,SX7EEX GY Equity,equity,Themes
+SX6P Index,SX6P Index,index,Themes
+SX4P Index,SX4P Index,index,Themes
+SX3PEX GY Equity,SX3PEX GY Equity,equity,Themes
+SUWS LN Equity,SUWS LN Equity,equity,Themes
+SUAS LN Equity,SUAS LN Equity,equity,Themes
+SPYW GY Equity,SPYW GY Equity,equity,Themes
+SPMV LN Equity,SPMV LN Equity,equity,Themes
+SNSR US Equity,SNSR US Equity,equity,Themes
+SNPE US Equity,SNPE US Equity,equity,Themes
+SMMCHA SW Equity,SMMCHA SW Equity,equity,Themes
+SMICHA SW Equity,SMICHA SW Equity,equity,Themes
+SKYY US Equity,SKYY US Equity,equity,Themes
+SJPD NA Equity,SJPD NA Equity,equity,Themes
+SHLD LN Equity,SHLD LN Equity,equity,Themes
+SDVY LN Equity,SDVY LN Equity,equity,Themes
+S600FOP Index,S600FOP Index,index,Themes
+S600ENP Index,S600ENP Index,index,Themes
+S5TRAN Index,S5TRAN Index,index,Themes
+S5TECH Index,S5TECH Index,index,Themes
+S5REAL Index,S5REAL Index,index,Themes
+S5PHRM Index,S5PHRM Index,index,Themes
+S5INSU Index,S5INSU Index,index,Themes
+S5HOUS Index,S5HOUS Index,index,Themes
+S5FDSR Index,S5FDSR Index,index,Themes
+ROKT US Equity,ROKT US Equity,equity,Themes
+ROBO US Equity,ROBO US Equity,equity,Themes
+R2US LN Equity,R2US LN Equity,equity,Themes
+PXJ US Equity,PXJ US Equity,equity,Themes
+PRNT US Equity,PRNT US Equity,equity,Themes
+PEJ US Equity,PEJ US Equity,equity,Themes
+NANR US Equity,NANR US Equity,equity,Themes
+NAFTRAC MM Equity,NAFTRAC MM Equity,equity,Themes
+MVOL LN Equity,MVOL LN Equity,equity,Themes
+MVEU LN Equity,MVEU LN Equity,equity,Themes
+LYXIB SM Equity,LYXIB SM Equity,equity,Themes
+LOCK LN Equity,LOCK LN Equity,equity,Themes
+LEGR US Equity,LEGR US Equity,equity,Themes
+JREZ LN Equity,JREZ LN Equity,equity,Themes
+IWVL LN Equity,IWVL LN Equity,equity,Themes
+IWDA LN Equity,IWDA LN Equity,equity,Themes
+IUQA LN Equity,IUQA LN Equity,equity,Themes
+IUMS LN Equity,IUMS LN Equity,equity,Themes
+IUKD LN Equity,IUKD LN Equity,equity,Themes
+IUIT LN Equity,IUIT LN Equity,equity,Themes
+IUFS LN Equity,IUFS LN Equity,equity,Themes
+IUES LN Equity,IUES LN Equity,equity,Themes
+IUCS LN Equity,IUCS LN Equity,equity,Themes
+ITAMID IM Equity,ITAMID IM Equity,equity,Themes
+ISFD LN Equity,ISFD LN Equity,equity,Themes
+ISF LN Equity,ISF LN Equity,equity,Themes
+IMAE NA Equity,IMAE NA Equity,equity,Themes
+IKOR SW Equity,IKOR SW Equity,equity,Themes
+IJPA LN Equity,IJPA LN Equity,equity,Themes
+IGF US Equity,IGF US Equity,equity,Themes
+IGE US Equity,IGE US Equity,equity,Themes
+IFRA US Equity,IFRA US Equity,equity,Themes
+IEVL LN Equity,IEVL LN Equity,equity,Themes
+IEUX NA Equity,IEUX NA Equity,equity,Themes
+IEQU IM Equity,IEQU IM Equity,equity,Themes
+IDUP LN Equity,IDUP LN Equity,equity,Themes
+IDNA US Equity,IDNA US Equity,equity,Themes
+HEAL LN Equity,HEAL LN Equity,equity,Themes
+HACK US Equity,HACK US Equity,equity,Themes
+GSG US Equity,GSG US Equity,equity,Themes
+GOAI FP Equity,GOAI FP Equity,equity,Themes
+GNR US Equity,GNR US Equity,equity,Themes
+GNOM US Equity,GNOM US Equity,equity,Themes
+FTAG US Equity,FTAG US Equity,equity,Themes
+FDN US Equity,FDN US Equity,equity,Themes
+EUSRI FP Equity,EUSRI FP Equity,equity,Themes
+EUN2 GY Equity,EUN2 GY Equity,equity,Themes
+EUMD LN Equity,EUMD LN Equity,equity,Themes
+ESIF GY Equity,ESIF GY Equity,equity,Themes
+ESGU US Equity,ESGU US Equity,equity,Themes
+EQQQ SW Equity,EQQQ SW Equity,equity,Themes
+EMMV LN Equity,EMMV LN Equity,equity,Themes
+EIMI LN Equity,EIMI LN Equity,equity,Themes
+ECAR LN Equity,ECAR LN Equity,equity,Themes
+DXJ LN Equity,DXJ LN Equity,equity,Themes
+DJSC IM Equity,DJSC IM Equity,equity,Themes
+CUKS LN Equity,CUKS LN Equity,equity,Themes
+CSSLI SW Equity,CSSLI SW Equity,equity,Themes
+CSPX LN Equity,CSPX LN Equity,equity,Themes
+CSD US Equity,CSD US Equity,equity,Themes
+CPXJ LN Equity,CPXJ LN Equity,equity,Themes
+COPA LN Equity,COPA LN Equity,equity,Themes
+CMOD LN Equity,CMOD LN Equity,equity,Themes
+CMEX NA Equity,CMEX NA Equity,equity,Themes
+CLOU US Equity,CLOU US Equity,equity,Themes
+CITY NA Equity,CITY NA Equity,equity,Themes
+CIND LN Equity,CIND LN Equity,equity,Themes
+CIBR US Equity,CIBR US Equity,equity,Themes
+CIBR LN Equity,CIBR LN Equity,equity,Themes
+CHSPI SW Equity,CHSPI SW Equity,equity,Themes
+CHDVD SW Equity,CHDVD SW Equity,equity,Themes
+CEMA LN Equity,CEMA LN Equity,equity,Themes
+CCAU LN Equity,CCAU LN Equity,equity,Themes
+BUG US Equity,BUG US Equity,equity,Themes
+BTEC LN Equity,BTEC LN Equity,equity,Themes
+ASDV LN Equity,ASDV LN Equity,equity,Themes
+AIQ US Equity,AIQ US Equity,equity,Themes
+AIGA LN Equity,AIGA LN Equity,equity,Themes
+AIAI LN Equity,AIAI LN Equity,equity,Themes
+AGNG US Equity,AGNG US Equity,equity,Themes
+4BRZ GY Equity,4BRZ GY Equity,equity,Themes
+XDW0 LN Equity,XDW0 LN Equity,equity,Themes
+S5FDBT Index,S5FDBT Index,index,Themes
+S5ENRSX Index,S5ENRSX Index,index,Themes
+S5DIVF Index,S5DIVF Index,index,Themes
+INFR SW Equity,INFR SW Equity,equity,Themes
+SPY4 LN Equity,SPY4 LN Equity,equity,Themes
+SEMI NA Equity,SEMI NA Equity,equity,Themes
+SD3EEX GY Equity,SD3EEX GY Equity,equity,Themes
+S5SFTW Index,S5SFTW Index,index,Themes
+RBOT LN Equity,RBOT LN Equity,equity,Themes
+MLPA US Equity,MLPA US Equity,equity,Themes
+IWQU LN Equity,IWQU LN Equity,equity,Themes
+IUHC LN Equity,IUHC LN Equity,equity,Themes
+IPO US Equity,IPO US Equity,equity,Themes
+IDGT US Equity,IDGT US Equity,equity,Themes
+IDEM LN Equity,IDEM LN Equity,equity,Themes
+IAUS LN Equity,IAUS LN Equity,equity,Themes
+EXCH NA Equity,EXCH NA Equity,equity,Themes
+EUNY GY Equity,EUNY GY Equity,equity,Themes
+DTCR US Equity,DTCR US Equity,equity,Themes
+CSSMIM SW Equity,CSSMIM SW Equity,equity,Themes
+CSEMU SW Equity,CSEMU SW Equity,equity,Themes
+BOVA11 BZ Equity,BOVA11 BZ Equity,equity,Themes
+AIGI LN Equity,AIGI LN Equity,equity,Themes
+AGED LN Equity,AGED LN Equity,equity,Themes
+WATL LN Equity,WATL LN Equity,equity,Themes
+PHO US Equity,PHO US Equity,equity,Themes
+KBE US Equity,KBE US Equity,equity,Themes
+XDAX GY Equity,XDAX GY Equity,equity,Themes
+SXRP Index,SXRP Index,index,Themes
+SXNPEX GY Equity,SXNPEX GY Equity,equity,Themes
+SXLU LN Equity,SXLU LN Equity,equity,Themes
+SXLI LN Equity,SXLI LN Equity,equity,Themes
+SXKP Index,SXKP Index,index,Themes
+SXDPEX GY Equity,SXDPEX GY Equity,equity,Themes
+SXDP Index,SXDP Index,index,Themes
+SX7P Index,SX7P Index,index,Themes
+S600PDP Index,S600PDP Index,index,Themes
+S5UTILX Index,S5UTILX Index,index,Themes
+S5SSEQX Index,S5SSEQX Index,index,Themes
+S5RETL Index,S5RETL Index,index,Themes
+S5MATRX Index,S5MATRX Index,index,Themes
+S5HCES Index,S5HCES Index,index,Themes
+S5COMS Index,S5COMS Index,index,Themes
+S5BANKX Index,S5BANKX Index,index,Themes
+NATO LN Equity,NATO LN Equity,equity,Themes
+MNA US Equity,MNA US Equity,equity,Themes
+IUUS LN Equity,IUUS LN Equity,equity,Themes
+EVX US Equity,EVX US Equity,equity,Themes
+DLTM LN Equity,DLTM LN Equity,equity,Themes
+DAXEX GY Equity,DAXEX GY Equity,equity,Themes
+CAC FP Equity,CAC FP Equity,equity,Themes
+ARKK US Equity,ARKK US Equity,equity,Themes
+ALUM LN Equity,ALUM LN Equity,equity,Themes
+FAN US Equity,FAN US Equity,equity,Themes
+BNKS LN Equity,BNKS LN Equity,equity,Themes
+MVSPCTR Index,MVSPCTR Index,index,Themes
+MCHI US Equity,MCHI US Equity,equity,Themes
+COPX US Equity,COPX US Equity,equity,Themes
+GDXJ US Equity,GDXJ US Equity,equity,Themes
+BOTZ US Equity,BOTZ US Equity,equity,Themes
+DFNS LN Equity,DFNS LN Equity,equity,Themes
+INRG LN Equity,INRG LN Equity,equity,Themes
+ZGLDUS SW Equity,ZGLDUS SW Equity,equity,Themes
+ZGLDGB SW Equity,ZGLDGB SW Equity,equity,Themes
+ZGLDEU SW Equity,ZGLDEU SW Equity,equity,Themes
+ZGLD SW Equity,ZGLD SW Equity,equity,Themes
+YCA LN Equity,YCA LN Equity,equity,Themes
+XME US Equity,XME US Equity,equity,Themes
+XLU US Equity,XLU US Equity,equity,Themes
+XAU Index,XAU Index,index,Themes
+XAU BGN Curncy,XAU BGN Curncy,commodity,Themes
+XAR US Equity,XAR US Equity,equity,Themes
+WEED US Equity,WEED US Equity,equity,Themes
+VOLT LN Equity,VOLT LN Equity,equity,Themes
+U-U CN Equity,U-U CN Equity,equity,Themes
+URNU LN Equity,URNU LN Equity,equity,Themes
+URNM US Equity,URNM US Equity,equity,Themes
+URA US Equity,URA US Equity,equity,Themes
+TAN US Equity,TAN US Equity,equity,Themes
+SXPP Index,SXPP Index,index,Themes
+SXOP Index,SXOP Index,index,Themes
+SXNP Index,SXNP Index,index,Themes
+SXAP Index,SXAP Index,index,Themes
+SX86P Index,SX86P Index,index,Themes
+SOCL US Equity,SOCL US Equity,equity,Themes
+SLV US Equity,SLV US Equity,equity,Themes
+SGDM US Equity,SGDM US Equity,equity,Themes
+SGBS LN Equity,SGBS LN Equity,equity,Themes
+S600CPP Index,S600CPP Index,index,Themes
+PSP US Equity,PSP US Equity,equity,Themes
+PPLT US Equity,PPLT US Equity,equity,Themes
+PKB US Equity,PKB US Equity,equity,Themes
+PHPT LN Equity,PHPT LN Equity,equity,Themes
+PHPD LN Equity,PHPD LN Equity,equity,Themes
+PAWZ US Equity,PAWZ US Equity,equity,Themes
+OGIG US Equity,OGIG US Equity,equity,Themes
+NDIA LN Equity,NDIA LN Equity,equity,Themes
+MILN US Equity,MILN US Equity,equity,Themes
+MDAXEX GY Equity,MDAXEX GY Equity,equity,Themes
+LIT US Equity,LIT US Equity,equity,Themes
+KWEB US Equity,KWEB US Equity,equity,Themes
+JEDI LN Equity,JEDI LN Equity,equity,Themes
+IUCD LN Equity,IUCD LN Equity,equity,Themes
+ITA US Equity,ITA US Equity,equity,Themes
+ISLN LN Equity,ISLN LN Equity,equity,Themes
+IPRP NA Equity,IPRP NA Equity,equity,Themes
+IPAY US Equity,IPAY US Equity,equity,Themes
+INRG SW Equity,INRG SW Equity,equity,Themes
+IKSA LN Equity,IKSA LN Equity,equity,Themes
+IGLN LN Equity,IGLN LN Equity,equity,Themes
+ICLN US Equity,ICLN US Equity,equity,Themes
+ICHN NA Equity,ICHN NA Equity,equity,Themes
+IBIT US Equity,IBIT US Equity,equity,Themes
+HYDR US Equity,HYDR US Equity,equity,Themes
+HUI Index,HUI Index,index,Themes
+HOGS LN Equity,HOGS LN Equity,equity,Themes
+HODLX SW Equity,HODLX SW Equity,equity,Themes
+HODL SW Equity,HODL SW Equity,equity,Themes
+HERO US Equity,HERO US Equity,equity,Themes
+GLD US Equity,GLD US Equity,equity,Themes
+GDX US Equity,GDX US Equity,equity,Themes
+GDX LN Equity,GDX LN Equity,equity,Themes
+FIW US Equity,FIW US Equity,equity,Themes
+FINX US Equity,FINX US Equity,equity,Themes
+FBTC US Equity,FBTC US Equity,equity,Themes
+ETHC SW Equity,ETHC SW Equity,equity,Themes
+ESPO US Equity,ESPO US Equity,equity,Themes
+EMIF US Equity,EMIF US Equity,equity,Themes
+EBIZ US Equity,EBIZ US Equity,equity,Themes
+DRIV US Equity,DRIV US Equity,equity,Themes
+CTEC NA Equity,CTEC NA Equity,equity,Themes
+CQQQ US Equity,CQQQ US Equity,equity,Themes
+COPX LN Equity,COPX LN Equity,equity,Themes
+CNYA LN Equity,CNYA LN Equity,equity,Themes
+BUYZ US Equity,BUYZ US Equity,equity,Themes
+BOLDUSD SW Equity,BOLDUSD SW Equity,equity,Themes
+BKCH US Equity,BKCH US Equity,equity,Themes
+BKCH LN Equity,BKCH LN Equity,equity,Themes
+BETZ US Equity,BETZ US Equity,equity,Themes
+AWAY US Equity,AWAY US Equity,equity,Themes
+ASOL SW Equity,ASOL SW Equity,equity,Themes
+ARKX US Equity,ARKX US Equity,equity,Themes
+AETH SW Equity,AETH SW Equity,equity,Themes
+3067 HK Equity,3067 HK Equity,equity,Themes
+S5CODU Index,S5CODU Index,index,Themes
+IAUP LN Equity,IAUP LN Equity,equity,Themes
+RARE LN Equity,RARE LN Equity,equity,Themes
+SOXX US Equity,SOXX US Equity,equity,Themes
+S5TELSX Index,S5TELSX Index,index,Themes
+S5MEDA Index,S5MEDA Index,index,Themes
+S5HOTR Index,S5HOTR Index,index,Themes
+S5CPGS Index,S5CPGS Index,index,Themes
+S5AUCO Index,S5AUCO Index,index,Themes
+REMX US Equity,REMX US Equity,equity,Themes
+PALL US Equity,PALL US Equity,equity,Themes
+IUCM LN Equity,IUCM LN Equity,equity,Themes
+IH2O SW Equity,IH2O SW Equity,equity,Themes
+IDWP LN Equity,IDWP LN Equity,equity,Themes
+IB1T GY Equity,IB1T GY Equity,equity,Themes
+GDXJ LN Equity,GDXJ LN Equity,equity,Themes
+CHIQ US Equity,CHIQ US Equity,equity,Themes
+CBTC SW Equity,CBTC SW Equity,equity,Themes
+AQWA US Equity,AQWA US Equity,equity,Themes
+ABTC SW Equity,ABTC SW Equity,equity,Themes
