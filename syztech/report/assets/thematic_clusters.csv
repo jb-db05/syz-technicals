@@ -1,0 +1,247 @@
+ticker,name,type,cid,cluster,single,sub,beta,dups,window_start,window_end
+BOAT US Equity,Sonicshares Global Shipping,Theme,1,"Natural resources, energy & agriculture",False,,0.8906558777446304,,2023-11-24,2026-11-20
+WXAG LN Equity,Wt Enhanced Comm Xag Usd Acc,Commodity,0,Commodity,False,,0.44915234067759974,,2023-11-24,2026-11-20
+CMOD LN Equity,Invesco Bloomberg Commodity,Commodity,0,Commodity,False,,0.2346377537838558,WCOG LN Equity;WCOA LN Equity,2023-11-24,2026-11-20
+GSG US Equity,Ishares S&P Gsci Commodity I,Commodity,0,Commodity,False,,0.04959731790902532,,2023-11-24,2026-11-20
+SXEPEX GY Equity,Ishr Europe600 Oil & Gas De,Sector,0,Sector,False,,0.4664982846755613,S600ENP Index,2023-11-24,2026-11-20
+PXJ US Equity,Invesco Oil & Gas Services E,Theme,1,"Natural resources, energy & agriculture",False,Energy & broad commodities,1.1544686498873256,,2023-11-24,2026-11-20
+IUES LN Equity,Ishares S&P 500 Energy,Sector,0,Sector,False,,0.2976944735508285,XDW0 LN Equity;S5ENRSX Index,2023-11-24,2026-11-20
+IGE US Equity,Ishares North American Natur,Theme,1,"Natural resources, energy & agriculture",False,Energy & broad commodities,0.7475226071520062,,2023-11-24,2026-11-20
+MLPA US Equity,Global X Mlp Etf,Theme,1,"Natural resources, energy & agriculture",False,Energy & broad commodities,0.3483579914742675,,2023-11-24,2026-11-20
+NANR US Equity,Sta Str Sp S&P Nor An Res-Ui,Theme,1,"Natural resources, energy & agriculture",False,Energy & broad commodities,0.8978198782596887,,2023-11-24,2026-11-20
+GNR US Equity,State Street Spdr S&P Global,Theme,1,"Natural resources, energy & agriculture",False,Energy & broad commodities,0.8257552399166728,,2023-11-24,2026-11-20
+HOGS LN Equity,Wt Lean Hogs,Commodity,0,Commodity,False,,0.40608790208583934,,2023-11-24,2026-11-20
+AIGA LN Equity,Wt Agriculture,Commodity,0,Commodity,False,,0.2438927291782249,,2023-11-24,2026-11-20
+KBE US Equity,Ss Spdr S&P Bank Etf,Sector,0,Sector,False,,0.918465594928836,KRE US Equity,2023-11-24,2026-11-20
+BNKS LN Equity,Ishares S&P Us Banks Ucits,Sector,0,Sector,False,,0.9775029513818819,,2023-11-24,2026-11-20
+S5BANKX Index,S&P 500 Banks Index,Sector,0,Sector,False,,1.0789813890484667,,2023-11-24,2026-11-20
+XDWF LN Equity,X Msci World Financials,Sector,0,Sector,False,,0.832212378340412,,2023-11-24,2026-11-20
+IUFS LN Equity,Ishares S&P 500 Financials,Sector,0,Sector,False,,0.7233900503658421,,2023-11-24,2026-11-20
+S5DIVF Index,S&P 500 Div Financial Ix,Sector,0,Sector,False,,0.8363079659656191,,2023-11-24,2026-11-20
+XDEW LN Equity,X S&P 500 Ew 1C,Market / country / size,0,Market / country / size,False,,0.7241871871942583,,2023-11-24,2026-11-20
+UDVD LN Equity,Ss Sp Us Dvd Ars Uct Etf-Uud,Style / factor,0,Style / factor,False,,0.4123509988346016,,2023-11-24,2026-11-20
+SDVY LN Equity,Ft Smid Ris Div Ac Ucits Etf,Style / factor,0,Style / factor,False,,0.8093151897338975,,2023-11-24,2026-11-20
+SPY4 LN Equity,Ss Spdr S&P 400 Us Mid Cap U,Market / country / size,0,Market / country / size,False,,0.9138649830677422,,2023-11-24,2026-11-20
+R2US LN Equity,Ss Spdr Russell 2000 Us Smal,Market / country / size,0,Market / country / size,False,,1.0887720728753856,,2023-11-24,2026-11-20
+AGED LN Equity,Ishares Ageing Population,Theme,3,"Biotech, genomics & ageing",False,"US banks, financials & mid / small caps",0.8124505339440775,,2023-11-24,2026-11-20
+CIND LN Equity,Ishares Dow Jones Indus Avrg,Market / country / size,0,Market / country / size,False,,0.7532138261601193,,2023-11-24,2026-11-20
+TRAN Index,Dow Jones Trans. Avg,Sector,0,Sector,False,,0.9835576131579772,,2023-11-24,2026-11-20
+S5TRAN Index,S&P 500 Transptn Index,Sector,0,Sector,False,,0.9815200290574028,,2023-11-24,2026-11-20
+IFRA US Equity,Ishares Us Infrastructure,Theme,2,"Infrastructure, water & environment",False,US industrials & infrastructure build-out,0.7843082471885211,,2023-11-24,2026-11-20
+PKB US Equity,Invesco Building & Construct,Theme,2,"Infrastructure, water & environment",False,US industrials & infrastructure build-out,1.2346355357510663,,2023-11-24,2026-11-20
+SXLI LN Equity,Ss Sp Us Ind Sel Sect Ucits,Sector,0,Sector,False,,0.8767461488475723,,2023-11-24,2026-11-20
+S5CPGS Index,S&P 500 Capital Gds Idx,Sector,0,Sector,False,,1.0882057112401307,,2023-11-24,2026-11-20
+CSD US Equity,Invesco S&P Spin-Off Etf,Theme,2,"Infrastructure, water & environment",False,US industrials & infrastructure build-out,1.2379671669215822,,2023-11-24,2026-11-20
+WMAT LN Equity,Ss Spdr Msci World Materials,Sector,0,Sector,False,,0.9973524565602505,,2023-11-24,2026-11-20
+IUMS LN Equity,Ish S&P500 Materials,Sector,0,Sector,False,,0.7675765011393645,,2023-11-24,2026-11-20
+S5MATRX Index,S&P 500 Materials Index,Sector,0,Sector,False,,0.8794149377107718,,2023-11-24,2026-11-20
+VEGI US Equity,Ishares Msci Agriculture Pro,Theme,1,"Natural resources, energy & agriculture",False,"Materials, water & agriculture",0.5828544701595298,,2023-11-24,2026-11-20
+FTAG US Equity,First Trust Indxx Global Agr,Theme,1,"Natural resources, energy & agriculture",False,"Materials, water & agriculture",0.6861874913673622,,2023-11-24,2026-11-20
+WATL LN Equity,Amdi Msci Water Ucits Dr-Acc,Theme,2,"Infrastructure, water & environment",False,"Materials, water & agriculture",0.5971344856805397,,2023-11-24,2026-11-20
+IH2O SW Equity,Ishares Global Water,Theme,2,"Infrastructure, water & environment",False,"Materials, water & agriculture",0.5435433797524966,,2023-11-24,2026-11-20
+AQWA US Equity,Global X Clean Water Etf,Theme,2,"Infrastructure, water & environment",False,"Materials, water & agriculture",0.6443649558810463,,2023-11-24,2026-11-20
+FIW US Equity,First Trust Water Etf,Theme,2,"Infrastructure, water & environment",False,"Materials, water & agriculture",0.7420552118627984,PHO US Equity,2023-11-24,2026-11-20
+EVX US Equity,Vaneck Environmental Service,Theme,2,"Infrastructure, water & environment",False,"Materials, water & agriculture",0.6647263343744731,,2023-11-24,2026-11-20
+PAWZ US Equity,Proshares Pet Care Etf,Theme,10,"Digital consumer, fintech & travel",False,,0.7640847728955574,,2023-11-24,2026-11-20
+S5CODU Index,S&P 500 Con Dur&Ap Index,Sector,0,Sector,False,,0.9405885720952093,,2023-11-24,2026-11-20
+XLP US Equity,Ss Consumer Staples Sel Sect,Sector,0,Sector,False,,0.30501743221660055,,2023-11-24,2026-11-20
+IUCS LN Equity,Ish S&P500 Consumer Staples,Sector,0,Sector,False,,0.17080651928045243,,2023-11-24,2026-11-20
+S5FDBT Index,S&P 500 Fd Bev & Tob Idx,Sector,0,Sector,False,,0.19958397214938947,,2023-11-24,2026-11-20
+S5HOUS Index,S&P 500 Hh & Pr Pdts Idx,Sector,0,Sector,False,,0.29693854820205146,,2023-11-24,2026-11-20
+S5FDSR Index,S&P 500 Food/Stpl Retail,Sector,0,Sector,False,,0.4351925196989503,,2023-11-24,2026-11-20
+SPMV LN Equity,Ishares Edge S&P500 Min Vol,Style / factor,0,Style / factor,False,,0.645696411268552,,2023-11-24,2026-11-20
+MVOL LN Equity,Ish Edg Msci Wld Mnvl Usd A,Style / factor,0,Style / factor,False,,0.3756719442148907,,2023-11-24,2026-11-20
+S5INSU Index,S&P 500 Insurance Index,Sector,0,Sector,False,,0.3750761408056868,,2023-11-24,2026-11-20
+S5COMS Index,S&P 500 Comm & Prof Serv,Sector,0,Sector,False,,0.4793967579869164,,2023-11-24,2026-11-20
+S5HCES Index,S&P 500 Hc Equip&Svc Idx,Sector,0,Sector,False,,0.53246336760896,,2023-11-24,2026-11-20
+SX6P Index,STXE 600 Utilities EUR,Sector,0,Sector,False,,0.24003131452290116,,2023-11-24,2026-11-20
+IPRP NA Equity,Ishares Europe Prprty Yield,Sector,0,Sector,False,,0.5520998181558087,SX86P Index,2023-11-24,2026-11-20
+S5REAL Index,S&P 500 Equity Real Est,Sector,0,Sector,False,,0.5632472865521372,,2023-11-24,2026-11-20
+IDUP LN Equity,Ishares Us Property Yield,Sector,0,Sector,False,,0.4744935776480277,,2023-11-24,2026-11-20
+IDWP LN Equity,Ishares Dvl Mkt Property Yld,Sector,0,Sector,False,,0.4713407440076587,,2023-11-24,2026-11-20
+IGF US Equity,Ishares Global Infrastructur,Theme,2,"Infrastructure, water & environment",False,"Utilities, real estate & infrastructure",0.4735140915362452,,2023-11-24,2026-11-20
+IUUS LN Equity,Ish S&P500 Ut Sec Ucit Etf,Sector,0,Sector,False,,0.17932141833978932,SXLU LN Equity,2023-11-24,2026-11-20
+XLU US Equity,St Sr Utl Sl Se Spdr Etf-Usd,Sector,0,Sector,False,,0.3249439960940598,S5UTILX Index,2023-11-24,2026-11-20
+INFR SW Equity,Ishares Glbl Infrastructure,Theme,2,"Infrastructure, water & environment",False,"Utilities, real estate & infrastructure",0.23468316297285197,,2023-11-24,2026-11-20
+BION SW Equity,Bb Biotech Ag-Reg,Theme,3,"Biotech, genomics & ageing",False,Biotech & health care,0.8871354148386684,,2023-11-24,2026-11-20
+IBB US Equity,Ishares Biotechnology Etf,Theme,3,"Biotech, genomics & ageing",False,Biotech & health care,0.9361378722502743,,2023-11-24,2026-11-20
+BTEC LN Equity,Ishares Nsdq Us Biotech Ucit,Theme,3,"Biotech, genomics & ageing",False,Biotech & health care,0.769817452772169,,2023-11-24,2026-11-20
+IDNA US Equity,Ishares Gen-Immunology Hlth,Theme,3,"Biotech, genomics & ageing",False,Biotech & health care,1.0912438878676722,,2023-11-24,2026-11-20
+XBI US Equity,Ss Spdr S&P Biotech Etf,Theme,3,"Biotech, genomics & ageing",False,Biotech & health care,1.1822781146814385,,2023-11-24,2026-11-20
+GNOM US Equity,Global X Genomics & Biotechn,Theme,3,"Biotech, genomics & ageing",False,Biotech & health care,1.3596425897168365,,2023-11-24,2026-11-20
+HEAL LN Equity,Ishr Healthcare Innovation,Theme,3,"Biotech, genomics & ageing",False,Biotech & health care,0.7608357379240832,,2023-11-24,2026-11-20
+IUHC LN Equity,Ishares S&P Health Care,Sector,0,Sector,False,,0.40664632615540164,XDWH LN Equity,2023-11-24,2026-11-20
+S5PHRM Index,S&P 500 Phrm Bio & Lf Sc,Sector,0,Sector,False,,0.6003676635667361,,2023-11-24,2026-11-20
+AGNG US Equity,Glb X Aging Population Etf,Theme,3,"Biotech, genomics & ageing",False,Biotech & health care,0.6480748142513789,,2023-11-24,2026-11-20
+SXDPEX GY Equity,Ishr Eur 600 Health Care(De),Sector,0,Sector,False,,0.5994869921704563,SXDP Index,2023-11-24,2026-11-20
+XXSC GY Equity,X Msci Europe Small Cap 1C,Market / country / size,0,Market / country / size,False,,0.9194079180318079,,2023-11-24,2026-11-20
+DJSC IM Equity,Ishares Euro Stoxx Small Cap,Market / country / size,0,Market / country / size,False,,0.9228538396661664,,2023-11-24,2026-11-20
+MDAXEX GY Equity,Ishares Mdax Ucits De Eur A,Market / country / size,0,Market / country / size,False,,1.0136252925746458,,2023-11-24,2026-11-20
+IEUX NA Equity,Ishares Msci Europe Ex-Uk,Market / country / size,0,Market / country / size,False,,0.8716657925830968,SXXPIEX GY Equity;IMAE NA Equity,2023-11-24,2026-11-20
+EUN2 GY Equity,Ishares Core Euro Stoxx 50,Market / country / size,0,Market / country / size,False,,0.9648745232838967,JREZ LN Equity;CSEMU SW Equity,2023-11-24,2026-11-20
+CAC FP Equity,Amundi Cac 40,Market / country / size,0,Market / country / size,False,,0.826356867331657,,2023-11-24,2026-11-20
+IEQU IM Equity,Ish Edge Msci Erp Quality,Style / factor,0,Style / factor,False,,0.7586640716281409,,2023-11-24,2026-11-20
+EUSRI FP Equity,Amundi Msci Europe Sri P-A,Style / factor,0,Style / factor,False,,0.8558422673755961,,2023-11-24,2026-11-20
+DAXEX GY Equity,Ishares Core Dax De Eur Acc,Market / country / size,0,Market / country / size,False,,0.9494611428022681,XDAX GY Equity,2023-11-24,2026-11-20
+SPYW GY Equity,Ss Spd S&P Eur Dvd Ari Uc-Ei,Style / factor,0,Style / factor,False,,0.5917680350014849,,2023-11-24,2026-11-20
+EUMD LN Equity,Ishares Msci Erp Mid Cap-Acc,Market / country / size,0,Market / country / size,False,,0.8003171464336966,,2023-11-24,2026-11-20
+IEVL LN Equity,Ishares Edge Msci Erp Value,Style / factor,0,Style / factor,False,,0.8103941613830782,,2023-11-24,2026-11-20
+SD3EEX GY Equity,Ishare Eur Stoxx Seldiv30 De,Style / factor,0,Style / factor,False,,0.650104371499584,,2023-11-24,2026-11-20
+SXOP Index,STXE 600 Constr&Mtr EUR,Sector,0,Sector,False,,0.9678584694919992,,2023-11-24,2026-11-20
+SX4P Index,STXE 600 Chemicals EUR,Sector,0,Sector,False,,0.6067544817663653,,2023-11-24,2026-11-20
+SXNPEX GY Equity,Ishr Eur600 Ind Gds&Serv(De),Sector,0,Sector,False,,1.15525369204688,SXNP Index,2023-11-24,2026-11-20
+ITAMID IM Equity,Amundi Ftse Italia Pmi Pir 2,Market / country / size,0,Market / country / size,False,,0.9235074123412583,,2023-11-24,2026-11-20
+SXIPEX GY Equity,Ishares Eur600 Insurance(De),Sector,0,Sector,False,,0.5940189317475331,SXIP Index,2023-11-24,2026-11-20
+SX7EEX GY Equity,Ishares Euro Stoxx Banks 30-,Sector,0,Sector,False,,1.0624684321598836,SX7PEX GY Equity;SX7P Index,2023-11-24,2026-11-20
+ESIF GY Equity,Ishares Europe Financl Eur A,Sector,0,Sector,False,,0.9248407538633304,,2023-11-24,2026-11-20
+LYXIB SM Equity,Amundi Ibex 35 Ucits Etf,Market / country / size,0,Market / country / size,False,,0.7554983773211489,,2023-11-24,2026-11-20
+VGWD GY Equity,Vang Ftse Hdy Usdd,Style / factor,0,Style / factor,False,,0.6938690954715429,VHYD LN Equity,2023-11-24,2026-11-20
+IUKD LN Equity,Ishares Uk Dividend,Style / factor,0,Style / factor,False,,0.6434144839107588,,2023-11-24,2026-11-20
+ISF LN Equity,Ishares Core Ftse 100,Market / country / size,0,Market / country / size,False,,0.6577250140820846,,2023-11-24,2026-11-20
+CUKS LN Equity,Ishares Msci Uk Sml Cap Acc,Market / country / size,0,Market / country / size,False,,0.9053106447878281,,2023-11-24,2026-11-20
+SX3PEX GY Equity,Ish Eur600 Food&Beverage De,Sector,0,Sector,False,,0.35511749924452735,S600FOP Index,2023-11-24,2026-11-20
+S600PDP Index,Stxe 600 Pcd&Gs Eur P,Sector,0,Sector,False,,0.2526102910603213,,2023-11-24,2026-11-20
+CSSMIM SW Equity,Ishares Smim Etf Ch,Market / country / size,0,Market / country / size,False,,0.6654677546282843,SMMCHA SW Equity,2023-11-24,2026-11-20
+CHDVD SW Equity,Ishares Swiss Dividend Ch,Style / factor,0,Style / factor,False,,0.48136252873157254,SMICHA SW Equity;CHSPI SW Equity;CSSLI SW Equity,2023-11-24,2026-11-20
+MVEU LN Equity,Ishares Edge Msci Erp Minvol,Style / factor,0,Style / factor,False,,0.4591437546922415,,2023-11-24,2026-11-20
+SXFP Index,STXE 600 FinanServc EUR,Sector,0,Sector,False,,1.018168379825735,,2023-11-24,2026-11-20
+XDN0 GY Equity,X Msci Nordic 1D,Market / country / size,0,Market / country / size,False,,0.9437853210233681,,2023-11-24,2026-11-20
+SXRP Index,STXE 600 Retail (EUR) Pr,Sector,0,Sector,False,,0.8937087151030136,,2023-11-24,2026-11-20
+SXAP Index,STXE 600 Auto&Parts EUR,Sector,0,Sector,False,,0.9836006486022555,,2023-11-24,2026-11-20
+S600CPP Index,Stxe 600 Cp&S Eur P,Sector,0,Sector,False,,0.9347296440093664,,2023-11-24,2026-11-20
+LEGR US Equity,First Trust Indxx Innovative,Theme,4,"China technology, gaming & social media",False,"Europe & Switzerland – broad market, financials, defensives",0.9925509394942885,,2023-11-24,2026-11-20
+SXTPEX GY Equity,Ishr Eur 600 Travel&Leis De,Sector,0,Sector,False,,0.9078007637016521,SXTP Index,2023-11-24,2026-11-20
+ISFD LN Equity,Ishares Cor Ftse 100-Usd H-A,Market / country / size,0,Market / country / size,False,,0.4952016045564875,,2023-11-24,2026-11-20
+CPXJ LN Equity,Ishares Core Msci Pacif X-Jp,Market / country / size,0,Market / country / size,False,,0.8498034121838417,,2023-11-24,2026-11-20
+IAUS LN Equity,Ishares Msci Australia,Market / country / size,0,Market / country / size,False,,0.9315071623094148,,2023-11-24,2026-11-20
+CCAU LN Equity,Ishares Msci Canada Acc,Market / country / size,0,Market / country / size,False,,0.7070586331298052,,2023-11-24,2026-11-20
+SXKPEX GY Equity,Ishares Eur 600 Telecoms De,Sector,0,Sector,False,,0.36040755057176066,SXKP Index,2023-11-24,2026-11-20
+S5TELSX Index,S&P 500 Telecomm Svcs Ix,Sector,0,Sector,False,,0.2951662551522334,,2023-11-24,2026-11-20
+SXMP Index,STXE 600 Media (EUR) Pr,Sector,0,Sector,False,,0.8467420430189055,,2023-11-24,2026-11-20
+NDIA LN Equity,Ishares Msci India Ucits Etf,Market / country / size,0,Market / country / size,False,,0.4690982686481169,,2023-11-24,2026-11-20
+SJPD NA Equity,Ishares Core Jp Imi Usd-Dist,Market / country / size,0,Market / country / size,False,,1.0368225713354078,IJPA LN Equity,2023-11-24,2026-11-20
+DXJ LN Equity,Wisdmtre Jpn Eq Ucits E-Usdh,Market / country / size,0,Market / country / size,False,,1.031354894593581,,2023-11-24,2026-11-20
+IWVL LN Equity,Ishares Edge Msci Wrld Value,Style / factor,0,Style / factor,False,,0.9261452770962365,,2023-11-24,2026-11-20
+MNA US Equity,Nylim Merger Arbtrage Etf-Ui,Style / factor,0,Style / factor,False,,0.08755045937963915,,2023-11-24,2026-11-20
+IKSA LN Equity,Ishares Msci Saudi Capd Usda,Market / country / size,0,Market / country / size,False,,0.36814499951142116,,2023-11-24,2026-11-20
+EMXC US Equity,Ishares Msci Emr Mrk Ex Chna,Market / country / size,0,Market / country / size,False,,1.2477911722744703,,2023-11-24,2026-11-20
+EXCH NA Equity,Ishares Msci Em Xchina,Market / country / size,0,Market / country / size,False,,1.155317298879131,,2023-11-24,2026-11-20
+EEM US Equity,Ishares Msci Emerging Market,Market / country / size,0,Market / country / size,False,,1.1693017221040933,,2023-11-24,2026-11-20
+CEMA LN Equity,Ishares Msci Em Asia Acc,Market / country / size,0,Market / country / size,False,,1.1832998639866874,EIMI LN Equity;IDEM LN Equity,2023-11-24,2026-11-20
+EMMV LN Equity,Ishares Edge Msci Em Min Vol,Style / factor,0,Style / factor,False,,0.6890211746435917,,2023-11-24,2026-11-20
+IKOR SW Equity,Ishares Msci Korea,Market / country / size,0,Market / country / size,False,,1.537084483313425,,2023-11-24,2026-11-20
+ECAR LN Equity,Ishares Ev & E Driv Tech,Theme,14,"Semiconductors, robotics & connected devices",False,"Emerging markets – broad, ex-China, Korea",1.5352892250263241,,2023-11-24,2026-11-20
+FAN US Equity,First Trust Global Wind Ener,Theme,6,"Clean energy – solar, wind, hydrogen",False,"Clean energy – solar, wind, hydrogen",0.7210416944810198,,2023-11-24,2026-11-20
+INRG LN Equity,Ishar Gl Cl En Tr Uci Etf-Us,Theme,6,"Clean energy – solar, wind, hydrogen",False,"Clean energy – solar, wind, hydrogen",0.8480386966467952,INRG SW Equity;ICLN US Equity,2023-11-24,2026-11-20
+TAN US Equity,Invesco Solar Etf,Theme,6,"Clean energy – solar, wind, hydrogen",False,"Clean energy – solar, wind, hydrogen",1.1920593953913443,,2023-11-24,2026-11-20
+HYDR US Equity,Global X Hydrogen Etf,Theme,6,"Clean energy – solar, wind, hydrogen",False,"Clean energy – solar, wind, hydrogen",1.8569877895447333,,2023-11-24,2026-11-20
+VOLT LN Equity,Wt Battery Solutions-Usd Acc,Theme,7,"Batteries, metals & miners",False,"Batteries, lithium & rare earths",1.4169725848662778,,2023-11-24,2026-11-20
+DRIV US Equity,Global X Autonomous&Elec-Etf,Theme,7,"Batteries, metals & miners",False,"Batteries, lithium & rare earths",1.6734353130092225,,2023-11-24,2026-11-20
+LIT US Equity,Global X Lithium & Battery T,Theme,7,"Batteries, metals & miners",False,"Batteries, lithium & rare earths",1.4171702186497943,,2023-11-24,2026-11-20
+REMX US Equity,Vaneck Rar Earth Nd Stg-Usdi,Theme,7,"Batteries, metals & miners",False,"Batteries, lithium & rare earths",1.7612228116675,,2023-11-24,2026-11-20
+GRID US Equity,First Trst Nasd Cl Edg Sgiif,Theme,14,"Semiconductors, robotics & connected devices",False,,1.2496479791873882,,2023-11-24,2026-11-20
+SNSR US Equity,Global X Internet Of Things,Theme,14,"Semiconductors, robotics & connected devices",False,Robotics & internet of things,1.6124528347743017,,2023-11-24,2026-11-20
+ROBO US Equity,Robo Global Robotics And Aut,Theme,14,"Semiconductors, robotics & connected devices",False,Robotics & internet of things,1.6432140626236436,,2023-11-24,2026-11-20
+BOTZ US Equity,Global X Robotics & Artifici,Theme,14,"Semiconductors, robotics & connected devices",False,Robotics & internet of things,1.7054714297510007,,2023-11-24,2026-11-20
+PRNT US Equity,The 3D Printing Etf,Theme,12,The 3D Printing Etf,True,,1.3687840084221412,,2023-11-24,2026-11-20
+IDGT US Equity,Ishares Us Dgtl Infra & R/E,Theme,15,Data centres & digital infrastructure,False,Data centres & digital infrastructure,1.2142103704836524,,2023-11-24,2026-11-20
+DTCR US Equity,Global X Data Center & Digit,Theme,15,Data centres & digital infrastructure,False,Data centres & digital infrastructure,1.2221491553713133,,2023-11-24,2026-11-20
+SXPPEX GY Equity,Ish Eur600 Basicresource De,Sector,0,Sector,False,,1.3061525114870887,SXPP Index,2023-11-24,2026-11-20
+COPX US Equity,Gbl X Coper Minrs Idx Etf-Ci,Theme,7,"Batteries, metals & miners",False,"Gold, precious metals & miners",1.9376193645927908,COPX LN Equity,2023-11-24,2026-11-20
+RARE LN Equity,Witr Sm And Re Mine Uc Et-Us,Theme,7,"Batteries, metals & miners",False,"Gold, precious metals & miners",1.5716042924559799,,2023-11-24,2026-11-20
+GDX LN Equity,Vaneck Gold Miners Ucits Etf,Theme,7,"Batteries, metals & miners",False,"Gold, precious metals & miners",1.2590670855926736,GDXJ US Equity;XAU Index;HUI Index;SGDM US Equity;GDX US Equity;IAUP LN Equity;GDXJ LN Equity;ZGLDUS SW Equity;ZGLD SW Equity;SGBS LN Equity;IGLN LN Equity;ZGLDEU SW Equity;ZGLDGB SW Equity;XAU BGN Curncy;GLD US Equity,2023-11-24,2026-11-20
+SLV US Equity,Ishares Silver Trust,Commodity,0,Commodity,False,,1.2612663036441956,,2023-11-24,2026-11-20
+ISLN LN Equity,Ishares Physical Silver Etc,Commodity,0,Commodity,False,,1.2220953353878583,,2023-11-24,2026-11-20
+PHPT LN Equity,Wt Physical Platinum,Commodity,0,Commodity,False,,0.7344400637720199,PPLT US Equity,2023-11-24,2026-11-20
+XME US Equity,Ss Spdr S&P Metals Mining,Theme,7,"Batteries, metals & miners",False,"Gold, precious metals & miners",1.6767879487711785,,2023-11-24,2026-11-20
+PHPD LN Equity,Wt Physical Palladium,Commodity,0,Commodity,False,,0.827229448919824,PALL US Equity,2023-11-24,2026-11-20
+COPA LN Equity,Wt Copper,Commodity,0,Commodity,False,,0.9864215920165939,,2023-11-24,2026-11-20
+AIGI LN Equity,Wt Industrial Metals,Commodity,0,Commodity,False,,0.7062473016315459,,2023-11-24,2026-11-20
+ALUM LN Equity,Wt Aluminium,Commodity,0,Commodity,False,,0.48488527610665205,,2023-11-24,2026-11-20
+YCA LN Equity,Yellow Cake Plc,Theme,8,Uranium,False,Uranium,1.1145932590344818,,2023-11-24,2026-11-20
+U-U CN Equity,Sprott Physical Uranium Tr,Theme,8,Uranium,False,Uranium,0.7991226797836829,,2023-11-24,2026-11-20
+URNU LN Equity,Global X Uranium Ucits Usd-A,Theme,8,Uranium,False,Uranium,1.9809591813777834,,2023-11-24,2026-11-20
+URNM US Equity,Sprott Uranium Miners Etf,Theme,8,Uranium,False,Uranium,1.741881398189521,,2023-11-24,2026-11-20
+URA US Equity,Global X Uranium Etf,Theme,8,Uranium,False,Uranium,1.8958883474729804,,2023-11-24,2026-11-20
+NAFTRAC MM Equity,Ishares Naftrac - Ishrs,Market / country / size,0,Market / country / size,False,,0.7196067811819165,,2023-11-24,2026-11-20
+CMEX NA Equity,Ishares Msci Mex Capped Usd,Market / country / size,0,Market / country / size,False,,0.6640251371226366,,2023-11-24,2026-11-20
+4BRZ GY Equity,Ishares Msci Brazil Ucits De,Market / country / size,0,Market / country / size,False,,0.7381002346736901,BOVA11 BZ Equity,2023-11-24,2026-11-20
+DLTM LN Equity,Ishares Msci Em Latam,Market / country / size,0,Market / country / size,False,,0.75540532913375,,2023-11-24,2026-11-20
+EMIF US Equity,Ishares Emerging Markets Inf,Theme,5,Ishares Emerging Markets Inf,True,Latin America & EM dividend,0.5393090618849754,,2023-11-24,2026-11-20
+EUNY GY Equity,Ishares Em Dividend,Style / factor,0,Style / factor,False,,0.6748849939467619,,2023-11-24,2026-11-20
+ASDV LN Equity,Ss Spdr S&P Pa Da Uci Etf-Ui,Style / factor,0,Style / factor,False,,0.5852988670110973,,2023-11-24,2026-11-20
+KWEB US Equity,Kranesh Csi China Internet,Theme,4,"China technology, gaming & social media",False,China & China technology,1.1552282906557174,MCHI US Equity;ICHN NA Equity,2023-11-24,2026-11-20
+CHIQ US Equity,Global X Msci China Consumer,Market / country / size,0,Market / country / size,False,,0.8171415909411713,,2023-11-24,2026-11-20
+CTEC NA Equity,Ishares China Tech Usd Acc,Theme,4,"China technology, gaming & social media",False,China & China technology,1.1015701983344401,,2023-11-24,2026-11-20
+CQQQ US Equity,Invesco China Technology Etf,Theme,4,"China technology, gaming & social media",False,China & China technology,1.2512394144549193,,2023-11-24,2026-11-20
+3067 HK Equity,Ishares Hang Seng Tech E-Hkd,Theme,4,"China technology, gaming & social media",False,China & China technology,1.102179502475519,,2023-11-24,2026-11-20
+CNYA LN Equity,Ishares Msci China A,Market / country / size,0,Market / country / size,False,,0.5346293379703548,,2023-11-24,2026-11-20
+SOCL US Equity,Global X Social Media Etf,Theme,4,"China technology, gaming & social media",False,Video games & social media,1.221738975174574,,2023-11-24,2026-11-20
+HERO US Equity,Global X Video Games& Esport,Theme,4,"China technology, gaming & social media",False,Video games & social media,0.9870903224140176,,2023-11-24,2026-11-20
+ESPO US Equity,Vaneck Videogaming Esports,Theme,4,"China technology, gaming & social media",False,Video games & social media,1.0946595499240208,,2023-11-24,2026-11-20
+WEED US Equity,Roundhill Cannabis Etf,Theme,9,Roundhill Cannabis Etf,True,,0.8121439717589967,,2023-11-24,2026-11-20
+XSW US Equity,Ss Spdr S&P Soft & Serv Etf,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.3801374394707702,,2023-11-24,2026-11-20
+WCLD LN Equity,Wt Cloud Computing Usd Acc,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.270328525119048,,2023-11-24,2026-11-20
+CLOU US Equity,Global X Cloud Computing Etf,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.3767782421331753,,2023-11-24,2026-11-20
+XDAT US Equity,Franklin Exponential Data,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.4492030753935174,,2023-11-24,2026-11-20
+SKYY US Equity,First Trust Cloud Computing,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.5930989435145444,,2023-11-24,2026-11-20
+FDN US Equity,First Trust Dj Internet Ind,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.357520730955614,,2023-11-24,2026-11-20
+OGIG US Equity,Alps Oshares Global Internet,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.4610077274885083,,2023-11-24,2026-11-20
+S5SFTW Index,S&P 500 Sftw & Svcs Indx,Sector,0,Sector,False,,1.2037932414069366,,2023-11-24,2026-11-20
+LOCK LN Equity,Ishares Digital Scrty Usd-A,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.0482459369669495,SHLD LN Equity,2023-11-24,2026-11-20
+HACK US Equity,Amplify Cybersecurity Etf,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.1889904579795454,,2023-11-24,2026-11-20
+CIBR US Equity,First Trust Nasdaq Cybersecu,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.233959182901727,CIBR LN Equity,2023-11-24,2026-11-20
+BUG US Equity,Global X Cybersecurity Etf,Theme,11,"Software, cloud, cyber security & AI",False,"Software, cloud & cyber security",1.1371269727237594,,2023-11-24,2026-11-20
+IPO US Equity,Renaissance Ipo Etf,Theme,11,"Software, cloud, cyber security & AI",False,Disruptive innovation & IPOs,1.6303723059599267,,2023-11-24,2026-11-20
+ARKK US Equity,Ark Innovation Etf,Theme,11,"Software, cloud, cyber security & AI",False,Disruptive innovation & IPOs,2.1457058274080874,,2023-11-24,2026-11-20
+XAIX GY Equity,X Artificial Intel Big Da 1C,Theme,14,"Semiconductors, robotics & connected devices",False,"AI, semiconductors & US technology",1.3494710929474902,,2023-11-24,2026-11-20
+AIQ US Equity,Global X Art Intel & Tech,Theme,14,"Semiconductors, robotics & connected devices",False,"AI, semiconductors & US technology",1.6630096974900361,,2023-11-24,2026-11-20
+IUIT LN Equity,Ishares S&P 500 It Sector,Sector,0,Sector,False,,1.434792841849532,SXLK LN Equity,2023-11-24,2026-11-20
+EQQQ SW Equity,Invesco Nasdaq-100 Dist,Market / country / size,0,Market / country / size,False,,1.195237101366145,,2023-11-24,2026-11-20
+WTAI LN Equity,Wt Art Intelligence -Usd Acc,Theme,14,"Semiconductors, robotics & connected devices",False,"AI, semiconductors & US technology",1.7924424716411353,,2023-11-24,2026-11-20
+AIAI LN Equity,L&G Artificial Intelligence,Theme,14,"Semiconductors, robotics & connected devices",False,"AI, semiconductors & US technology",1.7302790160610115,,2023-11-24,2026-11-20
+GOAI FP Equity,Amundi Ms R&Ai Esg Ucits Etf,Theme,14,"Semiconductors, robotics & connected devices",False,"AI, semiconductors & US technology",1.3470167366512333,,2023-11-24,2026-11-20
+RBOT LN Equity,Ishares Automation&Robotic-A,Theme,14,"Semiconductors, robotics & connected devices",False,"AI, semiconductors & US technology",1.5278856409886687,,2023-11-24,2026-11-20
+SEMI NA Equity,Ishares Msci Glb Semicndct A,Theme,14,"Semiconductors, robotics & connected devices",False,"AI, semiconductors & US technology",2.061678299849347,,2023-11-24,2026-11-20
+SOXX US Equity,Ishares Semiconductor Etf,Theme,14,"Semiconductors, robotics & connected devices",False,"AI, semiconductors & US technology",2.3009862574731033,,2023-11-24,2026-11-20
+S5SSEQX Index,S&P 500 Semi & Semi Eqp,Sector,0,Sector,False,,2.3336183663161516,,2023-11-24,2026-11-20
+SX8PEX GY Equity,Ishr Stoxx Eur 600 Tech De,Sector,0,Sector,False,,1.3629142261781506,SX8P Index,2023-11-24,2026-11-20
+SUWS LN Equity,Ishares Msci World Sri-Usd-D,Style / factor,0,Style / factor,False,,0.9329691871357931,,2023-11-24,2026-11-20
+SUAS LN Equity,Ishares Sust Msci Usa Sri,Style / factor,0,Style / factor,False,,0.9185975636122036,,2023-11-24,2026-11-20
+IWDA LN Equity,Ishares Core Msci World,Market / country / size,0,Market / country / size,False,,0.9221361595085759,,2023-11-24,2026-11-20
+CSPX LN Equity,Ishares Core S&P 500,Market / country / size,0,Market / country / size,False,,0.9286595605366634,,2023-11-24,2026-11-20
+IUQA LN Equity,Ishares Edge Msci Usa Qly,Style / factor,0,Style / factor,False,,0.8537936677602773,,2023-11-24,2026-11-20
+IWQU LN Equity,Ishr Edge Msci Wrld Qly Fctr,Style / factor,0,Style / factor,False,,0.8526535790398957,,2023-11-24,2026-11-20
+CITY NA Equity,Ishares Smart City Infr Usda,Theme,2,"Infrastructure, water & environment",False,,1.0371221477772226,,2023-11-24,2026-11-20
+HODL SW Equity,21Shares Crypto Basket Etp,Crypto,0,Crypto,False,,1.0926680984543011,XBTUSD BGN Curncy;IBIT US Equity;FBTC US Equity;IB1T GY Equity;CBTC SW Equity;ABTC SW Equity;HODLX SW Equity,2023-11-24,2026-11-20
+AETH SW Equity,21Shares Ethereum Staking Et,Crypto,0,Crypto,False,,1.4286979653581557,ETHC SW Equity,2023-11-24,2026-11-20
+ASOL SW Equity,21Shares Solana Staking Etp,Crypto,0,Crypto,False,,1.6359498110932749,,2023-11-24,2026-11-20
+BOLDUSD SW Equity,21Shares Bitcoin Gold Etp,Crypto,0,Crypto,False,,0.3476396562852323,,2023-11-24,2026-11-20
+BKCH US Equity,Global X Blockchain Etf,Theme,11,"Software, cloud, cyber security & AI",False,Crypto assets & blockchain,2.753185036872301,BKCH LN Equity,2023-11-24,2026-11-20
+ROKT US Equity,Ss Spdr S&P Kensho Ff Etf,Theme,13,"Aerospace, defence & space",False,"Aerospace, defence & space",1.3545662101097615,,2023-11-24,2026-11-20
+MVSPCTR Index,MVIS Space Industry NTR,Theme,13,"Aerospace, defence & space",False,"Aerospace, defence & space",1.6789924848012774,,2023-11-24,2026-11-20
+JEDI LN Equity,Vaneck Space Innovators Etf,Theme,13,"Aerospace, defence & space",False,"Aerospace, defence & space",1.7382828702304545,,2023-11-24,2026-11-20
+ARKX US Equity,Ark Space & Defense Innovati,Theme,13,"Aerospace, defence & space",False,"Aerospace, defence & space",1.7488955330236144,,2023-11-24,2026-11-20
+XAR US Equity,Ss Spdr S&P Aerospace Def,Theme,13,"Aerospace, defence & space",False,"Aerospace, defence & space",1.3441157422302676,,2023-11-24,2026-11-20
+ITA US Equity,Ishares U.S. Aerospace & Def,Theme,13,"Aerospace, defence & space",False,"Aerospace, defence & space",1.1041358545368107,,2023-11-24,2026-11-20
+NATO LN Equity,Future Of Defence Ucits Etf,Theme,13,"Aerospace, defence & space",False,"Aerospace, defence & space",0.967915325596269,,2023-11-24,2026-11-20
+DFNS LN Equity,Vaneck Defense Etf,Theme,13,"Aerospace, defence & space",False,"Aerospace, defence & space",1.0104946193265139,,2023-11-24,2026-11-20
+XLG US Equity,Invesco S&P 500 Top 50 Etf,Market / country / size,0,Market / country / size,False,,1.1730299947108753,,2023-11-24,2026-11-20
+SNPE US Equity,Xtrckr S&P 500 Scor&Scrn Etf,Style / factor,0,Style / factor,False,,1.0717069422290297,,2023-11-24,2026-11-20
+ESGU US Equity,Ishares Esg Aware Msci Usa,Style / factor,0,Style / factor,False,,1.082272272252025,,2023-11-24,2026-11-20
+S5TECH Index,S&P 500 Tech Hw & Eqp Ix,Sector,0,Sector,False,,1.1355941559575948,,2023-11-24,2026-11-20
+S5MEDA Index,S&P 500 Media & Ent,Sector,0,Sector,False,,1.1836335599471133,,2023-11-24,2026-11-20
+IUCM LN Equity,Ishares S&P500 Communication,Sector,0,Sector,False,,0.7858317865133257,,2023-11-24,2026-11-20
+S5AUCO Index,S&P 500 Auto & Comp Idx,Sector,0,Sector,False,,1.7929930832826013,,2023-11-24,2026-11-20
+PEJ US Equity,Invesco Leisure & Entertainm,Theme,10,"Digital consumer, fintech & travel",False,"Digital consumer, fintech & travel",1.0040979757554993,,2023-11-24,2026-11-20
+S5HOTR Index,S&P 500 Cons Srv Idx,Sector,0,Sector,False,,0.8521527699062964,,2023-11-24,2026-11-20
+MILN US Equity,Global X Millennial Consumer,Theme,10,"Digital consumer, fintech & travel",False,"Digital consumer, fintech & travel",1.1023242572453729,,2023-11-24,2026-11-20
+BUYZ US Equity,Franklin Disruptive Commerce,Theme,10,"Digital consumer, fintech & travel",False,"Digital consumer, fintech & travel",1.3232419856501578,,2023-11-24,2026-11-20
+IPAY US Equity,Amplify Digital Payments Etf,Theme,10,"Digital consumer, fintech & travel",False,"Digital consumer, fintech & travel",1.2313233736298328,,2023-11-24,2026-11-20
+FINX US Equity,Global X Fintech Etf,Theme,10,"Digital consumer, fintech & travel",False,"Digital consumer, fintech & travel",1.4613918453244652,,2023-11-24,2026-11-20
+EBIZ US Equity,Global X E-Commerce Etf,Theme,10,"Digital consumer, fintech & travel",False,"Digital consumer, fintech & travel",1.3161523628384646,,2023-11-24,2026-11-20
+AWAY US Equity,Amplify Travel Tech Etf,Theme,10,"Digital consumer, fintech & travel",False,"Digital consumer, fintech & travel",1.2618711066888633,,2023-11-24,2026-11-20
+PSP US Equity,Invesco Global Listed Privat,Theme,10,"Digital consumer, fintech & travel",False,"Digital consumer, fintech & travel",1.238053111009377,,2023-11-24,2026-11-20
+BETZ US Equity,Roundhill Sports Bet & Igam,Theme,10,"Digital consumer, fintech & travel",False,,1.033190210884022,,2023-11-24,2026-11-20
+S5RETL Index,S&P 500 Cons Discr,Sector,0,Sector,False,,1.1070692459066958,,2023-11-24,2026-11-20
+IUCD LN Equity,Ishares S&P Consumer Dscrtn,Sector,0,Sector,False,,0.9960468450064454,,2023-11-24,2026-11-20

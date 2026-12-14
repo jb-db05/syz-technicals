@@ -465,7 +465,7 @@ $("a-title").textContent = `${A.length} anchors: ${aok.filter(r => r.v === "Bull
 /* method */
 $("m-list").innerHTML = [
   ["Themes and anchors", "Only proper themes are clustered and shortlisted. Sectors, markets and countries, styles, commodities and crypto are anchors: same rules, shown for context."],
-  ["Clusters", "Themes are grouped on the correlation of their weekly returns once the MSCI ACWI move is removed (three years, USD). One line is kept per set of near-identical series."],
+  ["Clusters", `Themes are grouped on the correlation of their weekly returns once the MSCI ACWI move is removed (three years, USD, ${D.window[0]} to ${D.window[1]}). The clusters are kept fixed from one edition to the next and re-estimated only on purpose. One line is kept per set of near-identical series.`],
   ["Trend", "Direction of the 200-day moving average over the last 20 trading days: rising, flat or falling."],
   ["Verdict", "Rising trend + intact support + 50-day above the 200-day = Bullish. Falling trend + broken support = Bearish. In between: Neutral, with a tilt."],
   ["Relative trend", "Is the 200-day average of theme ÷ MSCI ACWI rising (Outperform) or falling (Underperform)? RS 3m / 6m / 12m: change in relative strength."],

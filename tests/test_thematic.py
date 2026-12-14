@@ -36,3 +36,14 @@ def test_momentum_score_sign_and_short_history():
     assert momentum_score(up, b)["rs12"] > 0
     assert momentum_score(up.iloc[:200], b)["mom"] is None and momentum_score(up.iloc[:200], b)["rs6"] is not None
     assert momentum_score(up.iloc[:50], b) == {"rs3": None, "rs6": None, "rs12": None, "mom": None}
+
+
+def test_frozen_clusters_file_roundtrip(tmp_path):
+    """The frozen cluster file (14 Dec 2026: the 24 Nov 2026 clusters) reads back with ids, names, flags and duplicates."""
+    from syztech.report.thematic import FROZEN_FILE, THEME, load_frozen
+    st, dropped, window = load_frozen(FROZEN_FILE)
+    th = st[st.type == THEME]
+    assert th.cid.nunique() == 15 and (st[st.type != THEME].cid == 0).all()
+    assert th.groupby("cid").single.first().sum() == 3                 # 12 clusters + 3 stand-alone themes
+    assert st.ticker.is_unique and not set(st.ticker) & {d for v in dropped.values() for d in v}
+    assert window[0] < window[1]

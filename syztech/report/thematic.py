@@ -152,13 +152,18 @@ def pct_rank(x: pd.Series) -> pd.Series:
     return (x.rank(pct=True) * 100).round()
 
 
-def build_review(prices_dir="data/prices_thematics", universe="data/universe_thematics.csv", asof=None) -> Review:
-    prices = load_prices(prices_dir)
+# Frozen clusters (Florian, 14 Dec 2026): the clustering stage is estimated once and kept in this file, so a theme does
+# not change cluster from one edition to the next on a few weeks of data. Re-estimate only on purpose:
+# python -m syztech.report.thematic --freeze <prices_dir>  (the file written on 14 Dec 2026 = the 24 Nov 2026 clusters).
+FROZEN_FILE = Path(__file__).parent / "assets" / "thematic_clusters.csv"
+
+
+def cluster_stage(prices, prices_dir="data/prices_thematics", universe="data/universe_thematics.csv") -> tuple[pd.DataFrame, dict, tuple]:
+    """Clustering stage, estimated on the data: one row per kept line (themes and anchors) with type, cluster id / name,
+    stand-alone flag, fine sub-group and market beta; plus the duplicates left out and the weekly window used."""
     info, C, _z, d0, d1 = run_clusters(prices_dir, universe)
     info = info[info.cluster.notna()].copy()
     info["name"] = info.name.map(_title)
-    last = {t: prices.series(t).dropna().index[-1] for t in info.index}
-    asof = pd.Timestamp(asof) if asof else min(last.values())          # last day every theme has a close
     # fine groups (cut 0.55, names confirmed) are kept as the sub-group label
     info["sub"] = ""
     for c, g in info.groupby("cluster"):
@@ -195,19 +200,56 @@ def build_review(prices_dir="data/prices_thematics", universe="data/universe_the
     for k, (nm, m) in enumerate(groups, start=1):
         for t in m:
             cid_of[t], cname_of[t], single_of[t] = k, nm, len(m) == 1
+    rows = []
+    for t in keep:
+        i = info.loc[t]
+        is_theme = t in cid_of
+        rows.append(dict(ticker=t, name=i["name"], type=i.type, cid=cid_of.get(t, 0), cluster=cname_of.get(t, i.type),
+                         single=bool(single_of.get(t, False)), sub=i["sub"] if is_theme else "", beta=float(i.beta)))
+    return pd.DataFrame(rows), dropped, (d0, d1)
+
+
+def freeze(prices_dir="data/prices_thematics", universe="data/universe_thematics.csv", path: Path = FROZEN_FILE) -> pd.DataFrame:
+    """Estimate the clustering stage on `prices_dir` and write it to `path` (kept lines in order, duplicates, window)."""
+    st, dropped, (d0, d1) = cluster_stage(load_prices(prices_dir), prices_dir, universe)
+    st["dups"] = [";".join(dropped.get(t, [])) for t in st.ticker]
+    st["window_start"], st["window_end"] = str(d0), str(d1)
+    st.to_csv(path, index=False)
+    return st
+
+
+def load_frozen(path: Path = FROZEN_FILE) -> tuple[pd.DataFrame, dict, tuple]:
+    st = pd.read_csv(path, dtype={"sub": str, "dups": str}, keep_default_na=False)
+    st["single"] = st.single.astype(str).str.lower().eq("true")
+    st["cid"] = st.cid.astype(int)
+    dropped = {r.ticker: r.dups.split(";") for r in st.itertuples() if r.dups}
+    window = (pd.Timestamp(st.window_start.iloc[0]).date(), pd.Timestamp(st.window_end.iloc[0]).date())
+    return st.drop(columns=["dups", "window_start", "window_end"]), dropped, window
+
+
+def build_review(prices_dir="data/prices_thematics", universe="data/universe_thematics.csv", asof=None, frozen=True) -> Review:
+    """frozen=True (default): clusters, duplicates and betas from FROZEN_FILE; False: estimated on the data of this run."""
+    prices = load_prices(prices_dir)
+    if frozen and FROZEN_FILE.exists():
+        st, dropped, (d0, d1) = load_frozen()
+        missing = [t for t in st.ticker if t not in prices.reports]
+        if missing:
+            raise ValueError(f"frozen clusters: no prices for {', '.join(missing)}")
+    else:
+        st, dropped, (d0, d1) = cluster_stage(prices, prices_dir, universe)
+    last = {t: prices.series(t).dropna().index[-1] for t in st.ticker}
+    asof = pd.Timestamp(asof) if asof else min(last.values())          # last day every line has a close
     bench = prices.series(BENCH).dropna()
     bench = bench[bench.index <= asof]
     rows, series = [], {}
-    for t in keep:
+    for i in st.itertuples():
+        t = i.ticker
         s = prices.series(t).dropna()
         s = s[s.index <= asof]
         series[t] = s
         r = read(s, bench)
-        i = info.loc[t]
-        is_theme = t in cid_of
-        rows.append(dict(ticker=t, name=i["name"], type=i.type, cid=cid_of.get(t, 0), cluster=cname_of.get(t, i.type),
-                         single=bool(single_of.get(t, False)), sub=i["sub"] if is_theme else "", parent="", beta=float(i.beta),
-                         dups=", ".join(x.rsplit(" ", 1)[0] for x in dropped.get(t, [])), **r))
+        rows.append(dict(ticker=t, name=i.name, type=i.type, cid=int(i.cid), cluster=i.cluster, single=bool(i.single), sub=i.sub, parent="",
+                         beta=float(i.beta), dups=", ".join(x.rsplit(" ", 1)[0] for x in dropped.get(t, [])), **r))
     allrows = pd.DataFrame(rows)
     th = allrows[allrows.type == THEME].copy()
     th["mom_rank"] = pct_rank(th.mom)
@@ -281,3 +323,11 @@ def momentum_test(rv: Review, prices_dir="data/prices_thematics", step: int = 21
                         spread=float(spread.mean()), hit=float((spread > 0).mean()), n=int(len(spread)),
                         t=float(spread.mean() / (spread.std() / np.sqrt(len(spread)))) if spread.std() > 0 else None)
     return out
+
+
+if __name__ == "__main__":
+    import sys
+    if "--freeze" in sys.argv:
+        d = sys.argv[sys.argv.index("--freeze") + 1] if len(sys.argv) > sys.argv.index("--freeze") + 1 else "data/prices_thematics"
+        st = freeze(d)
+        print(f"written: {FROZEN_FILE} – {len(st)} lines, {st[st.cid > 0].cid.nunique()} theme clusters")
