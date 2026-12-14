@@ -276,7 +276,7 @@ button.flag:hover { color: var(--amber) } button.flag[aria-pressed="true"] { col
   </section>
   <section id="mylist">
     <div class="sh"><span class="k">My short list</span><h2 id="l-title"></h2><p>Your own selection: click ★, ★★ or ★★★ at the right of any theme or anchor row, or in the chart window (keys 1, 2, 3). Click the lit stars again to remove. Kept in this browser only.</p></div>
-    <div class="controls"><span id="l-f"></span><button class="chip" id="l-copy" type="button">Copy Bloomberg tickers</button><button class="chip" id="l-clear" type="button">Clear</button><span class="msg" id="l-msg"></span></div>
+    <div class="controls"><span id="l-f"></span><button class="chip" id="l-copy" type="button">Copy Bloomberg tickers</button><button class="chip" id="l-dl" type="button">Download (CSV)</button><button class="chip" id="l-clear" type="button">Clear</button><span class="msg" id="l-msg"></span></div>
     <div class="tw"><table id="l-table"></table></div>
     <textarea id="l-area" hidden aria-label="Tickers to copy"></textarea>
     <div id="l-div"></div>
@@ -590,8 +590,28 @@ $("l-copy").onclick = async () => { const txt = myRows.map(r => r.t).join("\n"),
   const ar = $("l-area"); ar.value = txt; ar.hidden = false; ar.focus(); ar.select();
   try { if (document.execCommand("copy")) { ar.hidden = true; done(); return; } } catch (e) {}
   $("l-msg").textContent = `${k} tickers selected below – press Ctrl+C (Cmd+C on a Mac)`; };
-$("l-clear").onclick = () => { if (!FL.size) return; const old = new Map(FL); FL.clear(); saveFL(); document.querySelectorAll("button.flag").forEach(b => b.setAttribute("aria-pressed", "false")); drawL();
-  $("l-msg").innerHTML = `Short list cleared. <button class="chip" id="l-undo" type="button">Undo</button>`;
+/* short list as a CSV file: Bloomberg ticker first, then the readings of this edition */
+async function saveFile(name, text) {               // claude.ai: the viewer confirms the file; opened elsewhere: ordinary browser download
+  const dl = window.claude && window.claude.use ? await window.claude.use("downloads") : undefined;
+  if (dl) { try { await dl.save({ filename: name, data: text }); return "saved"; } catch (e) { return e && e.code === "declined" ? "declined" : "unavailable"; } }
+  if (dl === null) return "unavailable";
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); return "saved"; } catch (e) { return "unavailable"; }
+}
+async function downloadList(rows, starsOf) { if (!rows.length) { $("l-msg").textContent = "Nothing in the list"; return; }
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`, pc = v => v == null ? "" : (v * 100).toFixed(1);
+  const csv = [["Bloomberg ticker", "Name", "Stars", "Kind", "Cluster / anchor", "Trend", "200-day", "Relative trend vs MSCI ACWI", "vs 200d %", "3m %", "12m %", "RS 3m %", "RS 6m %", "RS 12m %", "Momentum rank", "Data to"].join(",")]
+    .concat(rows.map(r => [q(r.t), q(r.n), starsOf.get(r.t) || "", T.includes(r) ? "Theme" : "Anchor", q(grpOf(r)), q(D.vlabel[r.v] || ""), r.s200 || "", r.rs || "",
+      pc(r.vs200), pc(r.c3), pc(r.c12), pc(r.rs3), pc(r.rs6), pc(r.rs12), r.rank ?? "", q(D.asof)].join(","))).join("\r\n");
+  const name = `Syz_thematic_short_list_${D.asof.replace(/ /g, "_")}.csv`;
+  const res = await saveFile(name, "\ufeff" + csv);
+  if (res === "saved") { $("l-area").hidden = true; $("l-msg").textContent = `${rows.length} name${rows.length === 1 ? "" : "s"} saved as ${name}`; return; }
+  if (res === "declined") { $("l-msg").textContent = "Download cancelled"; return; }
+  const ar = $("l-area"); ar.value = rows.map(r => r.t).join("\n"); ar.hidden = false; ar.focus(); ar.select();      // no file possible here: the tickers, ready to copy
+  $("l-msg").textContent = `A file cannot be saved from this view – the ${rows.length} tickers are in the box below`; }
+$("l-dl").onclick = () => downloadList(myRows, FL);
+$("l-clear").onclick = () => { if (!FL.size) return; const old = new Map(FL), oldRows = myRows.slice(); FL.clear(); saveFL(); document.querySelectorAll("button.flag").forEach(b => b.setAttribute("aria-pressed", "false")); drawL();
+  $("l-msg").innerHTML = `Short list cleared. <button class="chip" id="l-undo" type="button">Undo</button> <button class="chip" id="l-dl2" type="button">Download the cleared list</button>`;
+  $("l-dl2").onclick = () => downloadList(oldRows, old);
   $("l-undo").onclick = () => { FL = new Map(old); saveFL(); document.querySelectorAll("button.flag").forEach(b => b.setAttribute("aria-pressed", String(FL.get(b.dataset.f) === +b.dataset.n))); drawL(); $("l-msg").textContent = ""; }; };
 drawL();
 </script>
