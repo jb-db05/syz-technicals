@@ -47,6 +47,14 @@ def build_sector_style_html(df: pd.DataFrame, charts: dict, points: dict, out_di
         k = lab.split()[0] + "m"
         for x in f.itertuples():
             hist.setdefault(x.ticker, {})[k] = [_s(x.slope200), _s(x.rel_state), _s(x.verdict)]
+    def _brk(r, p):                                     # breakout (bo) / breakdown (bd) fields, None when nothing fired
+        k = getattr(r, p, None)
+        if not isinstance(k, str):
+            return None
+        g = lambda f: getattr(r, f"{p}_{f}")
+        return dict(k=k, lv=_f(g("lv")), wk=int(g("wk")), age=int(g("age")), up=_f(g("up")), bb=bool(g("bb")), n=int(g("n")),
+                    d0=_s(g("d0")), d=_s(g("d")))
+
     rows = []
     for r in df.itertuples():
         sn = short_name(_s(r.name))
@@ -54,7 +62,8 @@ def build_sector_style_html(df: pd.DataFrame, charts: dict, points: dict, out_di
                          sk=_s(r.sector_key), c=_f(r.close), d=int(r.decimals), s200=_s(r.slope200), vs200=_f(r.vs200),
                          c1=_f(r.chg1m), c3=_f(r.chg3m), c12=_f(r.chg12m), fh=_f(r.from_hi52), rs=_s(getattr(r, "rel_state", None)), rsmom=_s(r.rs_trend),
                          rs3=_f(r.rs_chg63), v=_s(r.verdict), rule=_s(getattr(r, "rule", None)),
-                         b=BENCH_NAMES.get(_s(r.benchmark), _s(r.benchmark)), img=img.get(r.ticker), h=hist.get(r.ticker, {})))
+                         b=BENCH_NAMES.get(_s(r.benchmark), _s(r.benchmark)), img=img.get(r.ticker), h=hist.get(r.ticker, {}),
+                         bo=_brk(r, "bo"), bd=_brk(r, "bd")))
     maps = {}
     for key, (pts, bench) in points.items():
         series = []

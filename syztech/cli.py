@@ -350,12 +350,15 @@ def cmd_sector_style(a) -> int:
     scores = score_universe(prices, uni, asof)
     scores_i = scores.set_index("ticker")
     verdict = scores_i.verdict
-    charts, skipped = {}, []
+    from .trend.breakout import DAILY as BRK_DAILY, breakouts
+    charts, skipped, brk = {}, [], {}
     for i, r in enumerate(uni.itertuples(index=False), start=1):
         t = r.ticker
         s = prices.series(t)
         s = s[s.index <= pd.Timestamp(asof)]
         sc = scores_i.loc[t]
+        brk[t] = breakouts(s, BRK_DAILY)              # screen filter only – never part of the verdict
+        bks = [{"level": brk[t][f"{p}_lv"], "first": brk[t][f"{p}_d0"], "up": p == "bo"} for p in ("bo", "bd") if p in brk[t]]
         row = {"ticker": t, "name": r.name, "decimals": r.decimals, "support": sc.get("support"), "resistance": sc.get("resistance"),
                "support_origin": sc.get("support_origin"), "resistance_origin": sc.get("resistance_origin")}
         v = verdict.get(t)
@@ -365,7 +368,7 @@ def cmd_sector_style(a) -> int:
         try:
             deck_chart(s, row, png, badge=v if v in ("Bullish", "Neutral+", "Neutral", "Neutral-", "Bearish_LM", "Bearish") else None,
                        badge_kind="mechanical", benchmark=prices.series(bench) if bench else None,
-                       benchmark_name=BENCH_NAMES.get(bench, bench) if bench else None, page="a4")
+                       benchmark_name=BENCH_NAMES.get(bench, bench) if bench else None, page="a4", breaks=bks)
         except Exception as e:                      # one bad series must not stop the run
             skipped.append(f"{t}: {e}")
             continue
@@ -378,6 +381,10 @@ def cmd_sector_style(a) -> int:
     df = instrument_table(scores, uni, prices, {})
     df = df.merge(scores[["ticker", "rule"]], on="ticker", how="left").merge(uni[["ticker", "region", "sector_key"]], on="ticker", how="left")
     df = add_momentum(df, prices)
+    bcols = [f"{p}{k}" for p in ("bo", "bd") for k in ("", "_lv", "_wk", "_age", "_up", "_bb", "_n", "_d0", "_d")]
+    bdf = pd.DataFrame([{"ticker": t, **f} for t, f in brk.items()]).reindex(columns=["ticker"] + bcols)
+    df = df.merge(bdf, on="ticker", how="left")
+    print(f"breakouts: {int(df.bo.notna().sum())}; breakdowns: {int(df.bd.notna().sum())}")
     vmap = dict(zip(df.ticker, df.verdict))
     short = lambda n: (n.replace("S&P 500 ", "").replace("Stoxx 600 ", "").replace("MSCI Europe ", "").replace("MSCI Japan ", "")
                        .replace("MSCI EM ", "").replace("MSCI ", ""))

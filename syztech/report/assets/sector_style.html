@@ -102,6 +102,8 @@ tr.click:hover td { background: var(--orange-soft) }
 .grp span { display: block; border-radius: 999px; color: #fff; text-align: center; font-size: 11px; padding: 3px 0; letter-spacing: .04em }
 .pill { display: inline-block; min-width: 96px; text-align: center; border-radius: 6px; padding: 2px 8px; font-weight: 700; font-size: 12px; color: #fff }
 .p-Bullish { background: var(--mint) } .p-Bearish, .p-Bearish_LM { background: var(--mulb) }
+.tag { display: inline-block; border-radius: 999px; padding: 1px 8px; margin-left: 6px; font-weight: 700; font-size: 11px; color: #fff; white-space: nowrap; vertical-align: 1px }
+.tag.bo { background: var(--mint) } .tag.bd { background: var(--mulb) }
 .p-Neutral, .p-Neutral\+, .p-Neutral- { background: var(--blueb) } .pill.sm { min-width: 104px } .p-na { background: var(--line); color: var(--muted) }
 .rsm { font-weight: 800; white-space: nowrap; font-size: 12px } .rsm.neu { color: var(--blueb) }
 .lt { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 800; border: 1.5px solid; white-space: nowrap; margin-right: 3px }
@@ -227,7 +229,7 @@ dialog::backdrop { background: rgba(14,20,36,.72) }
 </header>
 
 <nav class="sec" aria-label="Sections"><div class="wrap" id="nav">
-  <a href="#readings">Key readings</a><a href="#regions">Regions</a><a href="#map">Sector map</a><a href="#style">Style &amp; size</a>
+  <a href="#readings">Key readings</a><a href="#breaks">Breakouts</a><a href="#regions">Regions</a><a href="#map">Sector map</a><a href="#style">Style &amp; size</a>
 </div></nav>
 
 <main class="wrap">
@@ -235,6 +237,13 @@ dialog::backdrop { background: rgba(14,20,36,.72) }
     <div class="sh"><span class="k">Key readings</span><h2 id="r-title"></h2><p>Rules-based facts from the trend engine; no published view.</p></div>
     <div class="readings" id="r-cols"></div>
     <p class="note" id="r-note"></p>
+  </section>
+
+  <section id="breaks">
+    <div class="sh"><span class="k">Breakouts and breakdowns</span><h2 id="b-title"></h2><p>Screen filter, not part of the verdict: indices and ratios that closed beyond a meaningful level in the last 20 trading days. Click a row for the chart (level dashed).</p></div>
+    <div class="chips" id="b-views" role="group" aria-label="Signals shown" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+    <div class="tw" id="b-table"></div>
+    <p class="note" id="b-note"></p>
   </section>
 
   <section id="regions">
@@ -333,12 +342,49 @@ $("r-title").textContent = `${D.nb_reg.length} of 4 regions Bullish, ${D.out_reg
 $("r-cols").innerHTML = D.readings.map(c => `<div class="rd"><h3>${esc(c.h)}</h3><ul>${c.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>`).join("");
 $("r-note").textContent = "Ratio trends: the trend rules applied to the ratio of the two indices; Neutral ratios are not listed." + DROP;
 
+/* breakouts and breakdowns (trend.breakout, daily closes) */
+const tags = r => (r.bo ? `<span class="tag bo" title="Breakout ${pct(r.bo.up)} above ${num(r.bo.lv, r.d)}">Breakout</span>` : "")
+  + (r.bd ? `<span class="tag bd" title="Breakdown ${pct(r.bd.up)} below ${num(r.bd.lv, r.d)}">Breakdown</span>` : "");
+const isRatio = r => /Ratios$/.test(r.g);
+function where(r) {
+  if (isRatio(r)) return "Style & size ratio";
+  if (r.g === "Regions") return "Region (vs MSCI ACWI)";
+  const g = D.regions.find(x => [x.sg, x.ig, x.styg].includes(r.g)); if (!g) return r.g;
+  return `${g.reg === "EM" ? "EM" : g.name} · ${r.g === g.sg ? "sector" : r.g === g.ig ? (g.reg === "Europe" ? "supersector" : "industry group") : "style & size"}`;
+}
+const LVL = (b, up) => ({A: "52-week base", B: `${b.n} swing ${up ? "highs" : "lows"}`, "A+B": `Base + ${b.n} swing ${up ? "highs" : "lows"}`}[b.k] || b.k);
+const mo = d => d >= 252 ? (d / 252).toFixed(1) + " yrs" : Math.round(d / 21) + " months";
+const brkRows = [...R.filter(r => r.bo).map(r => ({r, b: r.bo, up: true})), ...R.filter(r => r.bd).map(r => ({r, b: r.bd, up: false}))]
+  .sort((p, q) => (q.up - p.up) || (p.b.wk - q.b.wk) || (Math.abs(q.b.up) - Math.abs(p.b.up)));
+const nBo = brkRows.filter(x => x.up).length, nBd = brkRows.length - nBo;
+$("b-title").textContent = `${nBo} breakout${nBo === 1 ? "" : "s"}, ${nBd} breakdown${nBd === 1 ? "" : "s"} in the last 20 trading days`;
+$("b-views").innerHTML = [["all", `All ${brkRows.length}`], ["bo", `Breakouts ${nBo}`], ["bd", `Breakdowns ${nBd}`]]
+  .map(([k, l], i) => `<button class="chip" data-v="${k}" aria-pressed="${i === 0}">${l}</button>`).join("");
+function drawBrk(v) {
+  const L = brkRows.filter(x => v === "all" || (v === "bo") === x.up);
+  if (!L.length) { $("b-table").innerHTML = `<p class="note">${v === "bd" ? "No breakdown" : v === "bo" ? "No breakout" : "No breakout or breakdown"} in the last 20 trading days.</p>`; return; }
+  $("b-table").innerHTML = `<table><thead><tr><th>Index / ratio</th><th>Where</th><th class="c">Signal</th><th>Level broken</th><th class="r">Level</th><th class="r">Above / below</th><th class="c">Trend</th><th class="c">Rel. trend</th></tr></thead><tbody>`
+    + L.map(({r, b, up}) => `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td>${esc(isRatio(r) ? r.n : r.sn)}</td><td class="dim">${esc(where(r))}</td>`
+      + `<td class="c"><span class="tag ${up ? "bo" : "bd"}" style="margin:0">${up ? "Breakout" : "Breakdown"}</span></td>`
+      + `<td>${esc(LVL(b, up))}${b.bb ? ' <b title="a close since the break outside the 100-day 2σ Bollinger band">· BB</b>' : ""} <span class="dim">· broken ${b.wk === 0 ? "today" : b.wk + " d ago"} · level ${mo(b.age)} old</span></td>`
+      + `<td class="r">${num(b.lv, r.d)}</td><td class="r ${up ? "pos" : "neg"}">${pct(b.up)}</td><td class="c">${pill(r.v)}</td><td class="c">${isRatio(r) ? `<span class="dim">${ND}</span>` : rsm(r.rs)}</td></tr>`).join("")
+    + "</tbody></table>";
+}
+drawBrk("all");
+$("b-views").onclick = e => { const c = e.target.closest(".chip"); if (!c) return; $("b-views").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === c)); drawBrk(c.dataset.v); };
+$("b-table").onclick = e => { const tr = e.target.closest("tr.click"); if (tr) { const l = brkRows.map(x => x.r); openLB(l, l.findIndex(r => r.t === tr.dataset.t)); } };
+$("b-table").onkeydown = e => { if (e.key === "Enter" && e.target.matches("tr.click")) e.target.click(); };
+$("b-note").textContent = "Breakout: first close above a resistance within the last 20 trading days, a close since then at least 2% above it, the last close still above. "
+  + "Breakdown: the exact mirror below a support. Levels: 52-week base = highest (lowest) close of the prior 252 days, set 65 days or more before the break; "
+  + "swing highs (lows) = two or more swing points of the trend rule within 3% of each other and 65 days or more apart. BB: a close since the break outside the 100-day 2σ Bollinger band. "
+  + "Above / below: last close vs the level. Ratios: the screen applied to the ratio itself.";
+
 /* index table */
 function idxTable(el, rows, bench, opt = {}) {
   const cols = `<thead><tr class="grp"><th></th><th colspan="6"><span style="background:var(--navy)">Absolute momentum</span></th><th colspan="2"><span style="background:var(--orange)">vs ${esc(bench)}</span></th><th><span style="background:var(--blueb)">Verdict</span></th></tr>
     <tr><th>Index</th><th class="c">200-day</th><th class="r">vs 200d</th><th class="r">1m</th><th class="r">3m</th><th class="r">12m</th><th class="r">vs 52w high</th><th class="c">Rel. trend</th><th class="r">RS 3m</th><th class="c">Trend</th></tr></thead>`;
   const body = rows.map((r, i) => { const b = opt.firstBench && i === 0;
-    return `<tr class="click${b ? " total" : ""}" data-t="${esc(r.t)}" tabindex="0"><td>${b ? "<b>" + esc(r.n) + "</b>" : esc(opt.full ? r.n : r.sn)}</td><td class="c">${slope(r.s200)}</td>`
+    return `<tr class="click${b ? " total" : ""}" data-t="${esc(r.t)}" tabindex="0"><td>${b ? "<b>" + esc(r.n) + "</b>" : esc(opt.full ? r.n : r.sn)}${tags(r)}</td><td class="c">${slope(r.s200)}</td>`
       + ["vs200", "c1", "c3", "c12"].map(k => `<td class="r ${cls(r[k])}">${pct(r[k])}</td>`).join("")
       + `<td class="r ${r.fh != null && r.fh >= -0.05 ? "pos" : ""}">${pct(r.fh)}</td><td class="c">${b ? ND : rsm(r.rs)}</td><td class="r ${b ? "dim" : cls(r.rs3)}">${b ? ND : pct(r.rs3)}</td><td class="c">${pill(r.v)}</td></tr>`; }).join("");
   el.innerHTML = `<table>${cols}<tbody>${body}</tbody></table>`;
@@ -514,6 +560,7 @@ $("method-rows").innerHTML = [["Trend", "Direction of the 200-day average over 2
   ["Verdict", "Rising trend + intact support + 50-day above the 200-day = Bullish. Falling trend + broken support = Bearish. In between: Neutral, with a tilt."],
   ["Relative strength", "Relative trend: is the 200-day average of index ÷ benchmark rising (Outperform) or falling (Underperform)? RS 3m: its 3-month change. It informs, it does not change the absolute verdict."],
   ["Ratios", "Style and size as ratios (e.g. Growth ÷ Value, rebased to 100), read with the same trend rules: Bullish = the numerator leads."],
+  ["Breakouts", "Screen filter, never part of the verdict: first close beyond a 52-week base or a level of two or more swing points within the last 20 trading days, confirmed by a close 2% beyond it and still beyond it. Tagged in the tables; the level is dashed in the chart (Mint breakout, Mulberry breakdown)."],
   ["Rotation map", "x: relative strength vs its 200-day average; y: its 3-month change; dot: today's actual position; trail: the last 20 trading days, smoothed, thinner and paler towards the past. Leading = above and rising; Weakening = above, falling; Lagging = below, falling; Improving = below, rising."]]
   .map(([l, t]) => `<div class="mrow"><b>${esc(l)}</b><span>${esc(t)}</span></div>`).join("");
 $("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}. MSCI indices converted to USD by Bloomberg; S&P, Stoxx and TOPIX / Nikkei in local currency.${DROP}`;
@@ -521,7 +568,8 @@ $("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}. 
 /* lightbox */
 let lbList = [], lbI = 0;
 function showLB() { const r = lbList[lbI]; $("lb-t").textContent = `${r.n} · ${r.t}`; $("lb-img").src = r.img || ""; $("lb-img").alt = `${r.n} chart`;
-  $("lb-f").textContent = `${hasV(r.v) ? D.vlabel[r.v] : "No verdict"} · vs 200d ${pct(r.vs200)} · 3m ${pct(r.c3)}` + (r.b ? ` · Rel. trend ${rsTxt(r.rs)} · RS 3m ${pct(r.rs3)} vs ${r.b}` : "") + ` · ${lbI + 1} of ${lbList.length}`; }
+  $("lb-f").textContent = `${hasV(r.v) ? D.vlabel[r.v] : "No verdict"} · vs 200d ${pct(r.vs200)} · 3m ${pct(r.c3)}` + (r.b ? ` · Rel. trend ${rsTxt(r.rs)} · RS 3m ${pct(r.rs3)} vs ${r.b}` : "")
+    + (r.bo ? ` · Breakout ${pct(r.bo.up)} above ${num(r.bo.lv, r.d)}` : "") + (r.bd ? ` · Breakdown ${pct(r.bd.up)} below ${num(r.bd.lv, r.d)}` : "") + ` · ${lbI + 1} of ${lbList.length}`; }
 function openLB(list, i) { const l = list.filter(r => r && r.img); if (!l.length) return; lbI = Math.max(0, l.indexOf(list[i])); lbList = l; showLB(); if (!$("lb").open) $("lb").showModal(); }
 function openOne(t, ctx) { const l = (ctx || [byT[t]]).filter(r => r && r.img); openLB(l, l.findIndex(r => r.t === t)); }
 $("lb-p").onclick = () => { lbI = (lbI - 1 + lbList.length) % lbList.length; showLB(); };

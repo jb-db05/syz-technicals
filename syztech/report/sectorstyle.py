@@ -521,6 +521,75 @@ def evolution_page(deck, sect, history, asof, note):
     return s
 
 
+def _where(r) -> str:
+    g = r.group if isinstance(r.group, str) else ""
+    if g.endswith("Ratios"):
+        return "Style & size ratio"
+    if g == "Regions":
+        return "Region (vs MSCI ACWI)"
+    for reg, _b, _bn, sg, ig, styg in REGIONS:
+        if g in (sg, ig, styg):
+            kind = "sector" if g == sg else ("supersector" if reg == "Europe" else "industry group") if g == ig else "style & size"
+            return f"{'EM' if reg == 'EM' else REGION_NAME[reg]} · {kind}"
+    return g
+
+
+def breakout_rows(df: pd.DataFrame) -> list[tuple]:
+    """(row, prefix, up) for every series with a breakout (bo) or breakdown (bd): breakouts first, most recent break first."""
+    out = []
+    for p, up in (("bo", True), ("bd", False)):
+        if p not in df.columns:
+            continue
+        x = df[df[p].notna()].copy()
+        x["_o"] = x[f"{p}_up"].abs()
+        out += [(r, p, up) for r in x.sort_values([f"{p}_wk", "_o"], ascending=[True, False]).itertuples()]
+    return out
+
+
+def breakout_pages(deck, df: pd.DataFrame, asof: str, per_page: int = 16):
+    """'Breakouts and breakdowns': screen filter (`trend.breakout`, daily closes), never part of the verdict."""
+    rows_ = breakout_rows(df)
+    nbo = sum(1 for *_x, up in rows_ if up)
+    title = f"Breakouts and breakdowns: {nbo} breakout{'s' if nbo != 1 else ''}, {len(rows_) - nbo} breakdown{'s' if len(rows_) - nbo != 1 else ''} in the last 20 trading days"
+    note = ("Screen filter, not part of the verdict. Breakout: first close above a resistance within the last 20 trading days, a close since then ≥ 2% above it, "
+            "the last close still above; breakdown: the exact mirror below a support. Levels: 52-week base (highest / lowest close of the prior 252 days, "
+            "set ≥ 65 days before the break) or ≥ 2 swing highs / lows of the trend rule within 3%, ≥ 65 days apart. BB: a close since the break outside "
+            "the 100-day 2σ Bollinger band. Level dashed in the chart.")
+    if not rows_:
+        s = deck.titled(title, "")
+        text(s, X0, 2.6, W, 0.4, "No index or ratio broke out or broke down in the last 20 trading days.", size=12, color=NAVY)
+        source(s, asof, note)
+        return
+    hdr = ["Index / ratio", "Where", "Signal", "Level broken", "Level", "vs level", "Trend", "Rel. trend"]
+    col_w = [2.3, 1.75, 0.95, 2.75, 0.8, 0.75, 1.1, 1.3]
+    k = sum(col_w)
+    col_w = [w_ * W / k for w_ in col_w]
+    for page in range(0, len(rows_), per_page):
+        chunk = rows_[page:page + per_page]
+        s = deck.titled(title + (f" ({page // per_page + 1})" if len(rows_) > per_page else ""), "")
+        rows, st = [], {}
+        for i, (r, p, up) in enumerate(chunk):
+            g = lambda f: getattr(r, f"{p}_{f}")
+            kind = getattr(r, p)
+            sw = f"{int(g('n'))} swing {'highs' if up else 'lows'}"
+            lvl = {"A": "52-week base", "B": sw, "A+B": f"Base + {sw}"}.get(kind, kind)
+            age, wk = int(g("age")), int(g("wk"))
+            age_t = f"{age / 252:.1f} yrs" if age >= 252 else f"{round(age / 21)} months"
+            lvl += (" · BB" if bool(g("bb")) else "") + f" · {'today' if wk == 0 else f'{wk} d ago'} · level {age_t} old"
+            is_ratio = isinstance(r.group, str) and r.group.endswith("Ratios")
+            rtxt, rst = _rel_cell(r.rel_state) if not is_ratio else (EN_DASH, _NA)
+            rows.append([r.name if is_ratio else short_name(r.name), _where(r), "Breakout" if up else "Breakdown", lvl,
+                         num(g("lv"), int(r.decimals)), _p(g("up")), _vtxt(r.verdict), rtxt])
+            st[(i, 0)] = {"align": PP_ALIGN.LEFT}
+            st[(i, 2)] = _badge(MINT if up else MULB)
+            st[(i, 5)] = _posneg(g("up"))
+            st[(i, 6)] = _vstyle(r.verdict)
+            st[(i, 7)] = rst
+        rh = min(0.32, 5.0 / (len(rows) + 1))
+        table(s, X0, 2.3, W, hdr, rows, col_w, row_h=rh, size=9 if rh >= 0.26 else 8, styles=st)
+        source(s, asof, note)
+
+
 def build_sector_style(df: pd.DataFrame, charts: dict, maps: dict, out: Path, template: Path, *, edition: str, asof: str,
                        dropped: list[str], draft: bool = True, history: list | None = None) -> Path:
     """df: one row per universe ticker with instrument_table + add_momentum columns and region / sector_key / group."""
@@ -575,6 +644,9 @@ def build_sector_style(df: pd.DataFrame, charts: dict, maps: dict, out: Path, te
         box(s, x0, 2.95, 3.3, bh, "F6F7F9")
         text(s, x0 + 0.15, 3.07, 3.0, bh - 0.15, [[("• " + l, {})] for l in ls], size=10 if est < 20 else 9)
     source(s, asof, "Ratio trends: the trend rules applied to the ratio of the two indices; Neutral ratios are not listed." + drop_note)
+
+    # ── breakouts and breakdowns (screen filter)
+    breakout_pages(deck, df, asof)
 
     # ── regions against the ACWI
     reg_df = pd.concat([regions[regions.ticker == "MXWD Index"], _sort(regions[regions.ticker != "MXWD Index"])])

@@ -79,7 +79,8 @@ def deck_chart(close: pd.Series, row: dict, out: str | Path, *, badge: str | Non
                trendlines: list[Trendline] | None = None, benchmark: pd.Series | None = None,
                benchmark_name: str | None = None, ma50_colour: str = MA50_BLUE, show_52w: bool = False,
                show_band100: bool = True, page: str = "16x9", breadth: pd.DataFrame | None = None,
-               breadth_label: str = "constituents", lists: list[str] | None = None) -> Path:
+               breadth_label: str = "constituents", lists: list[str] | None = None,
+               breaks: list[dict] | None = None) -> Path:
     family = register_fonts()
     plt.rcParams.update({"font.family": [family, "DejaVu Sans"], "font.size": 10, "axes.edgecolor": GREY,
                          "xtick.color": NAVY, "ytick.color": NAVY})
@@ -155,6 +156,15 @@ def deck_chart(close: pd.Series, row: dict, out: str | Path, *, badge: str | Non
             ax.plot([xa, x[-1]], [v, v], color="#8A93A6", lw=1.0, ls=(0, (1.5, 2.5)), zorder=1)
             _axis_tag(tags, v, f"{lab} {num(v, dec)}", "#E4E7EE", fg=NAVY)
 
+    # breakout / breakdown level (screen filter, `trend.breakout`): dashed Mint / Mulberry from its first touch
+    for bk in breaks or []:
+        v, up = float(bk["level"]), bool(bk["up"])
+        colour = MINT if up else MULBERRY
+        xa = max(int(close.index.searchsorted(pd.Timestamp(bk["first"]))) - start, 0)
+        ax.plot([xa, x[-1]], [v, v], color=colour, lw=1.4, ls=(0, (6, 3)), zorder=2,
+                label="Breakout level" if up else "Breakdown level")
+        _axis_tag(tags, v, f"{'breakout' if up else 'breakdown'} {num(v, dec)}", colour)
+
     # scale fixed from price, averages, levels and bands – trendlines never stretch it
     window = close.iloc[sl]
     use_log = bool((window > 0).all())
@@ -192,8 +202,9 @@ def deck_chart(close: pd.Series, row: dict, out: str | Path, *, badge: str | Non
     yr = [i for i in range(1, len(idx)) if idx[i].year != idx[i - 1].year]
     ax.set_xticks(yr)
     ax.set_xticklabels([str(idx[i].year) for i in yr])
-    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), frameon=False, fontsize=9, ncol=4, labelcolor=NAVY,
-              borderaxespad=0.2)
+    n_leg = len(ax.get_legend_handles_labels()[1])
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), frameon=False, fontsize=9 if n_leg <= 4 else 8.5,
+              ncol=max(4, min(n_leg, 5)), labelcolor=NAVY, borderaxespad=0.2, columnspacing=2.0 if n_leg <= 4 else 1.2)
 
     if has_rs:
         rs = relative_strength(close, benchmark).reindex(close.index)
