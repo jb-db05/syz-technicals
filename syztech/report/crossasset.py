@@ -120,13 +120,40 @@ def watch(s: pd.Series, x: dict) -> dict | None:
     return best
 
 
+EDITIONS = Path("data/crossasset/editions.txt")   # one data date per published edition (YYYY-MM-DD)
+REF: dict = {}                                     # reference date of 'Changes': the previous edition
+
+
+def previous_edition(asof: pd.Timestamp, path: Path = EDITIONS) -> pd.Timestamp:
+    """Data date of the last edition before `asof` (changes are counted from it); a week earlier if none is recorded."""
+    try:
+        ds = [pd.Timestamp(x.strip()) for x in Path(path).read_text().split() if x.strip()]
+    except OSError:
+        ds = []
+    ds = [d for d in ds if d < asof]
+    return max(ds) if ds else asof - pd.Timedelta(days=7)
+
+
+def record_edition(asof: pd.Timestamp, path: Path = EDITIONS) -> None:
+    p = Path(path)
+    have = set(p.read_text().split()) if p.exists() else set()
+    if f"{asof:%Y-%m-%d}" not in have:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a") as f:
+            f.write(f"{asof:%Y-%m-%d}\n")
+
+
+def _ref(asof: pd.Timestamp) -> pd.Timestamp:
+    return REF.get("date", asof - pd.Timedelta(days=7))
+
+
 def _week_ago(s: pd.Series, asof: pd.Timestamp) -> pd.Series:
-    return s[s.index <= asof - pd.Timedelta(days=7)]
+    return s[s.index <= _ref(asof)]
 
 
 def _row(sid, name, cls, grp, dec, s, bench, asof, reads_as=""):
     x = _reading(s, bench)
-    x1 = _reading(_week_ago(s, asof), bench[bench.index <= asof - pd.Timedelta(days=7)] if bench is not None else None)
+    x1 = _reading(_week_ago(s, asof), bench[bench.index <= _ref(asof)] if bench is not None else None)
     stale = (asof - s.index[-1]).days > 10
     bp = None
     if reads_as in ("yield", "spread", "bp") and x.get("close") is not None:
@@ -350,6 +377,7 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
     u = load_universe()
     S = {sid: arch_series(arch, sid).dropna() for sid in have}
     asof = S["SPX Index"].index[-1]
+    REF["date"] = previous_edition(asof)
     bench = S.get(BENCH)
     out_dir = Path(out_dir)
     cdir = out_dir / "charts"
@@ -402,7 +430,7 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
     br, bot, brc = None, None, {}
     try:
         d = B.build(B.frame(arch))
-        last, wk = d.iloc[-1], d[d.date <= asof - pd.Timedelta(days=7)].iloc[-1]
+        last, wk = d.iloc[-1], d[d.date <= _ref(asof)].iloc[-1]
         w30 = d.iloc[-30:]
         th = B.thrust_days(d).iloc[-30:]
         pct50 = {lab: S[sid] for lab, sid in (("S&P 500", "BR_SPX_50D"), ("S&P 400 mid caps", "BR_MID_50D"),
@@ -411,7 +439,7 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
                   bp=int(last.BP), sp=int(last.SP), bp1w=int(wk.BP), sp1w=int(wk.SP), vd=round(float(last.VD), 1),
                   vs=round(float(last.VS), 1), vd1w=round(float(wk.VD), 1),
                   p50={k: round(float(v.iloc[-1]), 1) for k, v in pct50.items()},
-                  p50w={k: round(float(v[v.index <= asof - pd.Timedelta(days=7)].iloc[-1]), 1) for k, v in pct50.items()},
+                  p50w={k: round(float(v[v.index <= _ref(asof)].iloc[-1]), 1) for k, v in pct50.items()},
                   thrust=[dict(d=f"{r.date:%d %b}", u=round(float(r.u_share), 1), k="90% up" if r.up90 else "90% down" if r.down90 else "80% up")
                           for r in th.itertuples() if r.up80 or r.down90],
                   asof=f"{last.date.day} {last.date:%B %Y}", fit=dict(bp=round(B.SCALE["bp_sp_mae"], 1), st=round(B.SCALE["st_mae"], 1)))
@@ -421,7 +449,13 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
         hi = float(spx[spx.index > asof - pd.Timedelta(weeks=52)].max())
         dd = float(spx.iloc[-1] / hi - 1)
         bot = dict(dd=round(dd, 4), hi=round(hi, 2), show=dd <= -DD_SHOW)
-        bot.update(bottom_signal(d, S))
+        stale_br = (asof - last.date).days > 3                 # NYSE volumes behind the price data: not assessed
+        br["stale"] = bool(stale_br)
+        if stale_br:
+            bot["stale"] = f"{last.date.day} {last.date:%B}"
+            missing.append(f"NYSE advancing / declining volumes after {last.date.day} {last.date:%B %Y} (Lowry's sheet of the weekly workbook)")
+        else:
+            bot.update(bottom_signal(d, S))
     except ValueError as e:
         missing.append(str(e))
 
@@ -504,11 +538,12 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
 
     data = dict(emap=emap, asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, rows=rows, ratios=ratios, dash=dash, br=br, brc=brc,
                 vol=vol, sec=sec, bot=bot, view=analyst_view(), links=[dict(n=a, u=b, d=c) for a, b, c in LINKS],
-                missing=sorted(set(missing)), wk=f"{(asof - pd.Timedelta(days=7)).day} {(asof - pd.Timedelta(days=7)):%B}")
+                missing=sorted(set(missing)), wk=f"{_ref(asof).day} {_ref(asof):%B}")
     html = (ASSETS / "crossasset.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
     page = out_dir / "index.html"
     page.write_text(html, encoding="utf-8")
-    print(f"written: {page} – {len(rows)} series, {len(ratios)} ratios, data to {asof.date()}; missing: {len(set(missing))}")
+    record_edition(asof)
+    print(f"written: {page} – changes since {_ref(asof):%Y-%m-%d} – {len(rows)} series, {len(ratios)} ratios, data to {asof.date()}; missing: {len(set(missing))}")
     return page
 
 

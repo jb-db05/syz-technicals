@@ -62,3 +62,13 @@ def test_breaks_skips_series_with_values_at_or_below_zero():
     from syztech.report.crossasset import breaks
     s = pd.Series(np.linspace(-1, 1, 300), index=pd.bdate_range("2025-01-01", periods=300))
     assert breaks(s) is None
+
+
+def test_changes_are_counted_from_the_previous_edition(tmp_path):
+    from syztech.report.crossasset import previous_edition, record_edition
+    f = tmp_path / "e.txt"
+    asof = pd.Timestamp("2026-12-14")
+    assert previous_edition(asof, f) == pd.Timestamp("2026-12-07")      # nothing recorded: a week earlier
+    record_edition(pd.Timestamp("2026-12-04"), f); record_edition(asof, f); record_edition(asof, f)
+    assert f.read_text().split() == ["2026-12-04", "2026-12-14"]
+    assert previous_edition(asof, f) == pd.Timestamp("2026-12-04")

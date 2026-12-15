@@ -323,7 +323,7 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
     <p class="note">Momentum: direction of the 200-day average (▲ rising, ◆ flat, ▼ falling). Relative trend: slope of the 200-day average of the relative-strength line – indices against the benchmark named on hover (US price indices vs the S&P 500, MSCI USA growth / value vs the S&P 500 net return, European country indices vs the Stoxx 600, MSCI Europe size / style vs MSCI Europe, Asian and Japanese indices vs their regional MSCI index; local currencies, so Asian ratios include the currency), sectors against their regional index, regional indices against the MSCI World, the MSCI World against the MSCI ACWI. Sector and index tickers as in the weekly deck (S&P 500 net-return sectors, MSCI Europe, MSCI AC Asia ex Japan, MSCI Japan). Europe and Asia ex Japan real estate are left out: their indices have had no close since 31 May 2023. Click a cell for the chart.</p>
   </section>
   <section id="changes">
-    <div class="sh"><span class="k">Changes this week</span><h2 id="c-title"></h2><p id="c-sub"></p></div>
+    <div class="sh"><span class="k">Changes since the last edition</span><h2 id="c-title"></h2><p id="c-sub"></p></div>
     <div class="tw"><table class="t" id="c-table"></table></div>
   </section>
   <section id="watch">
@@ -443,7 +443,7 @@ $("v-box").innerHTML = D.view.lines.length
       ${a ? `<div class="kv"><span>${esc(tk(a.t))} vs 200-day</span><b class="${cls(a.vs200)}">${pct(a.vs200)}</b></div><div class="kv"><span>3 months</span><b class="${cls(a.c3)}">${pct(a.c3)}</b></div>` : ""}
     </div></div>`; });
   const br = D.br, vol = D.vol;
-  if (br) tiles.push(`<div class="dt"><h3>Breadth<small>NYSE</small></h3><div class="bd">
+  if (br) tiles.push(`<div class="dt"><h3>Breadth<small>NYSE${br.stale ? " · volumes to " + esc(br.asof.replace(/ \d{4}$/, "")) : ""}</small></h3><div class="bd">
       <div class="kv"><span>Short-Term Buying Interest</span><b>${br.st}</b></div>
       <div class="kv"><span>Volume Demand / Supply</span><b>${br.vd.toFixed(1)} / ${br.vs.toFixed(1)}</b></div>
       <div class="kv"><span>Buying Power − Selling Pressure</span><b class="${cls(br.bp - br.sp)}">${br.bp - br.sp >= 0 ? "+" : MINUS}${Math.abs(br.bp - br.sp)}</b></div>
@@ -502,10 +502,10 @@ drawEmap();
 /* changes */
 { const ch = ALL.filter(r => hasV(r.v) && hasV(r.v1w) && r.v !== r.v1w);
   const fch = ch.filter(r => fam(r.v) !== fam(r.v1w));
-  $("c-title").textContent = ch.length ? `${fch.length} change${fch.length === 1 ? "" : "s"} of verdict, ${ch.length - fch.length} of tilt` : "No verdict changed this week";
+  $("c-title").textContent = ch.length ? `${fch.length} change${fch.length === 1 ? "" : "s"} of verdict, ${ch.length - fch.length} of tilt since ${D.wk}` : `No verdict changed since ${D.wk}`;
   $("c-sub").textContent = `Each series read with the same rules on its data to ${D.wk} and to ${D.asof}. A change of tilt (Neutral + / Neutral –, Bearish (LM)) keeps the badge; a change of verdict moves it.`;
   ch.sort((a, b) => (fam(a.v) === fam(a.v1w)) - (fam(b.v) === fam(b.v1w)));
-  $("c-table").innerHTML = `<thead><tr><th>Series</th><th>Class</th><th class="c">A week ago</th><th class="c">Now</th><th class="c">200-day</th><th>Rule now</th><th class="r">1 month</th></tr></thead><tbody>`
+  $("c-table").innerHTML = `<thead><tr><th>Series</th><th>Class</th><th class="c">Last edition</th><th class="c">Now</th><th class="c">200-day</th><th>Rule now</th><th class="r">1 month</th></tr></thead><tbody>`
     + (ch.length ? ch.map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b>${r.ra ? `<span class="tk">${RA[r.ra]}</span>` : ""}</td><td>${esc(r.c === "Ratios" ? r.g : r.c)}</td><td class="c">${pill(r.v1w)}</td><td class="c">${pill(r.v)}</td><td class="c">${slope(r.s)}</td><td class="wrap">${esc(rule(r.rule))}</td><td class="r">${chg(r, 1)}</td></tr>`).join("")
        : `<tr><td colspan="7" class="dim">No series changed verdict between ${D.wk} and ${D.asof}.</td></tr>`) + "</tbody>";
   bindRows("c-table", ch); }
@@ -572,7 +572,7 @@ function plates(el, items) {
   $(el).querySelectorAll(".plate").forEach(p => p.onclick = () => openLB(plateList, +p.dataset.i));
 }
 if (D.br) { const b = D.br, dd = (a, c) => `<span class="${cls(a - c)}">${a - c >= 0 ? "+" : MINUS}${Math.abs(a - c).toFixed(Number.isInteger(a) ? 0 : 1)} on the week</span>`;
-  $("b-title").textContent = `Short-Term Buying Interest ${b.st}; Volume Demand ${b.vd.toFixed(1)} against Supply ${b.vs.toFixed(1)}`;
+  $("b-title").textContent = (b.stale ? `Data to ${b.asof} – NYSE volumes not yet updated. ` : "") + `Short-Term Buying Interest ${b.st}; Volume Demand ${b.vd.toFixed(1)} against Supply ${b.vs.toFixed(1)}`;
   $("b-stats").innerHTML = [
     [b.st, "Short-Term Buying Interest", `${dd(b.st, b.st1w)} · 30-session low ${b.st_min} (${b.st_min_date})`],
     [`${b.vd.toFixed(1)} / ${b.vs.toFixed(1)}`, "Volume Demand / Supply", dd(b.vd, b.vd1w)],
@@ -594,7 +594,8 @@ if (D.br) { const b = D.br, dd = (a, c) => `<span class="${cls(a - c)}">${a - c 
   $("s-title").textContent = v.vix != null ? `VIX ${num(v.vix, 1)}, ${v.vix > v.vix3m ? "above" : "below"} the 3-month VIX` : "Volatility and sentiment";
   $("s-stats").innerHTML = st.map(([a, l, s]) => `<div class="stat"><b>${a}</b><span><b style="font-size:13px;min-width:0;color:var(--ink)">${l}</b><br>${s}</span></div>`).join("");
   const bo = D.bot;
-  if (bo && bo.show) { const col = s => s === "MET" ? "var(--mint)" : s === "PARTLY MET" ? "var(--amber)" : "var(--orange)";
+  if (bo && bo.show && bo.stale) $("s-bottom").innerHTML = `<div class="card" style="margin-bottom:16px"><div class="lab">Bottom signal – S&P 500 ${pct(bo.dd)} from its 52-week high</div><p style="margin:8px 0 0">Not assessed: the NYSE advancing and declining volumes stop on ${esc(bo.stale)}, and the oversold and demand conditions are read on them. The signal is shown again once the volumes are in the data.</p></div>`;
+  else if (bo && bo.show) { const col = s => s === "MET" ? "var(--mint)" : s === "PARTLY MET" ? "var(--amber)" : "var(--orange)";
     const L = [["1 · Oversold", `Short-Term Buying Interest at or below 66 in the last 30 sessions (low ${bo.st_min} on ${esc(bo.st_min_date)}).`],
                ["2 · Pessimism", `${esc(bo.why) || "No reading."}${bo.capit ? " A 90% down day printed." : " No 90% down day (capitulation)."}${bo.jpm ? "" : " JPM Global Equity Sentiment not yet in the data."}`],
                ["3 · Demand", bo.up80.length ? `80% up days since the low: ${bo.up80.join(", ")}. Trigger: a 90% up day, or two consecutive 80% up days.` : "Trigger: a 90% up day, or two consecutive 80% up days."]];
@@ -618,7 +619,7 @@ $("m-list").innerHTML = [
   ["Ratios", "Price of the first leg ÷ price of the second, rebased to 100; cyclicals ÷ defensives uses equal-weight baskets of MSCI World sectors (technology, discretionary, industrials, financials, materials, energy ÷ staples, health care, utilities)."],
   ["Breadth", "Syz replicas of NYSE breadth (advancing and declining issues and volume): Short-Term Buying Interest, Buying Power and Selling Pressure, Volume Demand and Supply; 90% days use the upside share of volume."],
   ["Bottom signal", "Shown only while the S&P 500 is at least 10% below its 52-week high: oversold (Short-Term ≤ 66), pessimism (VIX − VIX3M ≥ 10, AAII bull − bear ≤ −20 or JPM Global Equity Sentiment ≤ −1 or below its band), then demand (a 90% up day or two consecutive 80% up days)."],
-  ["Changes", "This week's verdict against the verdict on the data to the same day a week earlier, same rules."]
+  ["Changes", "Today's verdict against the verdict on the data to the previous edition, same rules."]
 ].map(([k, t]) => `<div class="mrow"><b>${k}</b><span>${t}</span></div>`).join("");
 $("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}.` + (D.missing.length ? ` Not yet in the data: ${D.missing.join(", ")}.` : "");
 
