@@ -246,6 +246,10 @@ button.flag:hover { color: var(--amber) } button.flag[aria-pressed="true"] { col
 .fb .tr i { position: absolute; top: 0; height: 100%; border-radius: 3px } .fb .tr b { position: absolute; top: -3px; width: 2px; height: 18px; background: var(--ink) }
 .fb.hot { font-weight: 800 } .fb .vv { text-align: right; font-variant-numeric: tabular-nums }
 @media (max-width: 900px) { .dv { grid-template-columns: minmax(0, 1fr) } }
+.btag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #fff; white-space: nowrap; vertical-align: 1px }
+.btag.up { background: var(--mint) } .btag.dn { background: var(--mulb) }
+#b-table { font-size: 12.5px } #b-table th, #b-table td { padding-left: 6px; padding-right: 6px } #b-table td.nm { white-space: normal; min-width: 200px } #b-table td.wrap { white-space: normal } #b-table td:nth-child(3) { min-width: 240px }
+#b-table .pill.sm { min-width: 84px; padding: 2px 5px }
 .msg { font-size: 13px; color: var(--muted) } #l-area { width: 100%; min-height: 90px; font: 12px monospace; margin-top: 8px }
 </style>
 <header class="mast">
@@ -260,7 +264,7 @@ button.flag:hover { color: var(--amber) } button.flag[aria-pressed="true"] { col
     <div class="counts" id="m-counts"></div>
   </div>
 </header>
-<nav class="sec" aria-label="Sections"><div class="wrap"><a href="#readings">Key readings</a><a href="#short">Shortlist</a><a href="#watch">Watch list</a><a href="#mylist">My short list</a><a href="#clusters">Clusters</a><a href="#rot">Rotation</a><a href="#anchors">Anchors</a><a href="#method">Method</a></div></nav>
+<nav class="sec" aria-label="Sections"><div class="wrap"><a href="#readings">Key readings</a><a href="#short">Shortlist</a><a href="#watch">Watch list</a><a href="#brk">Breakouts</a><a href="#mylist">My short list</a><a href="#clusters">Clusters</a><a href="#rot">Rotation</a><a href="#anchors">Anchors</a><a href="#method">Method</a></div></nav>
 <main class="wrap">
   <section id="readings">
     <div class="sh"><span class="k">Key readings</span><h2 id="r-title"></h2><p>Rules-based facts from the trend engine; no published view.</p></div>
@@ -273,6 +277,11 @@ button.flag:hover { color: var(--amber) } button.flag[aria-pressed="true"] { col
   <section id="watch">
     <div class="sh"><span class="k">Watch list</span><h2 id="w-title"></h2><p id="w-sub"></p></div>
     <div class="tw"><table id="w-table"></table></div>
+  </section>
+  <section id="brk">
+    <div class="sh"><span class="k">Breakouts and breakdowns</span><h2 id="b-title"></h2><p id="b-sub"></p></div>
+    <div class="controls" id="b-f"></div>
+    <div class="tw"><table id="b-table"></table></div>
   </section>
   <section id="mylist">
     <div class="sh"><span class="k">My short list</span><h2 id="l-title"></h2><p>Your own selection: click ★, ★★ or ★★★ at the right of any theme or anchor row, or in the chart window (keys 1, 2, 3). Click the lit stars again to remove. Kept in this browser only.</p></div>
@@ -370,7 +379,10 @@ const stars = r => { const n = FL.get(r.t) || 0, b = k => `<button class="flag" 
   return `<span class="fl">${b(1)}${b(2)}${b(3)}</span>`; };
 const TH = `<thead><tr class="grp"><th colspan="2"></th><th colspan="4"><span style="background:var(--navy)">Absolute momentum</span></th><th colspan="5"><span style="background:var(--orange)">vs MSCI ACWI</span></th><th><span style="background:var(--blueb)">Verdict</span></th><th></th></tr>
   <tr><th>Theme</th><th>Cluster</th><th class="c">200-day</th><th class="r">vs 200d</th><th class="r">3m</th><th class="r">12m</th><th class="c">Rel. trend</th><th class="r">RS 3m</th><th class="r">RS 6m</th><th class="r">RS 12m</th><th class="c">Rank</th><th class="c">Trend</th><th class="c" title="My short list: one, two or three stars">★ / ★★ / ★★★</th></tr></thead>`;
-const trow = (r, withCl = true) => `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ (Equity|Index|Curncy)$/, ""))}</span></td>${withCl ? `<td class="dim" style="white-space:normal">${esc(byC[r.cid].n)}</td>` : ""}
+const ago = d => d === 0 ? "today" : `${d}d ago`;
+const btag = r => (r.bo ? `<span class="btag up" title="Breakout ${ago(r.bo.d)}: close above ${r.bo.lv.toFixed(1)}">Breakout</span>` : "")
+  + (r.bd ? `<span class="btag dn" title="Breakdown ${ago(r.bd.d)}: close below ${r.bd.lv.toFixed(1)}">Breakdown</span>` : "");
+const trow = (r, withCl = true) => `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ (Equity|Index|Curncy)$/, ""))}</span>${btag(r)}</td>${withCl ? `<td class="dim" style="white-space:normal">${esc(byC[r.cid].n)}</td>` : ""}
   <td class="c">${badge(SLO, r.s200)}</td><td class="r ${cls(r.vs200)}">${pct(r.vs200)}</td><td class="r ${cls(r.c3)}">${pct(r.c3)}</td><td class="r ${cls(r.c12)}">${pct(r.c12)}</td>
   <td class="c">${badge(REL, r.rs)}</td><td class="r ${cls(r.rs3)}">${pct(r.rs3)}</td><td class="r ${cls(r.rs6)}">${pct(r.rs6)}</td><td class="r ${cls(r.rs12)}">${pct(r.rs12)}</td><td class="c">${rk(r.rank)}</td><td class="c">${pill(r.v)}</td><td class="c">${stars(r)}</td></tr>`;
 const fill = (id, rows) => { $(id).innerHTML = TH + "<tbody>" + (rows.map(r => trow(r)).join("") || `<tr><td colspan="13" class="dim">No theme meets the rule.</td></tr>`) + "</tbody>";
@@ -396,7 +408,7 @@ function drawC() {
       return `<tr class="click cl2 ${op ? "open" : ""}" data-c="${c.cid}" tabindex="0"><td class="nm"><span class="car">›</span>${esc(c.n)}${c.single ? `<span class="par">stand-alone</span>` : ""}</td><td class="c">${c.size}</td><td class="r">${c.beta.toFixed(2)}</td>
         <td class="c">${badge(SLO, c.s200)}</td><td class="r ${cls(c.c12)}">${pct(c.c12)}</td><td class="c">${badge(REL, c.rs)}</td><td class="r ${cls(c.rs3)}">${pct(c.rs3)}</td><td class="r ${cls(c.rs6)}">${pct(c.rs6)}</td><td class="r ${cls(c.rs12)}">${pct(c.rs12)}</td>
         <td class="c">${rk(c.rank)}</td><td class="c">${pill(c.v)}</td><td>${bar(c)}</td><td></td></tr>`
-        + (op ? mem.map(r => `<tr class="click sub" data-t="${esc(r.t)}" tabindex="0"><td class="nm">${esc(r.n)}<span class="tk">${esc(r.t.replace(/ (Equity|Index|Curncy)$/, ""))}</span>${D.short.includes(r.t) ? ` <span class="par" style="color:var(--orange);border-color:var(--orange)">shortlist</span>` : ""}</td><td></td><td class="r">${r.beta.toFixed(2)}</td>
+        + (op ? mem.map(r => `<tr class="click sub" data-t="${esc(r.t)}" tabindex="0"><td class="nm">${esc(r.n)}<span class="tk">${esc(r.t.replace(/ (Equity|Index|Curncy)$/, ""))}</span>${btag(r)}${D.short.includes(r.t) ? ` <span class="par" style="color:var(--orange);border-color:var(--orange)">shortlist</span>` : ""}</td><td></td><td class="r">${r.beta.toFixed(2)}</td>
           <td class="c">${badge(SLO, r.s200)}</td><td class="r ${cls(r.c12)}">${pct(r.c12)}</td><td class="c">${badge(REL, r.rs)}</td><td class="r ${cls(r.rs3)}">${pct(r.rs3)}</td><td class="r ${cls(r.rs6)}">${pct(r.rs6)}</td><td class="r ${cls(r.rs12)}">${pct(r.rs12)}</td>
           <td class="c">${rk(r.rank)}</td><td class="c">${pill(r.v)}</td><td class="dim" style="white-space:normal;font-size:11.5px">${esc(r.sub && r.sub !== c.n ? r.sub : "")}${r.dups ? (r.sub && r.sub !== c.n ? " · " : "") + "also: " + esc(r.dups) : ""}</td><td class="c">${stars(r)}</td></tr>`).join("") : ""); }).join("") + "</tbody>";
 }
@@ -539,6 +551,27 @@ function drawL() {
   drawDiv();
   const a = document.querySelector('nav.sec a[href="#mylist"]'); if (a) a.textContent = `My short list${n ? " (" + n + ")" : ""}`;
 }
+/* breakouts and breakdowns (daily closes, screen filter only) */
+const BRK = [...T, ...A].filter(r => r.bo || r.bd), nBo = BRK.filter(r => r.bo).length, nBd = BRK.filter(r => r.bd).length;
+let bSide = "all";
+const KIND = (x, up) => x.k === "A" ? `Base – ${up ? "52-week closing high" : "52-week closing low"}` : x.k === "B" ? (up ? "Resistance – swing highs" : "Support – swing lows") : `Base + ${up ? "resistance" : "support"}`;
+function drawB() {
+  $("b-title").textContent = `${nBo} breakout${nBo === 1 ? "" : "s"}, ${nBd} breakdown${nBd === 1 ? "" : "s"} – ${BRK.filter(r => T.includes(r)).length} themes, ${BRK.filter(r => !T.includes(r)).length} anchors`;
+  $("b-sub").textContent = `Breakout: first close above a resistance within the last 20 trading days, a close since then at least 2% above it, the last close still above. Breakdown: the mirror below a support. Level: a base (a new 52-week closing high or low after 65 days or more on the other side of it) or two or more swing points within 3% and 65 days apart. BB: a close since the break outside the 100-day 2σ band. A screen filter on daily closes – it never changes a verdict.`;
+  $("b-f").innerHTML = [["all", `All ${BRK.length}`], ["bo", `Breakouts ${nBo}`], ["bd", `Breakdowns ${nBd}`]].map(([k, l]) => `<button class="chip" type="button" data-k="${k}" aria-pressed="${bSide === k}">${l}</button>`).join(" ");
+  const rows = [];
+  BRK.forEach(r => { if (r.bo && bSide !== "bd") rows.push([r, r.bo, true]); if (r.bd && bSide !== "bo") rows.push([r, r.bd, false]); });
+  rows.sort((a, b) => (b[2] - a[2]) || a[1].d - b[1].d);
+  $("b-table").innerHTML = `<thead><tr><th>Name</th><th>Cluster / anchor</th><th>Level broken</th><th class="r">Level</th><th class="r">Above / below</th><th class="c">200-day</th><th class="c">Rel. trend</th><th class="c">Trend</th><th class="c" title="My short list">★ / ★★ / ★★★</th></tr></thead><tbody>`
+    + (rows.map(([r, x, up]) => `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ (Equity|Index|Curncy)$/, ""))}</span><span class="btag ${up ? "up" : "dn"}">${up ? "Breakout" : "Breakdown"}</span></td>
+      <td class="dim wrap">${esc(grpOf(r))}</td><td class="wrap">${KIND(x, up)}${x.bb ? ` <span class="par" title="A close since the break outside the 100-day 2σ band">BB</span>` : ""}<br><span class="dim" style="font-size:11.5px">broken ${ago(x.d)} · level set ${Math.round(x.age / 21)} months earlier</span></td>
+      <td class="r">${x.lv.toFixed(1)}</td><td class="r ${cls(x.up)}">${pct(x.up)}</td><td class="c">${badge(SLO, r.s200)}</td><td class="c">${badge(REL, r.rs)}</td><td class="c">${pill(r.v)}</td><td class="c">${stars(r)}</td></tr>`).join("")
+      || `<tr><td colspan="9" class="dim">Nothing fired on these closes.</td></tr>`) + "</tbody>";
+  $("b-table").onclick = e => { if (flagClick(e)) return; const tr = e.target.closest("tr.click"); if (tr) openOne(tr.dataset.t, rows.map(x => x[0])); };
+}
+$("b-f").onclick = e => { const b = e.target.closest(".chip"); if (b) { bSide = b.dataset.k; drawB(); } };
+drawB();
+
 /* diversification check: residual correlations (ACWI move removed) and factor exposures of the names shown */
 const DV = D.div, DI = {}; DV.order.forEach((t, i) => DI[t] = i);
 const NDV = DV.order.length, rho = (a, b) => { if (a === b) return 1; let i = DI[a], j = DI[b]; if (i == null || j == null) return null; if (i > j) [i, j] = [j, i];
@@ -599,9 +632,9 @@ async function saveFile(name, text) {               // claude.ai: the viewer con
 }
 async function downloadList(rows, starsOf) { if (!rows.length) { $("l-msg").textContent = "Nothing in the list"; return; }
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`, pc = v => v == null ? "" : (v * 100).toFixed(1);
-  const csv = [["Bloomberg ticker", "Name", "Stars", "Kind", "Cluster / anchor", "Trend", "200-day", "Relative trend vs MSCI ACWI", "vs 200d %", "3m %", "12m %", "RS 3m %", "RS 6m %", "RS 12m %", "Momentum rank", "Data to"].join(",")]
+  const csv = [["Bloomberg ticker", "Name", "Stars", "Kind", "Cluster / anchor", "Trend", "200-day", "Relative trend vs MSCI ACWI", "vs 200d %", "3m %", "12m %", "RS 3m %", "RS 6m %", "RS 12m %", "Momentum rank", "Breakout / breakdown", "Level broken", "Days since the break", "Data to"].join(",")]
     .concat(rows.map(r => [q(r.t), q(r.n), starsOf.get(r.t) || "", T.includes(r) ? "Theme" : "Anchor", q(grpOf(r)), q(D.vlabel[r.v] || ""), r.s200 || "", r.rs || "",
-      pc(r.vs200), pc(r.c3), pc(r.c12), pc(r.rs3), pc(r.rs6), pc(r.rs12), r.rank ?? "", q(D.asof)].join(","))).join("\r\n");
+      pc(r.vs200), pc(r.c3), pc(r.c12), pc(r.rs3), pc(r.rs6), pc(r.rs12), r.rank ?? "", r.bo ? "Breakout" : r.bd ? "Breakdown" : "", (r.bo || r.bd) ? (r.bo || r.bd).lv.toFixed(2) : "", (r.bo || r.bd) ? (r.bo || r.bd).d : "", q(D.asof)].join(","))).join("\r\n");
   const name = `Syz_thematic_short_list_${D.asof.replace(/ /g, "_")}.csv`;
   const res = await saveFile(name, "\ufeff" + csv);
   if (res === "saved") { $("l-area").hidden = true; $("l-msg").textContent = `${rows.length} name${rows.length === 1 ? "" : "s"} saved as ${name}`; return; }

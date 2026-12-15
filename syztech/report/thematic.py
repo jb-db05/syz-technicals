@@ -23,6 +23,7 @@ from ..indicators.rs import relative_strength
 from ..io.bloomberg_prices import load_prices
 from ..research.theme_clusters import average_linkage, run as run_clusters
 from ..research.theme_cluster_page import NAMES
+from ..trend.breakout import DAILY, breakouts
 from ..trend.rules import INSUFFICIENT, evaluate
 from ..trend.score import relative_verdict, resolve_levels
 
@@ -249,7 +250,8 @@ def build_review(prices_dir="data/prices_thematics", universe="data/universe_the
         series[t] = s
         r = read(s, bench)
         rows.append(dict(ticker=t, name=i.name, type=i.type, cid=int(i.cid), cluster=i.cluster, single=bool(i.single), sub=i.sub, parent="",
-                         beta=float(i.beta), dups=", ".join(x.rsplit(" ", 1)[0] for x in dropped.get(t, [])), **r))
+                         beta=float(i.beta), dups=", ".join(x.rsplit(" ", 1)[0] for x in dropped.get(t, [])), **r,
+                         **breakouts(s, DAILY)))        # screen filter only (15 Dec 2026): bo* breakout, bd* breakdown
     allrows = pd.DataFrame(rows)
     th = allrows[allrows.type == THEME].copy()
     th["mom_rank"] = pct_rank(th.mom)

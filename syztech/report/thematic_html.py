@@ -47,7 +47,18 @@ def _row(r, img):
     return dict(v=_s(r.verdict), rule=_s(r.rule), s200=_s(getattr(r, "slope200", None)), rs=_s(getattr(r, "rel_state", None)),
                 vs200=_f(getattr(r, "vs200", None)), c1=_f(getattr(r, "chg1m", None)), c3=_f(getattr(r, "chg3m", None)),
                 c12=_f(getattr(r, "chg12m", None)), fh=_f(getattr(r, "from_hi52", None)), rs3=_f(r.rs3), rs6=_f(r.rs6), rs12=_f(r.rs12),
-                mom=_f(r.mom, 2), rank=_f(r.mom_rank, 0), beta=_f(r.beta, 2), img=img)
+                mom=_f(r.mom, 2), rank=_f(r.mom_rank, 0), beta=_f(r.beta, 2), img=img, **_brk(r))
+
+
+def _brk(r) -> dict:
+    """Breakout / breakdown of the daily screen (syztech.trend.breakout), only when one fired."""
+    out = {}
+    for pre in ("bo", "bd"):
+        k = _s(getattr(r, pre, None))
+        if k and k != "nan":
+            out[pre] = dict(k=k, lv=_f(getattr(r, f"{pre}_lv")), d=int(getattr(r, f"{pre}_wk")), age=int(getattr(r, f"{pre}_age")),
+                            up=_f(getattr(r, f"{pre}_up")), bb=bool(getattr(r, f"{pre}_bb")), d0=_s(getattr(r, f"{pre}_d0")))
+    return out
 
 
 def build(out_dir: Path = OUT, charts: bool = True, edition: str = "") -> Path:
@@ -66,9 +77,11 @@ def build(out_dir: Path = OUT, charts: bool = True, edition: str = "") -> Path:
             png = work / f"{_slug(key)}.png"
             row = {"ticker": key if not key.startswith("cluster:") else f"Equal-weight composite of {r.n} themes", "name": name, "decimals": 1,
                    "support": r.support, "resistance": r.resistance, "support_origin": r.support_origin, "resistance_origin": r.resistance_origin}
+            brk = [dict(level=getattr(r, f"{pre}_lv"), first=getattr(r, f"{pre}_d0"), up=pre == "bo") for pre in ("bo", "bd")
+                   if not key.startswith("cluster:") and isinstance(getattr(r, pre, None), str)]
             try:
                 deck_chart(s, row, png, badge=r.verdict if r.verdict in BADGES else None, badge_kind="mechanical", benchmark=rv.bench,
-                           benchmark_name="MSCI ACWI", page="a4")
+                           benchmark_name="MSCI ACWI", page="a4", breaks=brk)
             except Exception as e:                      # one bad series must not stop the run
                 print(f"chart skipped: {key}: {e}")
                 continue
