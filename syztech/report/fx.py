@@ -22,6 +22,7 @@ from PIL import Image
 
 from ..charts.deck_chart import deck_chart
 from ..io.bloomberg_prices import load_prices
+from ..trend.breakout import DAILY, breakouts
 from .commodities import _f, _s, _slug, standalone
 from .thematic import read
 from .weekly import VLABEL
@@ -40,6 +41,19 @@ def _reading(s: pd.Series) -> dict:
     x = read(s, None)
     return {k: x.get(k) for k in ("verdict", "rule", "slope200", "vs200", "chg1m", "chg3m", "chg12m", "from_hi52",
                                   "support", "resistance", "support_origin", "resistance_origin")}
+
+
+def breaks_of(s: pd.Series) -> list[dict]:
+    """Breakout / breakdown screen on daily closes (`syztech.trend.breakout`, DAILY clock) – a screen filter, never part of
+    the verdict. A cross is screened once, on its market quote; the page shows it from both sides (a breakout of EURUSD
+    is a breakdown of USD against EUR)."""
+    f, out = breakouts(s, DAILY), []
+    for pre, up in (("bo", True), ("bd", False)):
+        if f.get(pre):
+            out.append(dict(up=up, type=f[pre], level=f[f"{pre}_lv"], days=int(f[f"{pre}_wk"]), age=int(f[f"{pre}_age"]),
+                            beyond=round(float(f[f"{pre}_up"]), 5), bb=bool(f[f"{pre}_bb"]), n=int(f[f"{pre}_n"]),
+                            first=f[f"{pre}_d0"], d=f[f"{pre}_d"]))
+    return out
 
 
 def _hist(s: pd.Series, asof) -> dict:
@@ -104,7 +118,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
         s = P[r.ticker]
         x = _reading(s)
         x.update(t=r.ticker, n=f"{r.base}/{r.quote}" if r.group == "Crosses" else r.name, base=r.base, quote=r.quote or "",
-                 g=r.group, sub=r.sub, dec=int(r.decimals) if r.decimals != "" else 4, h=_hist(s, asof))
+                 g=r.group, sub=r.sub, dec=int(r.decimals) if r.decimals != "" else 4, h=_hist(s, asof), brk=breaks_of(s))
         rows.append(x)
 
     SI = strength_indices(P, pairs)
@@ -120,7 +134,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
         s = SI[c].dropna()
         x = _reading(s)
         x.update(t=f"{c} strength", n=f"{CUR_NAMES[c]} – equal-weight index vs the other {len(STRENGTH_CUR) - 1}", base=c, quote="", g="Strength",
-                 sub="", dec=1, h=_hist(s, asof))
+                 sub="", dec=1, h=_hist(s, asof), brk=breaks_of(s))
         strength.append(x)
 
     # charts (market-convention pairs, strength indices, anchors)
@@ -138,7 +152,8 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
                    "resistance": x["resistance"], "support_origin": x["support_origin"], "resistance_origin": x["resistance_origin"]}
             png = work / f"{_slug(x['t'])}.png"
             try:
-                deck_chart(s, row, png, badge=x["verdict"] if x["verdict"] in badges else None, badge_kind="mechanical", page="a4")
+                deck_chart(s, row, png, badge=x["verdict"] if x["verdict"] in badges else None, badge_kind="mechanical", page="a4",
+                           breaks=x["brk"])
                 with Image.open(png) as im:
                     im.convert("RGB").resize((1400, int(1400 * im.height / im.width)), Image.LANCZOS).save(p, quality=84)
             except Exception as e:                              # one bad series must not stop the run
@@ -148,7 +163,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
     def row(x):
         return dict(t=x["t"], n=x["n"], b=x["base"], q=x["quote"], g=x["g"], sub=_s(x["sub"]), v=_s(x["verdict"]), rule=_s(x["rule"]),
                     s=_s(x["slope200"]) or None, vs200=_f(x["vs200"]), c1=_f(x["chg1m"]), c3=_f(x["chg3m"]), c12=_f(x["chg12m"]),
-                    fh=_f(x["from_hi52"]), h=x["h"], img=x["img"])
+                    fh=_f(x["from_hi52"]), h=x["h"], img=x["img"], dec=x["dec"], brk=x["brk"])
     hist = [dict(k=f"{m}m", label=f"{m} months ago", date=f"{(asof - pd.DateOffset(months=m)).day} {(asof - pd.DateOffset(months=m)):%B %Y}")
             for m in HIST_MONTHS]
     data = dict(rot=rot, asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, cur=CUR, scur=STRENGTH_CUR, curnames=CUR_NAMES, hist=hist,
@@ -157,7 +172,9 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
     html = (ASSETS / "fx.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
     page = out_dir / "index.html"
     page.write_text(html, encoding="utf-8")
+    nb = [f"{x['n'] if x['g'] != 'Strength' else x['t']} {'breakout' if b['up'] else 'breakdown'}" for x in rows + strength for b in x["brk"]]
     print(f"written: {page} – {len(rows)} series, {len(strength)} strength indices, data to {asof.date()}; missing: {missing}")
+    print(f"breakouts / breakdowns ({len(nb)}): {', '.join(nb) or 'none'}")
     return page
 
 

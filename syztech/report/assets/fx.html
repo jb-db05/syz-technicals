@@ -236,7 +236,14 @@ tr.gh td { background: var(--surface); font-weight: 800; letter-spacing: .04em; 
 .fxm table.heat { min-width: 940px; width: 100% } .fxm th:first-child { width: 124px } .fxm th.lc { width: 74px }
 .fxm thead th { text-align: center; font-size: 12.5px } .fxm thead th small { display: block; font-weight: 600; opacity: .75; font-size: 10px; letter-spacing: 0 }
 .fxm td.rh { font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap } .fxm td.rh small { display: block; font-weight: 600; color: var(--muted); font-size: 10.5px }
-.fxm td.cell { font-size: 11.5px; padding: 0 2px } .fxm td.diag { background: var(--surface) !important; color: var(--muted); font-weight: 800; text-align: center; font-size: 12px }
+.fxm td.cell { font-size: 11.5px; padding: 0 2px; position: relative }
+.bk { position: absolute; top: 2px; right: 2px; font-style: normal; font-size: 8.5px; font-weight: 800; line-height: 1; padding: 2px 3px; border-radius: 4px; background: #fff; letter-spacing: .02em }
+.bk-u { color: #3BAF90 } .bk-d { color: #AC5D85 }
+.btag { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 800; color: #fff; white-space: nowrap; margin-left: 6px; vertical-align: 1px }
+.btag.u { background: var(--mint) } .btag.d { background: var(--mulb) }
+.lvl b { font-weight: 800 } .lvl small { display: block; color: var(--muted); font-size: 11.5px }
+.bbt { display: inline-block; border: 1.5px solid var(--orange); color: var(--orange); border-radius: 999px; padding: 0 6px; font-size: 10.5px; font-weight: 800; margin-left: 4px }
+.fxm td.cell .fxm td.diag { background: var(--surface) !important; color: var(--muted); font-weight: 800; text-align: center; font-size: 12px }
 .fxm td.split span { font-size: 13px; padding: 0 } .fxm td.lc { text-align: center; font-weight: 800; font-size: 13px }
 #x-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 3.05vw, 26px) } #x-sub { min-height: 3.2em }
 @media (max-width: 600px) { #x-sub { min-height: 4.8em } }
@@ -294,6 +301,12 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
     <div class="mapcard" id="o-map" style="max-width:900px;margin:0 auto"></div>
     <p class="note">x: close vs its 200-day average, %; y: change over three months (63 trading days), %. A cross is read on its own (it is already a relative price): a dot on the right means the first-named currency is above its 200-day average against the second. Currency indices: each currency against the other nine. Colour: trend verdict (Mint Bullish, Blueberry Neutral, Mulberry Bearish); an inverted pair shows the verdict of its market quote seen from the other side.</p>
   </section>
+  <section id="breaks">
+    <div class="sh"><span class="k">Breakouts and breakdowns</span><h2 id="b-title"></h2><p>First close beyond a meaningful level within the last 20 trading days, a close since then at least 2% beyond it, the last close still beyond it. Each cross is screened once, on its market quote, and shown from both sides. A screen, not part of the verdict. Click a row for the chart – the level is drawn dashed from its first touch.</p></div>
+    <div class="tools" id="b-filter" role="group" aria-label="Signals shown" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-f="all" aria-pressed="true">All</button><button class="chip" data-f="up" aria-pressed="false">Breakouts</button><button class="chip" data-f="down" aria-pressed="false">Breakdowns</button></div>
+    <div class="tw"><table class="t" id="b-table"></table></div>
+    <p class="note">Level broken – Base: highest (lowest) close of the prior 52 weeks, set at least 65 trading days before the break; Resistance / Support: two or more confirmed swing highs (lows) within 3% of each other and at least 65 trading days apart, never closed beyond before the break; both: the more extreme level. BB: a close since the break outside the 100-day 2σ Bollinger band. Above / Below: last close vs the level. Days: trading days since the first close beyond the level; level age: from its first touch to the break.</p>
+  </section>
   <section id="dollar">
     <div class="sh"><span class="k">Dollar</span><h2 id="d-title"></h2><p>The dollar indices, read with the same rules. Click a row for the chart.</p></div>
     <div class="tw"><table class="t" id="d-table"></table></div>
@@ -343,6 +356,12 @@ const X = D.rows.filter(r => r.g === "Crosses"), A = D.rows.filter(r => r.g !== 
 const SC = D.scur, NS = SC.length - 1, PAIR = {}; X.forEach(r => PAIR[r.b + r.q] = r);
 const byT = {}; [...D.rows, ...S].forEach(r => byT[r.t] = r);
 const SI = {}; S.forEach(r => SI[r.b] = r);
+/* breakouts / breakdowns: one screen per series on its market quote; `side` = seen from the quote currency */
+const fmtN = (v, d) => v == null ? ND : Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const ageTxt = n => n >= 42 ? `${Math.round(n / 21)} months` : `${n} days`;
+const bkTag = up => `<span class="btag ${up ? "u" : "d"}">${up ? "Breakout" : "Breakdown"}</span>`;
+const tagsOf = r => (r.brk || []).map(z => bkTag(z.up)).join("");
+const btip = x => (x.r.brk || []).map(z => { const up = z.up !== x.inv; return ` · ${up ? "breakout" : "breakdown"} (${x.r.b}/${x.r.q} ${z.up ? "above" : "below"} ${fmtN(z.level, x.r.dec)})`; }).join("");
 
 /* reading of row currency a against column currency b at a date: market-convention pair, mirrored when inverted */
 function cellOf(a, b, k) {
@@ -362,7 +381,7 @@ const DXY = A.find(r => r.t === "DXY Curncy") || A[0];
 $("m-ed").textContent = `Data to ${D.asof}`;
 $("m-sub").textContent = `${X.length} crosses between ${CUR.length} currencies, Bloomberg BGN closes. Each currency is also read against the other nine.`;
 $("m-counts").innerHTML = `<div class="count bull"><b>${nB}</b><span>Bullish</span></div><div class="count neu"><b>${sOK.length - nB - nBe}</b><span>Neutral</span></div><div class="count bear"><b>${nBe}</b><span>Bearish</span></div><div class="counts-note">Currency strength indices (${SC.length}). Dollar index: ${esc(D.vlabel[DXY.v] || "n/a")}, 200-day ${esc(DXY.s || ND)}</div>`;
-$("nav").innerHTML = [["readings", "Key readings"], ["matrix", "FX matrix"], ["strength", "Currency strength"], ["rotation", "Rotation map"], ["dollar", "Dollar"], ["crosses", "All crosses"], ["method", "Method"]].map(([a, l]) => `<a href="#${a}">${l}</a>`).join("");
+$("nav").innerHTML = [["readings", "Key readings"], ["matrix", "FX matrix"], ["strength", "Currency strength"], ["rotation", "Rotation map"], ["breaks", "Breakouts"], ["dollar", "Dollar"], ["crosses", "All crosses"], ["method", "Method"]].map(([a, l]) => `<a href="#${a}">${l}</a>`).join("");
 
 /* key readings */
 const RK = ranked(""), sc = c => sscore(c, ""), u = sc("USD");
@@ -373,7 +392,8 @@ $("r-cards").innerHTML = [
   ["Strongest currencies", RK.slice(0, 3).map(leadTxt)],
   ["Weakest currencies", RK.slice(-3).reverse().map(leadTxt)],
   ["Dollar and pairs", [`USD leads ${u.b} of its ${NS} crosses and trails ${u.e}.`, ...A.map(r => `${esc(r.n)}: ${esc(D.vlabel[r.v] || "n/a")}, 200-day ${esc(r.s || ND)}, ${pct(r.vs200)} vs its 200-day.`),
-    `Pairs in a defined trend: ${cnt("Bullish") + cnt("Bearish")} of ${X.length}.`]]]
+    `Pairs in a defined trend: ${cnt("Bullish") + cnt("Bearish")} of ${X.length}.`,
+    (() => { const b = [...X, ...S, ...A].flatMap(r => (r.brk || []).map(z => `${r.g === "Strength" ? r.b + " index" : r.n} ${z.up ? "breakout" : "breakdown"}`)); return b.length ? `Breakouts / breakdowns (20 days): ${b.join(", ")}.` : "No breakout or breakdown in the last 20 trading days."; })()]]]
   .map(([h, l]) => `<div class="kpc"><h3>${h}</h3><ul>${l.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
 
 /* matrix */
@@ -396,10 +416,10 @@ function drawMatrix() {
     if (a === b) return `<td class="diag">${a}</td>`;
     const x = cellOf(a, b, k); if (!x) return `<td class="cell na">${ND}</td>`;
     const tip = `${a} vs ${b}: ${x.f === "na" ? "no reading" : x.f}, 200-day ${x.s || ND}` + (x.inv ? ` (read on ${x.r.b}/${x.r.q}, shown from the ${a} side)` : "");
-    const sl = SLO[x.s];
+    const sl = SLO[x.s], bk = !k && xView !== "both" ? (x.r.brk || []).map(z => (z.up !== x.inv) ? `<i class="bk bk-u" title="Breakout">BO</i>` : `<i class="bk bk-d" title="Breakdown">BD</i>`).join("") : "";
     if (xView === "both") return `<td class="cell split" data-t="${esc(x.r.t)}" title="${esc(tip)}"><div>${sl ? `<span class="f-${sl[2]}">${sl[0]}</span>` : `<span class="na">${ND}</span>`}${x.f !== "na" ? `<span class="f-${x.f}">${FG[x.f]}</span>` : `<span class="na">${ND}</span>`}</div></td>`;
-    if (xView === "momentum") return sl ? `<td class="cell f-${sl[2]}" data-t="${esc(x.r.t)}" title="${esc(tip)}">${sl[0]} ${sl[1]}</td>` : `<td class="cell na">${ND}</td>`;
-    return x.f !== "na" ? `<td class="cell f-${x.f}" data-t="${esc(x.r.t)}" title="${esc(tip)}">${FG[x.f]} ${x.f}</td>` : `<td class="cell na">${ND}</td>`; };
+    if (xView === "momentum") return sl ? `<td class="cell f-${sl[2]}" data-t="${esc(x.r.t)}" title="${esc(tip + btip(x))}">${sl[0]} ${sl[1]}${bk}</td>` : `<td class="cell na">${ND}</td>`;
+    return x.f !== "na" ? `<td class="cell f-${x.f}" data-t="${esc(x.r.t)}" title="${esc(tip + btip(x))}">${FG[x.f]} ${x.f}${bk}</td>` : `<td class="cell na">${ND}</td>`; };
   $("x-table").innerHTML = `<thead><tr><th>Row vs column</th>${order.map(c => `<th class="reg">${c}</th>`).join("")}<th class="reg lc">Leads</th></tr></thead><tbody>`
     + order.map(a => { const s_ = score(a, k); return `<tr><td class="rh" data-t="${esc(a)} strength" title="${esc(D.curnames[a])}">${a}<small>${esc(D.curnames[a])}</small></td>${order.map(b => cell(a, b)).join("")}<td class="lc">${s_.b} / ${NS}</td></tr>`; }).join("") + "</tbody>";
   try { localStorage.setItem("syz-fx-view", xView); localStorage.setItem("syz-fx-order", xOrder); } catch (e) {}
@@ -409,13 +429,13 @@ $("x-views").onclick = e => { const b = e.target.closest(".chip"); if (b) { xVie
 $("x-asof").onclick = e => { const b = e.target.closest(".chip"); if (b) { xAsof = b.dataset.k; drawMatrix(); } };
 $("x-order").onclick = e => { const b = e.target.closest(".chip"); if (b) { xOrder = b.dataset.o; drawMatrix(); } };
 $("x-table").onclick = e => { const c = e.target.closest("[data-t]"); if (c) openOne(c.dataset.t, c.classList.contains("rh") ? S : X); };
-$("x-note").textContent = "Each pair is read once, on its market quote (EURUSD, USDJPY…); the opposite cell shows the same reading from the other side (EURUSD Bullish = USD Bearish against EUR). Leads: number of the ten crosses in which the row currency is Bullish. Strongest first: the order of the strength ranking. Past dates: the same rules on the data available then.";
+$("x-note").textContent = "Each pair is read once, on its market quote (EURUSD, USDJPY…); the opposite cell shows the same reading from the other side (EURUSD Bullish = USD Bearish against EUR). BO / BD (today only): breakout / breakdown of the row currency against the column currency in the last 20 trading days – see Breakouts and breakdowns. Leads: number of the ten crosses in which the row currency is Bullish. Strongest first: the order of the strength ranking. Past dates: the same rules on the data available then.";
 drawMatrix();
 
 /* currency strength */
 $("s-title").textContent = `${nB} of ${sOK.length} currency indices Bullish, ${nBe} Bearish`;
 $("s-table").innerHTML = `<thead><tr><th></th><th>Currency</th><th>Crosses led / trailed</th><th class="c">200-day</th><th class="r">vs 200d</th><th class="r">1m</th><th class="r">3m</th><th class="r">12m</th><th class="c">Index trend</th></tr></thead><tbody>`
-  + RK.map((c, i) => { const r = SI[c], s_ = sc(c); return `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="rk">${i + 1}</td><td class="nm"><b>${c}</b> <span class="tk">${esc(D.curnames[c])}</span></td>
+  + RK.map((c, i) => { const r = SI[c], s_ = sc(c); return `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="rk">${i + 1}</td><td class="nm"><b>${c}</b> <span class="tk">${esc(D.curnames[c])}</span>${tagsOf(r)}</td>
     <td><div style="display:flex;align-items:center;gap:8px"><div class="lbar"><i style="width:${s_.b / NS * 100}%;background:var(--mint)"></i><i style="width:${(NS - s_.b - s_.e) / NS * 100}%;background:var(--blueb)"></i><i style="width:${s_.e / NS * 100}%;background:var(--mulb)"></i></div><span style="font-weight:700;white-space:nowrap">${s_.b} / ${s_.e}</span></div></td>
     <td class="c">${badge(SLO, r.s)}</td><td class="r ${cls(r.vs200)}">${pct(r.vs200)}</td><td class="r ${cls(r.c1)}">${pct(r.c1)}</td><td class="r ${cls(r.c3)}">${pct(r.c3)}</td><td class="r ${cls(r.c12)}">${pct(r.c12)}</td><td class="c">${pill(r.v)}</td></tr>`; }).join("") + "</tbody>";
 $("s-table").onclick = e => { const tr = e.target.closest("tr.click"); if (tr) openOne(tr.dataset.t, RK.map(c => SI[c])); };
@@ -494,9 +514,32 @@ $("o-clear").onclick = () => { oSel = []; drawRot(); };
 $("o-sel").onclick = e => { const b = e.target.closest("button[data-k]"); if (b) { oSel = oSel.filter(k => k !== b.dataset.k); drawRot(); } };
 drawRot();
 
+/* breakouts and breakdowns */
+const TYP = (z, idx) => z.type === "A" ? "Base" : z.type === "A+B" ? (z.up ? "Base + resistance" : "Base + support") : `${z.up ? "Resistance" : "Support"} (${z.n} ${z.up ? "highs" : "lows"})`;
+const BK = [...X, ...S, ...A].flatMap(r => (r.brk || []).map(z => ({ r, z })))
+  .sort((a, b) => (b.z.up - a.z.up) || a.z.days - b.z.days || Math.abs(b.z.beyond) - Math.abs(a.z.beyond));
+let bF = "all";
+function drawBreaks() {
+  const nu = BK.filter(x => x.z.up).length, nd = BK.length - nu;
+  $("b-title").textContent = BK.length ? `${nu} breakout${nu === 1 ? "" : "s"}, ${nd} breakdown${nd === 1 ? "" : "s"} in the last 20 trading days` : "No breakout or breakdown in the last 20 trading days";
+  document.querySelectorAll("#b-filter .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === bF)));
+  const L = BK.filter(x => bF === "all" || (bF === "up") === x.z.up);
+  const name = r => r.g === "Strength" ? `${r.b} index` : r.n;
+  const other = r => r.g === "Crosses" ? `${r.q}/${r.b}` : null;
+  $("b-table").innerHTML = `<thead><tr><th>Series</th><th>Signal</th><th>Seen from the other side</th><th>Level broken</th><th class="r">Above / below</th><th class="c">200-day</th><th class="c">Trend</th></tr></thead><tbody>`
+    + (L.length ? L.map(({ r, z }) => `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(name(r))}</b><span class="tk">${esc(r.g === "Strength" ? "vs the other nine" : r.t.replace(/ (BGN Curncy|Curncy|Index)$/, ""))}</span></td>
+      <td>${bkTag(z.up)}</td><td>${other(r) ? `<b>${esc(other(r))}</b> ${bkTag(!z.up)}` : `<span class="dim">${ND}</span>`}</td>
+      <td class="lvl"><b>${esc(TYP(z))} ${fmtN(z.level, r.dec)}</b>${z.bb ? `<span class="bbt">BB</span>` : ""}<small>broken ${z.days === 0 ? "at the last close" : `${z.days} day${z.days === 1 ? "" : "s"} ago`} (${esc(z.d)}) · level ${ageTxt(z.age)} old</small></td>
+      <td class="r ${cls(z.beyond)}">${pct(z.beyond)}</td><td class="c">${badge(SLO, r.s)}</td><td class="c">${pill(r.v)}</td></tr>`).join("")
+      : `<tr><td colspan="7" class="dim">Nothing fired.</td></tr>`) + "</tbody>";
+}
+$("b-filter").onclick = e => { const b = e.target.closest(".chip"); if (b) { bF = b.dataset.f; drawBreaks(); } };
+$("b-table").onclick = e => { const tr = e.target.closest("tr.click"); if (tr) openOne(tr.dataset.t, [...new Set(BK.map(x => x.r))]); };
+drawBreaks();
+
 /* dollar and all crosses */
 const TH = l => `<thead><tr><th>${l}</th><th class="c">200-day</th><th class="r">vs 200d</th><th class="r">1m</th><th class="r">3m</th><th class="r">12m</th><th class="r">vs 52w high</th><th class="c">Trend</th></tr></thead>`;
-const trow = r => `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ (BGN Curncy|Curncy|Index)$/, ""))}</span></td>
+const trow = r => `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ (BGN Curncy|Curncy|Index)$/, ""))}</span>${tagsOf(r)}</td>
   <td class="c">${badge(SLO, r.s)}</td><td class="r ${cls(r.vs200)}">${pct(r.vs200)}</td><td class="r ${cls(r.c1)}">${pct(r.c1)}</td><td class="r ${cls(r.c3)}">${pct(r.c3)}</td><td class="r ${cls(r.c12)}">${pct(r.c12)}</td>
   <td class="r ${r.fh != null && r.fh >= -0.02 ? "pos" : ""}">${pct(r.fh)}</td><td class="c">${pill(r.v)}</td></tr>`;
 $("d-title").textContent = A.map(r => `${r.n.replace(" (DXY)", "")} ${D.vlabel[r.v] || "n/a"}`).join(" – ");
@@ -513,6 +556,7 @@ $("m-list").innerHTML = [
   ["Verdict", "Rising trend + intact support + 50-day above the 200-day = Bullish. Falling trend + broken support = Bearish. In between: Neutral, with a tilt. Support and resistance: last confirmed swing low and high."],
   ["Matrix", "Each pair is read once, on its market quote; the opposite cell is the same reading seen from the other currency. The rule is not symmetric when a series is inverted (Bullish needs intact support and the 50-day above the 200-day, Bearish a broken support), so reading the inverted series separately could give a Neutral against a Bullish on the same pair."],
   ["Currency strength", `For each currency, the equal-weight index of its value against the other nine (geometric mean of the nine crosses, rebased to 100 on ${D.si_start}), read with the same rules. Crosses led / trailed: the row of the matrix. The Hong Kong dollar is not covered: it is pegged to the US dollar.`],
+  ["Breakouts and breakdowns", "A screen, not part of the verdict: first close above a resistance (below a support) within the last 20 trading days, a close since then at least 2% beyond it, the last close still beyond it. Levels: a 52-week closing high / low set at least 65 trading days earlier (base), or two or more swing highs / lows within 3%, at least 65 trading days apart. Each cross is screened once, on its market quote: a breakout of EUR/USD is a breakdown of USD against EUR. Also screened: the currency indices and the dollar indices. Thresholds set by Syz Research, not the result of a study."],
   ["Data", "Bloomberg BGN closing rates, daily. No relative trend on this page: every cross is itself a relative price."]]
   .map(([a, b]) => `<div class="mrow"><b>${a}</b><span>${b}</span></div>`).join("");
 $("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}.` + (D.missing.length ? ` No data: ${D.missing.join(", ")}.` : "");
@@ -520,7 +564,7 @@ $("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}.`
 /* lightbox */
 let lbList = [], lbI = 0;
 function showLB() { const r = lbList[lbI]; $("lb-t").textContent = `${r.n} · ${r.t.replace(" BGN Curncy", "")}`; $("lb-img").src = r.img || ""; $("lb-img").alt = `${r.n} chart`;
-  $("lb-f").textContent = `${hasV(r.v) ? D.vlabel[r.v] : "No verdict"} · 200-day ${r.s || ND} · vs 200d ${pct(r.vs200)} · 3m ${pct(r.c3)} · 12m ${pct(r.c12)} · ${lbI + 1} of ${lbList.length}`; }
+  $("lb-f").textContent = `${hasV(r.v) ? D.vlabel[r.v] : "No verdict"} · 200-day ${r.s || ND} · vs 200d ${pct(r.vs200)} · 3m ${pct(r.c3)} · 12m ${pct(r.c12)}${(r.brk || []).map(z => ` · ${z.up ? "breakout above" : "breakdown below"} ${fmtN(z.level, r.dec)} (${pct(z.beyond)})`).join("")} · ${lbI + 1} of ${lbList.length}`; }
 function openLB(l, i) { if (!l.length) return; lbList = l; lbI = Math.max(0, i); showLB(); if (!$("lb").open) $("lb").showModal(); }
 function openOne(t, ctx) { const l = (ctx || [byT[t]]).filter(r => r && r.img); openLB(l, l.findIndex(r => r.t === t)); }
 $("lb-p").onclick = () => { lbI = (lbI - 1 + lbList.length) % lbList.length; showLB(); };
