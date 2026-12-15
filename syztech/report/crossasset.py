@@ -454,7 +454,7 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
             try:
                 bn = x.get("bn")
                 b = None if not bn else bench if bn == "MSCI ACWI" else S.get(next(t for t, lab in REGION_BENCH.values() if lab == bn))
-                brk = [dict(level=v["lv"], d0=v["d0"], up=k == "bo") for k, v in (x.get("brk") or {}).items()]
+                brk = [dict(level=v["lv"], first=v["d0"], up=k == "bo") for k, v in (x.get("brk") or {}).items()]
                 deck_chart(s, row, png, badge=x["v"] if x["v"] in badges else None, badge_kind="mechanical", page="a4",
                            show_band100=False, benchmark=b, benchmark_name=bn, breaks=brk)
                 with Image.open(png) as im:
