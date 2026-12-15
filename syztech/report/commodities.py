@@ -83,7 +83,7 @@ def screen(s: pd.Series, weekly: bool) -> dict:
 
 def _breaks(x) -> list[dict]:
     """Chart level lines for a row's breakout / breakdown."""
-    return [dict(level=b["lv"], start=b["d0"], up=pre == "bo") for pre in ("bo", "bd") if (b := (x.get(pre) if isinstance(x, dict) else None))]
+    return [dict(level=b["lv"], first=b["d0"], up=pre == "bo") for pre in ("bo", "bd") if (b := (x.get(pre) if isinstance(x, dict) else None))]
 
 
 def is_weekly(s: pd.Series) -> bool:

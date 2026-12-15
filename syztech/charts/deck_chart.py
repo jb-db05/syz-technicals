@@ -134,15 +134,6 @@ def deck_chart(close: pd.Series, row: dict, out: str | Path, *, badge: str | Non
                 ax.axhline(v, color=colour, lw=1.2, ls=(0, (6, 4)), zorder=1)
                 _axis_tag(tags, v, num(v, dec), "#79D6FF", fg=NAVY)
 
-    # breakout / breakdown level (screen filter, breakout.py): dashed Mint (broken resistance) or Mulberry (broken
-    # support), drawn from its first touch to the right edge, value tagged
-    for bk in breaks or []:
-        lv, up = float(bk["level"]), bool(bk["up"])
-        x0 = max(int(close.index.searchsorted(pd.Timestamp(bk["start"]))) - start, 0)
-        colour = MINT if up else MULBERRY
-        ax.plot([x0, x[-1]], [lv, lv], color=colour, lw=1.4, ls=(0, (5, 3)), zorder=2)   # named by its axis tag
-        _axis_tag(tags, lv, f"{'breakout' if up else 'breakdown'} {num(lv, dec)}", colour, prio=2)
-
     # 100-day high / low band (prior 100 closes, as in the engine), today's values tagged
     if show_band100:
         hi100, lo100 = max_prior(close, 100), min_prior(close, 100)
@@ -171,7 +162,7 @@ def deck_chart(close: pd.Series, row: dict, out: str | Path, *, badge: str | Non
         colour = MINT if up else MULBERRY
         xa = max(int(close.index.searchsorted(pd.Timestamp(bk["first"]))) - start, 0)
         ax.plot([xa, x[-1]], [v, v], color=colour, lw=1.4, ls=(0, (6, 3)), zorder=2,
-                label="Breakout level" if up else "Breakdown level")
+                label=None if page == "a4" else "Breakout level" if up else "Breakdown level")   # a4: a fifth entry wraps the legend onto the subtitle
         _axis_tag(tags, v, f"{'breakout' if up else 'breakdown'} {num(v, dec)}", colour)
 
     # scale fixed from price, averages, levels and bands – trendlines never stretch it

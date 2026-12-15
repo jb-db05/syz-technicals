@@ -12,7 +12,7 @@ def test_daily_breakout_fields_for_the_page():
     b = out["bo"]
     assert b["unit"] == "day" and b["n"] <= 15 and b["up"] > 0.02 and b["lv"] > 0
     assert pd.Timestamp(b["d0"]) < pd.Timestamp(b["d"]) <= s.index[-1]
-    assert _breaks(out) == [dict(level=b["lv"], start=b["d0"], up=True)]
+    assert _breaks(out) == [dict(level=b["lv"], first=b["d0"], up=True)]
 
 
 def test_breakdown_is_the_mirror_on_the_inverse_series():
