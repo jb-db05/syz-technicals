@@ -311,6 +311,11 @@ def sentiment_charts(S: dict, out: Path) -> dict:
 
 
 # ---------------------------------------------------------------- bottom signal (BUILD_SPEC US Equity Correction §3.3)
+def _n(v: float, d: int = 1) -> str:
+    """Number with the house dash for negatives."""
+    return f"{v:.{d}f}".replace("-", "–\u2060")      # word joiner: the dash never wraps away from its number
+
+
 def bottom_signal(d: pd.DataFrame, S: dict, window: int = 30) -> dict:
     """Status of the three conditions on the last session. Condition 2 uses VIX − VIX3M (Florian, 7 Dec 2026, in place of
     the VIX 3-month future) and the AAII bull–bear spread; JPM is used only when its series is in the archive."""
@@ -325,16 +330,16 @@ def bottom_signal(d: pd.DataFrame, S: dict, window: int = 30) -> dict:
         sp = (S["VIX Index"] - S["VIX3M Index"]).dropna()
         sp = sp[sp.index >= lo]
         if len(sp) and sp.max() >= 10:
-            pess = True; why.append(f"VIX − VIX3M reached {sp.max():.1f} on {sp.idxmax():%d %b}")
+            pess = True; why.append(f"VIX – VIX3M reached {_n(sp.max())} on {sp.idxmax():%d %b}")
         elif len(sp):
-            why.append(f"VIX − VIX3M peak {sp.max():.1f} (threshold 10)")
+            why.append(f"VIX – VIX3M peak {_n(sp.max())} (threshold 10)")
     if "SE_AAII_BULL" in S and "SE_AAII_BEAR" in S:
         bb = (S["SE_AAII_BULL"] - S["SE_AAII_BEAR"]).dropna()
         bb = bb[bb.index >= lo]
         if len(bb) and bb.min() <= -20:
-            pess = True; why.append(f"AAII bull–bear {bb.min():.1f} on {bb.idxmin():%d %b}")
+            pess = True; why.append(f"AAII bull–bear {_n(bb.min())} on {bb.idxmin():%d %b}")
         elif len(bb):
-            why.append(f"AAII bull–bear low {bb.min():.1f} (threshold −20)")
+            why.append(f"AAII bull–bear low {_n(bb.min())} (threshold –20)")
     if "SE_JPM" in S:
         j = sentiment_bands(S["SE_JPM"]); j = j[j.index >= lo]
         hit = j[(j.value <= -1.0) | (j.value < j.lower)]
