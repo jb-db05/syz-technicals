@@ -236,3 +236,23 @@ M7JPMC Index,M7JPMC Index,,MSCI Japan Mid Cap,Equities,Japan,,1,from the deck's 
 NCLAJN Index,NCLAJN Index,,MSCI Japan Small Cap,Equities,Japan,,1,from the deck's Momentum sheet
 NAGLJN Index,NAGLJN Index,,MSCI Japan Growth,Equities,Japan,,1,from the deck's Momentum sheet
 NAVLJN Index,NAVLJN Index,,MSCI Japan Value,Equities,Japan,,1,from the deck's Momentum sheet
+SXPP Index,SXPP Index,,"Stoxx Europe 600 Basic Resources",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+S600ENP Index,S600ENP Index,,"Stoxx Europe 600 Energy",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SX4P Index,SX4P Index,,"Stoxx Europe 600 Chemicals",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SXNP Index,SXNP Index,,"Stoxx Europe 600 Industrial Goods & Services",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SXMP Index,SXMP Index,,"Stoxx Europe 600 Media",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SX7P Index,SX7P Index,,"Stoxx Europe 600 Banks",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SXIP Index,SXIP Index,,"Stoxx Europe 600 Insurance",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SXFP Index,SXFP Index,,"Stoxx Europe 600 Financial Services",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SX8P Index,SX8P Index,,"Stoxx Europe 600 Technology",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SXDP Index,SXDP Index,,"Stoxx Europe 600 Health Care",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SXAP Index,SXAP Index,,"Stoxx Europe 600 Automobiles & Parts",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SXKP Index,SXKP Index,,"Stoxx Europe 600 Telecommunications",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+S600PDP Index,S600PDP Index,,"Stoxx Europe 600 Personal Care, Drug & Grocery",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+S600FOP Index,S600FOP Index,,"Stoxx Europe 600 Food, Beverage & Tobacco",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+S600CPP Index,S600CPP Index,,"Stoxx Europe 600 Consumer Products & Services",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SXRP Index,SXRP Index,,"Stoxx Europe 600 Retail",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SX6P Index,SX6P Index,,"Stoxx Europe 600 Utilities",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SX86P Index,SX86P Index,,"Stoxx Europe 600 Real Estate",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SXOP Index,SXOP Index,,"Stoxx Europe 600 Construction & Materials",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)
+SXTP Index,SXTP Index,,"Stoxx Europe 600 Travel & Leisure",Equities,Supersectors – Stoxx Europe 600,,1,from the sector-rotation skill (20 Stoxx Europe 600 supersectors)

@@ -79,7 +79,9 @@ MAP_STYLE = {
 SHORT = {"S&P 500 Equal Weighted": "S&P 500 Equal Weight", "Russell 2000": "Russell 2000", "Shanghai Shenzhen CSI 300": "CSI 300",
          "Hang Seng China Enterprises": "HSCEI", "India Nifty 50": "Nifty 50", "Jakarta Composite": "Jakarta Composite",
          "Vietnam VN Index": "VN Index"}
-STALE_DAYS = 10                            # a series without a close for more than 10 days is left out and named
+STALE_DAYS = 10
+SUPERSECTORS: list = []        # (ticker, supersector, group) – Stoxx Europe 600, for the participation chart
+SECTOR_LIST: list = []          # (ticker, sector name, group) – filled from universe.csv at build time                            # a series without a close for more than 10 days is left out and named
 DD_SHOW = 0.10                             # bottom signal shown only while the S&P 500 is >= 10% below its 52-week high
 NAVY, ORANGE, AMBER, MINT, MULB, BLUEB, GREY = "#202945", "#FF6C0E", "#FFA400", "#3BAF90", "#AC5D85", "#4B5F80", "#B8BFCC"
 SOURCE = "Sources : Syz Research, Bloomberg"
@@ -218,54 +220,50 @@ def _save(fig, path: Path):
     return path
 
 
-def breadth_charts(d: pd.DataFrame, pct50: dict, out: Path) -> dict:
+def breadth_charts(d: pd.DataFrame, pct50: dict, out: Path, S: dict | None = None) -> dict:
+    """The deck's five breadth charts (`crossasset.breadth_deck`, slides 126–130) plus Buying Power / Selling Pressure and
+    the share of members above their 50-day average. Returns {key: {img, facts, ...}} in page order."""
+    from ..crossasset import breadth_deck as BD
     plt = _plt()
-    d = d.set_index("date")
-    w = d[d.index >= d.index[-1] - pd.DateOffset(years=3)]
-    files = {}
-    # Short-Term Index with the S&P 500
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 6.2), sharex=True, gridspec_kw=dict(height_ratios=[1.3, 1]))
-    a1.plot(w.index, w.px, color=NAVY, lw=1); a1.plot(w.index, w.MA200, color=ORANGE, lw=1, label="200-day average")
-    a1.set_yscale("log"); a1.set_title("S&P 500", loc="left", fontsize=10, color=NAVY, fontweight="bold"); a1.legend(frameon=False, fontsize=8)
-    a2.plot(w.index, w.ST, color=NAVY, lw=1)
-    for y, c, ls, lab in ((60, MULB, "-", "60 oversold"), (66, ORANGE, "--", "66 semi-oversold")):
-        a2.axhline(y, color=c, lw=.9, ls=ls, label=lab)
-    a2.scatter([w.index[-1]], [w.ST.iloc[-1]], color=MINT, s=30, zorder=5)
-    a2.set_title("NYSE Short-Term Buying Interest (Syz replica)", loc="left", fontsize=10, color=NAVY, fontweight="bold")
-    a2.legend(frameon=False, fontsize=8, loc="lower left"); a2.set_ylim(40, 105)
-    for a in (a1, a2): _style(a)
-    fig.tight_layout(rect=(0, .03, 1, 1)); files["st"] = _save(fig, out / "br_st.jpg")
-    # Volume Demand / Supply and Buying Power / Selling Pressure
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 6.2), sharex=True)
-    a1.plot(w.index, w.VD, color=MINT, lw=1.2, label="Volume Demand"); a1.plot(w.index, w.VS, color=MULB, lw=1.2, label="Volume Supply")
-    a1.axhline(50, color=GREY, lw=.8); a1.legend(frameon=False, fontsize=8)
-    a1.set_title("NYSE Volume Demand vs Supply (share of volume, ~200-day smoothing)", loc="left", fontsize=10, color=NAVY, fontweight="bold")
-    a2.plot(w.index, w.BP, color=MINT, lw=1.2, label="Buying Power"); a2.plot(w.index, w.SP, color=MULB, lw=1.2, label="Selling Pressure")
-    a2.legend(frameon=False, fontsize=8)
-    a2.set_title("NYSE Buying Power vs Selling Pressure (Syz replica)", loc="left", fontsize=10, color=NAVY, fontweight="bold")
-    for a in (a1, a2): _style(a)
-    fig.tight_layout(rect=(0, .03, 1, 1)); files["vd"] = _save(fig, out / "br_vd.jpg")
-    # advance–decline line
-    ad = (d.adv - d.dec).cumsum()
-    ad = ad[ad.index >= ad.index[-1] - pd.DateOffset(years=3)]
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(10, 6.2), sharex=True)
-    a1.plot(w.index, w.px, color=NAVY, lw=1); a1.set_yscale("log")
-    a1.set_title("S&P 500", loc="left", fontsize=10, color=NAVY, fontweight="bold")
-    a2.plot(ad.index, ad / 1000, color=BLUEB, lw=1.2); a2.plot(ad.index, (ad / 1000).rolling(200).mean(), color=ORANGE, lw=.9, label="200-day average")
-    a2.set_title("NYSE advance–decline line (cumulative advancers − decliners, thousands)", loc="left", fontsize=10, color=NAVY, fontweight="bold")
-    a2.legend(frameon=False, fontsize=8)
-    for a in (a1, a2): _style(a)
-    fig.tight_layout(rect=(0, .03, 1, 1)); files["ad"] = _save(fig, out / "br_ad.jpg")
-    # % above 50-day
+    di = d.set_index("date")
+    res = {}
+    res["ad"] = dict(n="NYSE stocks advance–decline line", **BD.ad_chart(plt, _style, _save, di, out))
+    groups = []
+    stoxx = {t: n for t, n, g in SUPERSECTORS if S and t in S and (S["SXXP Index"].index[-1] - S[t].index[-1]).days <= STALE_DAYS} \
+        if S and "SXXP Index" in S else {}
+    europe = (("STOXX Europe 600", "SXXP Index", None) if len(stoxx) >= 15 else ("MSCI Europe", "M7EU Index", "Sectors – Europe"))
+    for title, idx, grp in (("S&P 500", "SPTR500N Index", "Sectors – North America"), europe):
+        if S and idx in S:
+            if grp is None:
+                secs = {n: S[t] for t, n in stoxx.items()}
+            else:
+                secs = {nm: S[t] for t, nm, g in SECTOR_LIST if g == grp and t in S and (S[idx].index[-1] - S[t].index[-1]).days <= STALE_DAYS}
+            if secs:
+                groups.append((title, S[idx], secs))
+    if groups:
+        res["part"] = dict(n="Sector long-term momentum participation", **BD.participation_chart(plt, _style, _save, groups, out))
+    res["vd"] = dict(n="Volume Demand / Volume Supply", **BD.vd_chart(plt, _style, _save, di, out))
+    res["st"] = dict(n="Short-Term Buying Interest", **BD.st_chart(plt, _style, _save, di, out))
+    res["thrust"] = dict(n="Breadth thrusts since 2005", **BD.thrust_chart(plt, _style, _save, di, out))
+    w = di[di.index >= di.index[-1] - pd.DateOffset(years=3)]
+    fig, ax = plt.subplots(figsize=(12, 4.4))
+    ax.plot(w.index, w.BP, color=MINT, lw=1.3, label="Buying Power"); ax.plot(w.index, w.SP, color=MULB, lw=1.3, label="Selling Pressure")
+    ax.legend(frameon=False, fontsize=8.5); _style(ax)
+    ax.set_title("NYSE Buying Power vs Selling Pressure (Syz replica)", loc="left", fontsize=10, color=NAVY, fontweight="bold")
+    fig.tight_layout(rect=(0, .04, 1, 1))
+    res["bp"] = dict(n="Buying Power / Selling Pressure", img=f"charts/{_save(fig, out / 'br_bp.jpg').name}",
+                     facts=[f"Buying Power {w.BP.iloc[-1]:.0f} vs Selling Pressure {w.SP.iloc[-1]:.0f}"])
     if pct50:
-        fig, ax = plt.subplots(figsize=(10, 4.2))
+        fig, ax = plt.subplots(figsize=(12, 4.4))
         for (lab, s), c in zip(pct50.items(), (NAVY, ORANGE, BLUEB)):
             s = s[s.index >= s.index[-1] - pd.DateOffset(years=2)]
             ax.plot(s.index, s, color=c, lw=1.1, label=lab)
         ax.axhline(50, color=GREY, lw=.8); ax.set_ylim(0, 100); ax.legend(frameon=False, fontsize=8, ncol=3)
         ax.set_title("% of members above their 50-day average", loc="left", fontsize=10, color=NAVY, fontweight="bold")
-        _style(ax); fig.tight_layout(rect=(0, .04, 1, 1)); files["p50"] = _save(fig, out / "br_p50.jpg")
-    return {k: f"charts/{v.name}" for k, v in files.items()}
+        _style(ax); fig.tight_layout(rect=(0, .04, 1, 1))
+        res["p50"] = dict(n="% of members above their 50-day average", img=f"charts/{_save(fig, out / 'br_p50.jpg').name}",
+                          facts=[", ".join(f"{k} {float(v.iloc[-1]):.0f}%" for k, v in pct50.items())])
+    return res
 
 
 def sentiment_charts(S: dict, out: Path) -> dict:
@@ -383,6 +381,10 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
     S = {sid: arch_series(arch, sid).dropna() for sid in have}
     asof = S["SPX Index"].index[-1]
     REF["date"] = previous_edition(asof)
+    SUPERSECTORS[:] = [(r.ticker, r.name.replace("Stoxx Europe 600 ", ""), r.group) for r in u.itertuples()
+                       if r.group == "Supersectors – Stoxx Europe 600"]
+    SECTOR_LIST[:] = [(r.ticker, next((x for x in SECTORS if r.name.endswith(x)), r.name), r.group) for r in u.itertuples()
+                      if r.group in REGION_BENCH and r.ticker != REGION_BENCH[r.group][0]]
     bench = S.get(BENCH)
     out_dir = Path(out_dir)
     cdir = out_dir / "charts"
@@ -449,7 +451,7 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
                           for r in th.itertuples() if r.up80 or r.down90],
                   asof=f"{last.date.day} {last.date:%B %Y}", fit=dict(bp=round(B.SCALE["bp_sp_mae"], 1), st=round(B.SCALE["st_mae"], 1)))
         if charts:
-            brc = breadth_charts(d, pct50, cdir)
+            brc = breadth_charts(d, pct50, cdir, S)
         spx = S["SPX Index"]
         hi = float(spx[spx.index > asof - pd.Timedelta(weeks=52)].max())
         dd = float(spx.iloc[-1] / hi - 1)
