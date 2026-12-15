@@ -86,6 +86,15 @@ def _breaks(x) -> list[dict]:
     return [dict(level=b["lv"], first=b["d0"], up=pre == "bo") for pre in ("bo", "bd") if (b := (x.get(pre) if isinstance(x, dict) else None))]
 
 
+class _Cut:
+    """The price store seen through the series already loaded (and cut at `end`)."""
+    def __init__(self, S):
+        self.S = S
+
+    def series(self, t):
+        return self.S[t]
+
+
 def is_weekly(s: pd.Series) -> bool:
     s = s.dropna()
     return len(s) > 10 and float(s.index.to_series().diff().dt.days.median()) >= 5
@@ -108,10 +117,15 @@ def read_weekly(s: pd.Series, b: pd.Series | None) -> dict:
     return out
 
 
-def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="data/universe_commodities.csv", charts: bool = True) -> Path:
+def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="data/universe_commodities.csv", charts: bool = True,
+          end: str | None = None) -> Path:
+    """`end`: last completed session (YYYY-MM-DD); later values – e.g. intraday prints of a workbook pulled during the
+    session – are ignored."""
     prices = load_prices(prices_dir)
     u = pd.read_csv(universe).fillna("")
     S = {t: prices.series(t).dropna() for t in u.ticker if t in prices.reports}
+    if end:
+        S = {t: s[s.index <= pd.Timestamp(end)] for t, s in S.items()}
     asof = max(s.index[-1] for s in S.values() if len(s))
     bcom = S[BENCH]
     dropped, rows = [], []
@@ -214,7 +228,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="d
     rot = {}
     for g in ("Energy", "Metals", "Agriculture"):
         tk = [x.ticker for x in D.itertuples() if x.group == g and not x.weekly and (S[x.ticker] > 0).all()]
-        pts = rotation_points(prices, tk, BENCH)
+        pts = rotation_points(_Cut(S), tk, BENCH)               # same closes as the readings (cut at `end`)
         if len(pts):
             ser = []
             for t, gg in pts.groupby("ticker"):
@@ -261,6 +275,7 @@ def standalone(page: Path, out: Path) -> Path:
 
 if __name__ == "__main__":
     import sys
-    pg = build(charts="--no-charts" not in sys.argv)
+    end = sys.argv[sys.argv.index("--end") + 1] if "--end" in sys.argv else None
+    pg = build(charts="--no-charts" not in sys.argv, end=end)
     d = json.loads(pg.read_text(encoding="utf-8").split("const D = ", 1)[1].split(";\n", 1)[0])
     print("standalone:", standalone(pg, Path("output") / f"Syz_Commodities_Technicals_{d['asof'].replace(' ', '_')}.html"))
