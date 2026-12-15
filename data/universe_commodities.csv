@@ -1,0 +1,79 @@
+ticker,name,asset_class,group,benchmark,decimals,support,resistance,levels_asof,badge,badge_asof,standing_position,override_reason,currency,sub
+BCOM Index,Bloomberg Commodity Index – benchmark,index,Benchmarks,,1,,,,,,,,,Bloomberg Commodity
+BCOMEN Index,Bloomberg Energy sub-index,index,Benchmarks,BCOM Index,2,,,,,,,,,Bloomberg Commodity
+BCOMPE Index,Bloomberg Petroleum sub-index,index,Benchmarks,BCOM Index,1,,,,,,,,,Bloomberg Commodity
+BCOMNG Index,Bloomberg Natural Gas sub-index,index,Benchmarks,BCOM Index,2,,,,,,,,,Bloomberg Commodity
+BCOMIN Index,Bloomberg Industrial Metals sub-index,index,Benchmarks,BCOM Index,1,,,,,,,,,Bloomberg Commodity
+BCOMPR Index,Bloomberg Precious Metals sub-index,index,Benchmarks,BCOM Index,1,,,,,,,,,Bloomberg Commodity
+BCOMAG Index,Bloomberg Agriculture sub-index,index,Benchmarks,BCOM Index,2,,,,,,,,,Bloomberg Commodity
+BCOMGR Index,Bloomberg Grains sub-index,index,Benchmarks,BCOM Index,2,,,,,,,,,Bloomberg Commodity
+BCOMSO Index,Bloomberg Softs sub-index,index,Benchmarks,BCOM Index,2,,,,,,,,,Bloomberg Commodity
+BCOMLI Index,Bloomberg Livestock sub-index,index,Benchmarks,BCOM Index,2,,,,,,,,,Bloomberg Commodity
+DXY Curncy,US dollar index,fx,Drivers,,2,,,,,,,,,
+USGG10YR Index,US 10-year yield,rate,Drivers,,2,,,,,,,,,
+USGGT10Y Index,"US 10-year real yield, TIPS",rate,Drivers,,2,,,,,,,,,
+MXWD Index,MSCI ACWI (equities),index,Drivers,,1,,,,,,,,,
+USDCNY Curncy,US dollar / Chinese yuan,fx,Drivers,,2,,,,,,,,,
+CL1 Comdty,WTI crude,commodity,Energy,BCOM Index,2,,,,,,,,USD,Oil Futures
+CO1 Comdty,Brent crude,commodity,Energy,BCOM Index,2,,,,,,,,USD,Oil Futures
+TO1 Comdty,Dubai crude,commodity,Energy,BCOM Index,2,,,,,,,,USD,Oil Futures
+XB1 Comdty,RBOB gasoline (US),commodity,Energy,BCOM Index,2,,,,,,,,USD,Refined Products
+GNEBM1 DVTS Index,Gasoline EBOB (Rotterdam),commodity,Energy,BCOM Index,1,,,,,,,,,Refined Products
+LW1 Comdty,Fuel oil 3.5% (Rotterdam),commodity,Energy,BCOM Index,1,,,,,,,,USD,Refined Products
+QS1 Comdty,Gasoil (ICE),commodity,Energy,BCOM Index,1,,,,,,,,USD,Refined Products
+W61 Comdty,Gasoil (Singapore),commodity,Energy,BCOM Index,1,,,,,,,,USD,Refined Products
+HO1 Comdty,Heating oil / ULSD (NY),commodity,Energy,BCOM Index,2,,,,,,,,USD,Refined Products
+NG1 Comdty,Natural gas (Henry Hub),commodity,Energy,BCOM Index,2,,,,,,,,USD,Natural Gas
+FN1 Comdty,Natural gas (UK NBP),commodity,Energy,BCOM Index,2,,,,,,,,USD,Natural Gas
+TZT1 Comdty,Natural gas (TTF),commodity,Energy,BCOM Index,2,,,,,,,,USD,Natural Gas
+JKL1 Comdty,LNG (Japan / Korea),commodity,Energy,BCOM Index,2,,,,,,,,USD,Natural Gas
+XA1 Comdty,Coal (Rotterdam),commodity,Energy,BCOM Index,1,,,,,,,,USD,Coal
+TRC1 Comdty,Thermal coal (Zhengzhou),commodity,Energy,BCOM Index,1,,,,,,,,USD,Coal
+KEE1 Comdty,Coke (Dalian),commodity,Energy,BCOM Index,1,,,,,,,,USD,Coal
+LMAHDS03 Comdty,Aluminium (LME),commodity,Metals,BCOM Index,1,,,,,,,,USD,Base Metals
+AA1 Comdty,Aluminium (Shanghai),commodity,Metals,BCOM Index,1,,,,,,,,USD,Base Metals
+HG1 Comdty,Copper (COMEX),commodity,Metals,BCOM Index,2,,,,,,,,USD,Base Metals
+LMCADS03 Comdty,Copper (LME),commodity,Metals,BCOM Index,1,,,,,,,,USD,Base Metals
+CU1 Comdty,Copper (Shanghai),commodity,Metals,BCOM Index,1,,,,,,,,USD,Base Metals
+LMPBDS03 Comdty,Lead (LME),commodity,Metals,BCOM Index,1,,,,,,,,USD,Base Metals
+LMNIDS03 Comdty,Nickel (LME),commodity,Metals,BCOM Index,1,,,,,,,,USD,Base Metals
+LMSNDS03 Comdty,Tin (LME),commodity,Metals,BCOM Index,1,,,,,,,,USD,Base Metals
+LMZSDS03 Comdty,Zinc (LME),commodity,Metals,BCOM Index,1,,,,,,,,USD,Base Metals
+IOE1 Comdty,Iron ore (Dalian),commodity,Metals,BCOM Index,2,,,,,,,,USD,Ferrous Metals
+SCO1 Comdty,Iron ore 62% (SGX),commodity,Metals,BCOM Index,2,,,,,,,,USD,Ferrous Metals
+ROC1 Comdty,Hot-rolled coil (Shanghai),commodity,Metals,BCOM Index,1,,,,,,,,USD,Ferrous Metals
+RBT1 Comdty,Rebar (Shanghai),commodity,Metals,BCOM Index,1,,,,,,,,USD,Ferrous Metals
+XAU Curncy,Gold,commodity,Metals,BCOM Index,1,,,,,,,,USD,Precious Metals
+XAG Curncy,Silver,commodity,Metals,BCOM Index,2,,,,,,,,USD,Precious Metals
+XPT Curncy,Platinum,commodity,Metals,BCOM Index,1,,,,,,,,USD,Precious Metals
+XPD Curncy,Palladium,commodity,Metals,BCOM Index,1,,,,,,,,USD,Precious Metals
+C 1 Comdty,Corn (CBOT),commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Grains & Oilseeds
+AC1 Comdty,Corn (Dalian),commodity,Agriculture,BCOM Index,1,,,,,,,,USD,Grains & Oilseeds
+ZRR1 Comdty,Rapeseed meal (Zhengzhou),commodity,Agriculture,BCOM Index,1,,,,,,,,USD,Grains & Oilseeds
+ZRO1 Comdty,Rapeseed oil (Zhengzhou),commodity,Agriculture,BCOM Index,1,,,,,,,,USD,Grains & Oilseeds
+S 1 Comdty,Soybeans,commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Grains & Oilseeds
+SM1 Comdty,Soybean meal,commodity,Agriculture,BCOM Index,1,,,,,,,,USD,Grains & Oilseeds
+BO1 Comdty,Soybean oil,commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Grains & Oilseeds
+KW1 Comdty,"Wheat, hard red winter (KC)",commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Grains & Oilseeds
+W 1 Comdty,Wheat (CBOT),commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Grains & Oilseeds
+CA1 Comdty,Milling wheat (Euronext),commodity,Agriculture,BCOM Index,1,,,,,,,,USD,Grains & Oilseeds
+CC1 Comdty,Cocoa (New York),commodity,Agriculture,BCOM Index,1,,,,,,,,USD,Softs
+KC1 Comdty,Coffee arabica,commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Softs
+CT1 Comdty,Cotton,commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Softs
+LB1 Comdty,Lumber,commodity,Agriculture,BCOM Index,1,,,,,,,,USD,Softs
+PAL1 Comdty,Palm oil (Dalian),commodity,Agriculture,BCOM Index,1,,,,,,,,USD,Softs
+KO1 Comdty,Crude palm oil (Bursa),commodity,Agriculture,BCOM Index,1,,,,,,,,USD,Softs
+JN1 Comdty,Rubber (Osaka),commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Softs
+SB1 Comdty,Sugar no. 11,commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Softs
+FC1 Comdty,Feeder cattle,commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Livestock
+LC1 Comdty,Live cattle,commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Livestock
+LH1 Comdty,Lean hogs,commodity,Agriculture,BCOM Index,2,,,,,,,,USD,Livestock
+BDIY Index,Baltic Dry Index,commodity,Shipping,BCOM Index,1,,,,,,,,,Dry Bulk
+BIDY Index,Baltic Dirty Tanker Index,commodity,Shipping,BCOM Index,1,,,,,,,,,Dry Bulk
+WCIDCOMP Index,"World Container Index, composite",commodity,Shipping,BCOM Index,1,,,,,,,,,Container
+SHSPSCFI Index,Shanghai Containerized Freight Index,commodity,Shipping,BCOM Index,1,,,,,,,,,Container
+CTEX2500 Index,Container ship time charter,commodity,Shipping,BCOM Index,1,,,,,,,,,Container
+WCIDSHRO Index,Container freight Shanghai – Rotterdam,commodity,Shipping,BCOM Index,1,,,,,,,,,Container
+ISPPDR29 Index,"DRAM spot price (inSpectrum, 29)",commodity,Technology,BCOM Index,2,,,,,,,,,DRAM
+ISPPDR37 Index,"DRAM spot price (inSpectrum, 37)",commodity,Technology,BCOM Index,2,,,,,,,,,DRAM
+SDLLMTK Index,LLM token price index,commodity,Technology,BCOM Index,2,,,,,,,,,AI tokens
