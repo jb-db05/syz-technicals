@@ -21,6 +21,7 @@ from ..charts.deck_chart import deck_chart
 from ..crossasset import FROM_LOWRY, legs, load_ratios, load_universe, sentiment_bands
 from ..crossasset import breadth as B
 from ..crossasset.history import ARCHIVE, read_archive, series as arch_series
+from ..trend.breakout import DAILY, breakouts
 from .commodities import _f, _s, _slug, standalone
 from .thematic import read
 from .weekly import VLABEL
@@ -140,7 +141,20 @@ def _row(sid, name, cls, grp, dec, s, bench, asof, reads_as=""):
                 c12=_f(x.get("chg12m")), fh=_f(x.get("from_hi52")), rel=_s(x.get("rel_state")) or None,
                 sup=_f(x.get("support"), 6), res=_f(x.get("resistance"), 6), so=_s(x.get("support_origin")),
                 ro=_s(x.get("resistance_origin")), w=None if stale or not x.get("verdict") else watch(s, x),
-                last=f"{s.index[-1]:%Y-%m-%d}", stale=stale, _x=x)
+                last=f"{s.index[-1]:%Y-%m-%d}", stale=stale, brk=None if stale else breaks(s), _x=x)
+
+
+def breaks(s: pd.Series) -> dict | None:
+    """Breakout / breakdown of the last 20 sessions (shared screen `trend.breakout`, daily clock) – a filter only, never
+    part of the verdict. Compact fields for the page; None when nothing fired or the series has values <= 0."""
+    r = breakouts(s, DAILY)
+    out = {}
+    for pre in ("bo", "bd"):
+        if r.get(pre):
+            out[pre] = dict(k=r[pre], lv=_f(r[f"{pre}_lv"], 6), n=int(r[f"{pre}_wk"]), age=int(r[f"{pre}_age"]),
+                            up=_f(r[f"{pre}_up"]), bb=bool(r[f"{pre}_bb"]), t=int(r[f"{pre}_n"]),
+                            d0=r[f"{pre}_d0"], d=r[f"{pre}_d"])
+    return out or None
 
 
 # ---------------------------------------------------------------- charts (breadth, sentiment)
@@ -440,8 +454,9 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
             try:
                 bn = x.get("bn")
                 b = None if not bn else bench if bn == "MSCI ACWI" else S.get(next(t for t, lab in REGION_BENCH.values() if lab == bn))
+                brk = [dict(level=v["lv"], d0=v["d0"], up=k == "bo") for k, v in (x.get("brk") or {}).items()]
                 deck_chart(s, row, png, badge=x["v"] if x["v"] in badges else None, badge_kind="mechanical", page="a4",
-                           show_band100=False, benchmark=b, benchmark_name=bn)
+                           show_band100=False, benchmark=b, benchmark_name=bn, breaks=brk)
                 with Image.open(png) as im:
                     im.convert("RGB").resize((1400, int(1400 * im.height / im.width)), Image.LANCZOS).save(p, quality=84)
             except Exception as e:                              # one bad series must not stop the run
@@ -455,7 +470,7 @@ def build(out_dir: Path = OUT, archive=ARCHIVE, charts: bool = True) -> Path:
             return None
         x = _reading(S[t], S[b] if b else None)
         return dict(t=t, v=_s(x.get("verdict")), s=_s(x.get("slope200")) or None, rel=_s(x.get("rel_state")) or None,
-                    c3=_f(x.get("chg3m")))
+                    c3=_f(x.get("chg3m")), brk=breaks(S[t]))
     by_group = {}
     for r in u.itertuples():
         if r.group in REGION_BENCH and r.ticker != REGION_BENCH[r.group][0]:

@@ -134,6 +134,17 @@ def deck_chart(close: pd.Series, row: dict, out: str | Path, *, badge: str | Non
                 ax.axhline(v, color=colour, lw=1.2, ls=(0, (6, 4)), zorder=1)
                 _axis_tag(tags, v, num(v, dec), "#79D6FF", fg=NAVY)
 
+    # broken levels of the breakout screen (Florian, 15 Dec 2026): dashed Mint (breakout) / Mulberry (breakdown) from the
+    # level's first touch to the last close; `breaks` = [{"level", "d0" (first touch, YYYY-MM-DD), "up" (bool)}]
+    for b in breaks or []:
+        lv = b.get("level")
+        if lv is None or pd.isna(lv):
+            continue
+        col = "#3BAF90" if b.get("up") else "#AC5D85"
+        i0 = max(int(close.index.searchsorted(pd.Timestamp(b.get("d0") or close.index[start]))) - start, 0)
+        ax.plot([x[min(i0, len(x) - 1)], x[-1]], [lv, lv], color=col, lw=1.4, ls=(0, (5, 3)), zorder=2)
+        _axis_tag(tags, lv, f"{'breakout' if b.get('up') else 'breakdown'} {num(lv, dec)}", col, fg="#FFFFFF")
+
     # 100-day high / low band (prior 100 closes, as in the engine), today's values tagged
     if show_band100:
         hi100, lo100 = max_prior(close, 100), min_prior(close, 100)

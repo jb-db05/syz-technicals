@@ -104,7 +104,7 @@ CHF_REER,,,CHF real effective exchange rate,FX,Swiss franc,M,2,ticker needed (de
 AUDUSD BGN Curncy,AUDUSD BGN Curncy,,AUD/USD,FX,Commodity and EM,,4,
 AUDJPY BGN Curncy,AUDJPY BGN Curncy,,AUD/JPY (risk appetite),FX,Commodity and EM,,2,
 USDCNH BGN Curncy,USDCNH BGN Curncy,,USD/CNH,FX,Commodity and EM,,4,
-USDZAR BGN Curncy,USDZAR BGN Curncy,,USD/ZAR,FX,Commodity and EM,,4,
+USDZAR BGN Curncy,USDZAR BGN Curncy,,USD/ZAR,FX,Commodity and EM,,2,
 EURBRL BGN Curncy,EURBRL BGN Curncy,,EUR/BRL,FX,Commodity and EM,,4,
 EURSEK BGN Curncy,EURSEK BGN Curncy,,EUR/SEK,FX,Scandinavia,,4,
 EURNOK BGN Curncy,EURNOK BGN Curncy,,EUR/NOK,FX,Scandinavia,,4,

@@ -246,6 +246,10 @@ tr.gh td { background: var(--surface); font-weight: 800; letter-spacing: .04em; 
 .lbar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); min-width: 120px } .lbar i { display: block; height: 100% }
 td.rk { font-weight: 800; color: var(--muted); width: 34px }
 /* cross-asset */
+.btag { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 10.5px; font-weight: 800; color: #fff; white-space: nowrap; vertical-align: 1px; margin-left: 6px; font-style: normal }
+.btag.bo { background: var(--mint) } .btag.bd { background: var(--mulb) } .btag.bb { background: transparent; color: var(--ink); border: 1.5px solid var(--line) }
+.emap td.cell { position: relative } .emap td.cell .btag { position: absolute; top: 2px; right: 3px; margin: 0; font-size: 9.5px; padding: 0 6px; border: 1.5px solid #fff; z-index: 1 }
+.emap tr:not(.ir) td.cell .btag { top: -8px }
 .emap table.heat { min-width: 720px; width: 100%; table-layout: fixed } .emap th:first-child { width: 26% }
 .emap td.rh { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .emap tr.idx td { border-bottom: 3px solid var(--bg) } .emap tr.world td.rh { font-size: 14px }
@@ -326,6 +330,11 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
     <div class="sh"><span class="k">Watch list</span><h2 id="w-title"></h2><p>The series whose last close sits nearest to its support (below) or resistance (above), measured in one-month moves – the typical one-month swing of the series (standard deviation of daily returns over 100 days × √20). A distance under 0.5 means an ordinary week can reach the level. Click a row for the chart.</p></div>
     <div class="tw"><table class="t" id="w-table"></table></div>
   </section>
+  <section id="breaks">
+    <div class="sh"><span class="k">Breakouts and breakdowns</span><h2 id="k-title"></h2><p>Series that broke a meaningful level in the last 20 sessions and held it: a breakout is the first close above a resistance, a breakdown the first close below a support, confirmed by a close at least 2% beyond the level, with the last close still beyond it. Levels: a 52-week closing base set at least 65 sessions before the break, or two or more swing highs (lows) within 3% of each other and 65 sessions apart. BB: a close since the break outside the 100-day Bollinger band (2σ). A screen, not part of the verdict. Click a row for the chart – the level is drawn dashed from its first touch.</p></div>
+    <div class="controls" id="k-chips"></div>
+    <div class="tw"><table class="t" id="k-table"></table></div>
+  </section>
   <section id="regime">
     <div class="sh"><span class="k">Cross-asset regime</span><h2 id="g-title"></h2><p>Ratios and curve spreads read with the same rules. A rising ratio means the first-named leg leads; for the curves, ▲ means steepening. Click a row for the chart.</p></div>
     <div class="tw"><table class="t" id="g-table"></table></div>
@@ -400,6 +409,7 @@ const RULE = {rising_support_intact: "Rising 200-day, support intact, 50-day abo
   falling_range_intact: "Falling 200-day, support intact", flat_support_broken_ma50_weak: "Flat 200-day, support broken, 50-day weak",
   flat_negative: "Flat 200-day, support broken, death cross or price below the 200-day", flat_positive: "Flat 200-day, resistance broken, golden cross or price above the 200-day",
   flat_neutral: "Flat 200-day"};
+const btags = b => !b ? "" : (b.bo ? `<i class="btag bo" title="Breakout ${esc(b.bo.d)}">Breakout</i>` : "") + (b.bd ? `<i class="btag bd" title="Breakdown ${esc(b.bd.d)}">Breakdown</i>` : "");
 const rule = k => RULE[k] || String(k || "").replaceAll("_", " ");
 const chg = (r, k) => isBp(r) ? `<span class="${cls(r.bp["d" + k])}">${bps(r.bp["d" + k])}</span>` : `<span class="${cls(r["c" + k])}">${pct(r["c" + k])}</span>`;
 const v200 = r => isBp(r) ? `<span class="${cls(r.bp.d200)}">${bps(r.bp.d200)}</span>` : `<span class="${cls(r.vs200)}">${pct(r.vs200)}</span>`;
@@ -412,7 +422,7 @@ $("m-sub").textContent = `Syz Research · ${D.rows.length} series and ${D.ratios
 { const c = {Bullish: 0, Neutral: 0, Bearish: 0}; D.rows.forEach(r => { const f = fam(r.v); if (f in c) c[f]++; });
   $("m-counts").innerHTML = [["Bullish", "bull"], ["Neutral", "neu"], ["Bearish", "bear"]].map(([k, cl]) => `<div class="count ${cl}"><b>${c[k]}</b><span>${k}</span></div>`).join("")
     + `<div class="counts-note">Verdicts across the ${D.rows.length} series (ratios excluded).</div>`; }
-const NAV = [["dash", "Dashboard"], ["emap", "Equity map"], ["changes", "Changes"], ["watch", "Watch list"], ["regime", "Regime"], ["matrix", "Matrix"], ["breadth", "Breadth"], ["sentiment", "Sentiment"], ["pages", "Specialist pages"], ["method", "Method"]];
+const NAV = [["dash", "Dashboard"], ["emap", "Equity map"], ["changes", "Changes"], ["watch", "Watch list"], ["breaks", "Breakouts"], ["regime", "Regime"], ["matrix", "Matrix"], ["breadth", "Breadth"], ["sentiment", "Sentiment"], ["pages", "Specialist pages"], ["method", "Method"]];
 $("nav").innerHTML = NAV.map(([id, l]) => `<a href="#${id}">${l}</a>`).join("");
 
 /* analyst view */
@@ -450,6 +460,10 @@ let EV = "both";
 const EVIEWS = [["both", "Momentum | Relative trend"], ["mom", "Momentum"], ["rel", "Relative trend"], ["verdict", "Verdict"]];
 const SF = {rising: "Bullish", flat: "Neutral", falling: "Bearish"}, RF = {Outperform: "Bullish", Underperform: "Bearish", Neutral: "Neutral"};
 function ecell(c, vsLabel) {
+  const r = ecell0(c, vsLabel);
+  return c && c.brk ? r.replace(/^<td([^>]*)>/, `<td$1>${btags(c.brk)}`) : r;
+}
+function ecell0(c, vsLabel) {
   if (!c || !c.t) return `<td class="cell na" title="Data to come">${ND}</td>`;
   const m = SLO[c.s], r = REL[c.rel], tt = `data-t="${esc(c.t)}"`;
   const half = (f, txt) => `<span class="f-${f || "na"}">${txt}</span>`;
@@ -503,12 +517,35 @@ drawEmap();
     + w.map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b></td><td>${esc(r.c === "Ratios" ? r.g : r.c)}</td><td class="c">${pill(r.v)}</td><td>${r.w.kind === "support" ? "Support" : "Resistance"} <span class="tk">${esc(r.w.origin)}</span></td><td class="r">${lvl(r, r.w.level)}</td><td class="r">${lvl(r, r.close)}</td><td class="r">${pct(r.w.dist)}</td><td class="r"><b>${r.w.units.toFixed(2)}</b></td></tr>`).join("") + "</tbody>";
   bindRows("w-table", w); }
 
+/* breakouts and breakdowns */
+const BRA = {yield: ["yields up", "yields down"], spread: ["spreads wider", "spreads tighter"], volatility: ["volatility up", "volatility down"], bp: ["curve steeper", "curve flatter"]};
+const KTYPE = (k, up) => k === "A" ? "52-week base" : k === "B" ? (up ? "resistance" : "support") : (up ? "base + resistance" : "base + support");
+let KF = "all";
+const KL = [];
+ALL.forEach(r => { if (r.brk) for (const k of ["bo", "bd"]) if (r.brk[k]) KL.push({r, k, b: r.brk[k]}); });
+function drawBreaks() {
+  const nbo = KL.filter(x => x.k === "bo").length, nbd = KL.length - nbo;
+  $("k-title").textContent = KL.length ? `${nbo} breakout${nbo === 1 ? "" : "s"} and ${nbd} breakdown${nbd === 1 ? "" : "s"} in the last 20 sessions` : "No breakout or breakdown in the last 20 sessions";
+  const L = KL.filter(x => KF === "all" || x.k === KF).sort((a, b) => a.k.localeCompare(b.k) * -1 || a.b.n - b.b.n);
+  $("k-table").innerHTML = `<thead><tr><th>Series</th><th>Class</th><th class="c">Signal</th><th>Level broken</th><th class="r">Level</th><th class="r">Last</th><th class="r">Beyond the level</th><th class="c">Verdict</th></tr></thead><tbody>`
+    + (L.length ? L.map(({r, k, b}) => { const up = k === "bo", m = BRA[r.ra];
+      return `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b>${m ? `<span class="tk">${up ? m[0] : m[1]}</span>` : ""}</td><td>${esc(r.c === "Ratios" ? r.g : r.c)}</td>`
+        + `<td class="c"><i class="btag ${k}" style="margin:0">${up ? "▲ Breakout" : "▼ Breakdown"}</i></td>`
+        + `<td class="wrap">${KTYPE(b.k, up)}${b.bb ? ' <i class="btag bb">BB</i>' : ""}<br>broken ${b.n === 0 ? "on the last close" : b.n + " session" + (b.n === 1 ? "" : "s") + " ago"} · level ${b.age} sessions old</td>`
+        + `<td class="r">${lvl(r, b.lv)}</td><td class="r">${lvl(r, r.close)}</td><td class="r"><b class="${up ? "pos" : "neg"}">${pct(b.up)}</b></td><td class="c">${pill(r.v)}</td></tr>`; }).join("")
+      : `<tr><td colspan="8" class="dim">Nothing to show.</td></tr>`) + "</tbody>";
+  bindRows("k-table", L.map(x => x.r));
+}
+$("k-chips").innerHTML = [["all", "All"], ["bo", "Breakouts"], ["bd", "Breakdowns"]].map(([k, l]) => `<button class="chip" data-k="${k}" aria-pressed="${k === KF}">${l}</button>`).join("");
+$("k-chips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; KF = b.dataset.k; $("k-chips").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b)); drawBreaks(); };
+drawBreaks();
+
 /* regime */
 { const g = [...new Set(D.ratios.map(r => r.g))];
   const lead = D.ratios.filter(r => fam(r.v) === "Bullish").length;
   $("g-title").textContent = `${lead} of ${D.ratios.length} ratios and curves Bullish`;
   $("g-table").innerHTML = `<thead><tr><th>Ratio</th><th class="c">200-day</th><th class="c">Verdict</th><th class="r">vs 200-day</th><th class="r">3 months</th><th class="r">12 months</th></tr></thead><tbody>`
-    + g.map(k => `<tr class="gh"><td colspan="6">${esc(k)}</td></tr>` + D.ratios.filter(r => r.g === k).map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b></td><td class="c">${slope(r.s)}</td><td class="c">${pill(r.v)}</td><td class="r">${v200(r)}</td><td class="r">${chg(r, 3)}</td><td class="r">${chg(r, 12)}</td></tr>`).join("")).join("") + "</tbody>";
+    + g.map(k => `<tr class="gh"><td colspan="6">${esc(k)}</td></tr>` + D.ratios.filter(r => r.g === k).map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b>${btags(r.brk)}</td><td class="c">${slope(r.s)}</td><td class="c">${pill(r.v)}</td><td class="r">${v200(r)}</td><td class="r">${chg(r, 3)}</td><td class="r">${chg(r, 12)}</td></tr>`).join("")).join("") + "</tbody>";
   bindRows("g-table", D.ratios); }
 
 /* matrix */
@@ -521,7 +558,7 @@ function drawMatrix() {
   $("x-table").innerHTML = `<thead><tr><th>Series</th><th class="c">Verdict</th><th class="c">200-day</th><th class="r">vs 200-day</th><th class="r">1 month</th><th class="r">3 months</th><th class="r">12 months</th><th class="r">From 52w high</th><th class="c">Relative trend</th></tr></thead><tbody>`
     + groups.map(k => { const [c, g] = k.split("|"); const gr = rs.filter(r => r.c === c && r.g === g);
       return `<tr class="gh"><td colspan="9">${esc(c)} · ${esc(g)}${RA[gr[0].ra] ? ` <span style="text-transform:none;letter-spacing:0;font-weight:600">(${RA[gr[0].ra]})</span>` : ""}</td></tr>`
-        + gr.map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(tk(r.t))}</span></td><td class="c">${pill(r.v)}</td><td class="c">${slope(r.s)}</td><td class="r">${v200(r)}</td><td class="r">${chg(r, 1)}</td><td class="r">${chg(r, 3)}</td><td class="r">${chg(r, 12)}</td><td class="r">${isBp(r) ? ND : `<span class="${cls(r.fh)}">${pct(r.fh)}</span>`}</td><td class="c" title="${esc(r.bn ? "vs " + r.bn : "")}">${r.c === "Equities" ? rel(r.rel) : `<span class="dim">${ND}</span>`}</td></tr>`).join(""); }).join("") + "</tbody>";
+        + gr.map(r => `<tr class="click" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(tk(r.t))}</span>${btags(r.brk)}</td><td class="c">${pill(r.v)}</td><td class="c">${slope(r.s)}</td><td class="r">${v200(r)}</td><td class="r">${chg(r, 1)}</td><td class="r">${chg(r, 3)}</td><td class="r">${chg(r, 12)}</td><td class="r">${isBp(r) ? ND : `<span class="${cls(r.fh)}">${pct(r.fh)}</span>`}</td><td class="c" title="${esc(r.bn ? "vs " + r.bn : "")}">${r.c === "Equities" ? rel(r.rel) : `<span class="dim">${ND}</span>`}</td></tr>`).join(""); }).join("") + "</tbody>";
   bindRows("x-table", rs);
 }
 $("x-chips").innerHTML = ["All", ...D.dash.map(t => t.k)].map(k => `<button class="chip" data-k="${k}" aria-pressed="${k === XF}">${k}</button>`).join("");

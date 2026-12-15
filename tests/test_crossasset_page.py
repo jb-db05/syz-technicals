@@ -44,3 +44,21 @@ def test_bottom_signal_conditions():
     assert bottom_signal(_frame(st, up, dn), S)["c"][2] == "MET"
     S["VIX Index"] = pd.Series(20.0, index=idx)         # no pessimism: demand cannot fire
     assert bottom_signal(_frame(st, up, dn), S)["c"][1:] == ["NOT MET", "CLOSE – NOT YET TRIGGERED"]
+
+
+def test_breaks_reports_a_fresh_breakdown_and_nothing_on_a_quiet_series():
+    from syztech.report.crossasset import breaks
+    n = 400
+    idx = pd.bdate_range("2025-01-01", periods=n)
+    base = 100 + 2 * np.sin(np.arange(n) / 9.0)               # a range around 100 for most of the history
+    s = pd.Series(base, index=idx)
+    assert breaks(s) is None
+    s.iloc[-10:] = np.linspace(96, 90, 10)                    # first close below the 52-week low 10 sessions ago
+    b = breaks(s)
+    assert b and "bd" in b and b["bd"]["up"] < -0.02 and b["bd"]["n"] <= 10 and "bo" not in b
+
+
+def test_breaks_skips_series_with_values_at_or_below_zero():
+    from syztech.report.crossasset import breaks
+    s = pd.Series(np.linspace(-1, 1, 300), index=pd.bdate_range("2025-01-01", periods=300))
+    assert breaks(s) is None
