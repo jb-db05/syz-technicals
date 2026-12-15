@@ -21,6 +21,7 @@ from PIL import Image
 from ..charts.deck_chart import deck_chart
 from ..indicators.rs import relative_strength
 from ..io.bloomberg_prices import load_prices
+from ..trend.breakout import DAILY, WEEKLY, breakouts
 from ..trend.weekly import evaluate_weekly, relative_weekly, week_key
 from .sectorstyle import rotation_points
 from .thematic import read
@@ -67,6 +68,24 @@ def _slug(t):
     return t.replace(" ÷ ", "_over_").replace(" ", "_").replace("/", "-").replace(":", "_")
 
 
+def screen(s: pd.Series, weekly: bool) -> dict:
+    """Breakout / breakdown fields (screen filter only, never part of a verdict): daily closes, or weekly closes for a
+    weekly-published series. Compact keys for the page: k type, lv level, n closes since the break, age closes from the
+    first touch, up last close vs the level, bb Bollinger tag, d0 first touch, d break date, unit 'day' / 'week'."""
+    f = breakouts(week_key(s) if weekly else s.dropna(), WEEKLY if weekly else DAILY)
+    out = {}
+    for pre in ("bo", "bd"):
+        if pre in f:
+            out[pre] = dict(k=f[pre], lv=_f(f[f"{pre}_lv"], 6), n=int(f[f"{pre}_wk"]), age=int(f[f"{pre}_age"]), up=_f(f[f"{pre}_up"]),
+                            bb=bool(f[f"{pre}_bb"]), t=int(f[f"{pre}_n"]), d0=f[f"{pre}_d0"], d=f[f"{pre}_d"], unit="week" if weekly else "day")
+    return out
+
+
+def _breaks(x) -> list[dict]:
+    """Chart level lines for a row's breakout / breakdown."""
+    return [dict(level=b["lv"], start=b["d0"], up=pre == "bo") for pre in ("bo", "bd") if (b := (x.get(pre) if isinstance(x, dict) else None))]
+
+
 def is_weekly(s: pd.Series) -> bool:
     s = s.dropna()
     return len(s) > 10 and float(s.index.to_series().diff().dt.days.median()) >= 5
@@ -107,7 +126,8 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="d
         wk = is_weekly(s)
         b = None if r.group in ("Benchmarks", "Drivers") and r.ticker == BENCH else bcom if r.group != "Drivers" else None
         x = read_weekly(s, b) if wk else read(s, b)
-        x.update(ticker=r.ticker, name=r.name, group=r.group, sub=r.sub, decimals=int(r.decimals) if r.decimals != "" else 2, weekly=wk)
+        x.update(ticker=r.ticker, name=r.name, group=r.group, sub=r.sub, decimals=int(r.decimals) if r.decimals != "" else 2, weekly=wk,
+                 brk=screen(s, wk))
         rows.append(x)
     D = pd.DataFrame(rows)
     # the same rules on the data available 3, 6 and 9 months before the last close (for the map's date switch)
@@ -133,7 +153,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="d
         if a in S and b_ in S and len(S[a]) and len(S[b_]) and (S[a] > 0).all() and (S[b_] > 0).all():
             rs = relative_strength(S[a], S[b_]).dropna()
             x = read(rs, None)
-            x.update(ticker=name, name=name, lead_a=la, lead_b=lb, group=RATIO_GROUP.get(name, "Other"), hist={})
+            x.update(ticker=name, name=name, lead_a=la, lead_b=lb, group=RATIO_GROUP.get(name, "Other"), hist={}, brk=screen(rs, False))
             for m in (9, 6, 3):                                 # same rules on the data available 3, 6, 9 months ago
                 r0 = rs[rs.index <= asof - pd.DateOffset(months=m)]
                 try:
@@ -163,7 +183,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="d
             b = bcom if x.group not in ("Drivers",) and x.ticker != BENCH else None
             try:
                 deck_chart(S[x.ticker], row, png, badge=x.verdict if x.verdict in badges else None, badge_kind="mechanical",
-                           benchmark=b, benchmark_name=BENCH_NAME if b is not None else None, page="a4")
+                           benchmark=b, benchmark_name=BENCH_NAME if b is not None else None, page="a4", breaks=_breaks(x.brk))
             except Exception as e:                              # one bad series must not stop the run
                 print(f"chart skipped: {x.ticker}: {e}")
                 continue
@@ -177,10 +197,12 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="d
             png = work / f"{_slug(x.ticker)}.png"
             spec = next(q for q in RATIOS if q[0] == x.ticker)
             rs = relative_strength(S[spec[1]], S[spec[2]]).dropna()
-            row = {"ticker": x.ticker, "name": x.name, "decimals": 3, "support": x.support, "resistance": x.resistance,
+            sc = lambda v: None if v is None or pd.isna(v) else v / 100                    # the chart shows the ratio ÷ 100
+            row = {"ticker": x.ticker, "name": x.name, "decimals": 3, "support": sc(x.support), "resistance": sc(x.resistance),
                    "support_origin": x.support_origin, "resistance_origin": x.resistance_origin}
             try:
-                deck_chart(rs / 100, row, png, badge=x.verdict if x.verdict in badges else None, badge_kind="mechanical", page="a4")
+                brk = [dict(b, level=b["level"] / 100) for b in _breaks(x.brk)]        # the chart shows the ratio ÷ 100
+                deck_chart(rs / 100, row, png, badge=x.verdict if x.verdict in badges else None, badge_kind="mechanical", page="a4", breaks=brk)
                 with Image.open(png) as im:
                     im.convert("RGB").resize((1400, int(1400 * im.height / im.width)), Image.LANCZOS).save(p, quality=84)
             except Exception as e:
@@ -202,16 +224,19 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_commodities", universe="d
 
     def row(x):
         g = lambda k: getattr(x, k, None)
-        return dict(t=x.ticker, n=x.name, g=_s(g("group")), sub=_s(g("sub")), v=_s(x.verdict), rule=_s(x.rule), s=_s(g("slope200")) or None,
+        return dict(t=x.ticker, n=x.name, dec=int(g("decimals")) if g("decimals") is not None and not pd.isna(g("decimals")) else None, g=_s(g("group")), sub=_s(g("sub")), v=_s(x.verdict), rule=_s(x.rule), s=_s(g("slope200")) or None,
                     rs=_s(g("rel_state")) or None, vs200=_f(g("vs200")), c1=_f(g("chg1m")), c3=_f(g("chg3m")), c12=_f(g("chg12m")), fh=_f(g("from_hi52")),
                     rs3=_f(g("rs3")), rs12=_f(g("rs12")), wk=bool(g("weekly")) if g("weekly") is not None else False, img=img.get(x.ticker),
-                    la=_s(g("lead_a")), lb=_s(g("lead_b")), h=next((r_.get("hist", {}) for r_ in rows + ratios if r_["ticker"] == x.ticker), {}))
+                    la=_s(g("lead_a")), lb=_s(g("lead_b")), **(g("brk") if isinstance(g("brk"), dict) else {}), h=next((r_.get("hist", {}) for r_ in rows + ratios if r_["ticker"] == x.ticker), {}))
     data = dict(hist=[dict(k=k, label=l, date=d) for k, l, d in hist], asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, groups=GROUPS, subnames=SUB_NAMES, subidx=SUB_INDEX, groupidx=GROUP_INDEX,
                 rows=[row(x) for x in D.itertuples()], ratios=[row(x) for x in R.itertuples()], rot=rot, dropped=dropped, bench=BENCH)
     html = (ASSETS / "commodities.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
     page = out_dir / "index.html"
     page.write_text(html, encoding="utf-8")
-    print(f"written: {page} – {len(D)} series, {len(R)} ratios, {len(img)} charts, data to {asof.date()}; left out: {dropped}")
+    nbo = sum("bo" in (x.get("brk") or {}) for x in rows + ratios)
+    nbd = sum("bd" in (x.get("brk") or {}) for x in rows + ratios)
+    print(f"written: {page} – {len(D)} series, {len(R)} ratios, {len(img)} charts, data to {asof.date()}; "
+          f"{nbo} breakouts, {nbd} breakdowns; left out: {dropped}")
     return page
 
 
