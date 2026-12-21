@@ -215,7 +215,7 @@ dialog::backdrop { background: rgba(14,20,36,.72) }
 /* thematic review */
 .kp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
 .kpc { border: 1px solid var(--line); border-radius: 14px; overflow: hidden } .kpc h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #fff; padding: 9px 14px; background: var(--orange) }
-.kpc:nth-child(2) h3 { background: var(--navy) } .kpc ul { margin: 0; padding: 12px 14px 12px 30px; font-size: 14px } .kpc li { margin-bottom: 5px }
+.kpc:nth-child(2) h3, .kpc:nth-child(3) h3 { background: var(--navy) } .kp.four { grid-template-columns: repeat(2, minmax(0, 1fr)) } .kpc ul { margin: 0; padding: 12px 14px 12px 30px; font-size: 14px } .kpc li { margin-bottom: 5px }
 .bar3 { display: flex; height: 10px; border-radius: 5px; overflow: hidden; min-width: 90px; background: var(--line) } .bar3 i { display: block; height: 100% }
 .brd { display: flex; align-items: center; gap: 8px; white-space: nowrap } .brd small { color: var(--muted); font-size: 11.5px }
 .rk { display: inline-block; min-width: 34px; text-align: center; border-radius: 6px; padding: 1px 6px; font-weight: 800; font-size: 12px; background: var(--surface); border: 1px solid var(--line) }
@@ -359,13 +359,24 @@ $("r-title").textContent = `${nB} of ${ok.length} themes Bullish, ${nO} Outperfo
 const cBull = CG.filter(c => c.v === "Bullish" && c.rs === "Outperform"), cBear = CG.filter(c => fam(c.v) === "Bearish" && c.rs === "Underperform");
 const cOut = CG.filter(c => c.rs === "Outperform");
 const names = (a, n = 5) => a.slice(0, n).map(c => esc(c.n)).join("; ") || "none";
+$("r-cards").classList.add("four");
 $("r-cards").innerHTML = [
   ["Market and breadth", [`MSCI ACWI: ${esc(D.vlabel[D.acwi.v] || D.acwi.v)}, 200-day ${esc(D.acwi.s200 || ND)}, ${pct(D.acwi.vs200)} vs its 200-day.`,
     `Themes: ${p0(nB / ok.length)} Bullish, ${p0(nN / ok.length)} Neutral, ${p0(nBe / ok.length)} Bearish.`, `${p0(nR / ok.length)} have a rising 200-day; ${p0(nO / T.length)} Outperform the ACWI.`]],
   ["Clusters", [`Outperform the ACWI (${cOut.length} of ${CG.length} clusters): ${names(cOut.sort((a, b) => b.mom - a.mom), 6)}.`, `Bullish and Outperform (${cBull.length}): ${names(cBull)}.`,
     `Bearish and Underperform (${cBear.length}): ${names(cBear.sort((a, b) => a.mom - b.mom), 6)}.`]],
   ["Shortlist", [`${S.length} themes are Bullish with a rising 200-day and Outperform, at most ${D.cap} per cluster; they come from ${new Set(S.map(r => r.cid)).size} clusters.`,
-    `Top three by momentum score: ${S.slice(0, 3).map(r => esc(r.n)).join("; ") || "none"}.`, `Watch list: ${W.length} themes Outperform with a rising 200-day but a Neutral verdict.`]]]
+    `Top three by momentum score: ${S.slice(0, 3).map(r => esc(r.n)).join("; ") || "none"}.`, `Watch list: ${W.length} themes Outperform with a rising 200-day but a Neutral verdict.`]],
+  ["Breakouts and breakdowns", (() => {          // daily screen, last 20 trading days – a filter, never a verdict
+    const all = [...T, ...D.anchors], isT = r => T.includes(r), ago = d => d === 0 ? "today" : `${d}d ago`;
+    const side = k => all.filter(r => r[k]).sort((a, b) => a[k].d - b[k].d);
+    const lst = (a, k) => a.length ? a.slice(0, 6).map(r => `${esc(r.n)} (${esc(r.t.replace(/ (Equity|Index|Curncy)$/, ""))}, ${ago(r[k].d)})`).join("; ") + (a.length > 6 ? `; and ${a.length - 6} more` : "") : "none";
+    const bo = side("bo"), bd = side("bd"), fam = (a, f) => a.filter(f).length;
+    return [`${bo.length} breakout${bo.length === 1 ? "" : "s"} and ${bd.length} breakdown${bd.length === 1 ? "" : "s"} in the last 20 trading days – ${fam([...bo, ...bd], isT)} among the themes, ${fam([...bo, ...bd], r => !isT(r))} among the anchors.`,
+      `Breakouts: ${lst(bo.filter(isT), "bo")}${bo.some(r => !isT(r)) ? `; anchors: ${lst(bo.filter(r => !isT(r)), "bo")}` : ""}.`,
+      `Breakdowns – themes: ${lst(bd.filter(isT), "bd")}; anchors: ${lst(bd.filter(r => !isT(r)), "bd")}.`,
+      bd.length ? `Of the breakdowns: ${fam(bd, r => String(r.v).startsWith("Bearish"))} Bearish, ${fam(bd, r => r.s200 === "falling")} with a falling 200-day, ${fam(bd, r => r.rs === "Underperform")} Underperform.` : "",
+      `<a href="#brk">Details in Breakouts and breakdowns ›</a>`].filter(Boolean); })()]]
   .map(([h, l]) => `<div class="kpc"><h3>${h}</h3><ul>${l.map(x => `<li>${x}</li>`).join("")}</ul></div>`).join("");
 
 /* theme tables */
@@ -515,7 +526,7 @@ $("m-list").innerHTML = [
   ["Momentum score", "Average over 3, 6 and 12 months of the return minus the ACWI's, each divided by the theme's own volatility. Rank: percentile, 100 = strongest. For ordering only."],
   ["Shortlist", `Bullish, rising 200-day and Outperform; at most ${D.cap} themes per cluster, so the list does not hold the same risk several times.`]]
   .map(([a, b], i) => `<div class="mrow"><b>${a}</b><span>${b}</span></div>`).join("");
-$("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}. Prices in USD, dividends included.`;
+$("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}. Prices in USD, dividends included.` + ((D.late || []).length ? ` Read on an earlier last close (no close in the export since): ${D.late.map(x => `${x.n} (${x.t.replace(/ (Equity|Index|Curncy)$/, "")}, ${x.d})`).join("; ")}.` : "");
 
 /* lightbox */
 let lbList = [], lbI = 0;

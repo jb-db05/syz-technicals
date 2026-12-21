@@ -61,8 +61,10 @@ def _brk(r) -> dict:
     return out
 
 
-def build(out_dir: Path = OUT, charts: bool = True, edition: str = "") -> Path:
-    rv = build_review()
+def build(out_dir: Path = OUT, charts: bool = True, edition: str = "", asof: str | None = None) -> Path:
+    """asof: last completed session to read (default: the last day every line has a close). Use it when the export
+    carries an intraday price for the day it was pulled (21 Dec 2026)."""
+    rv = build_review(asof=asof)
     out_dir = Path(out_dir)
     (out_dir / "charts").mkdir(parents=True, exist_ok=True)
     work = Path("output/thematics/charts")
@@ -119,6 +121,9 @@ def build(out_dir: Path = OUT, charts: bool = True, edition: str = "") -> Path:
                           f1={k: _f(v, 5) for k, v in test["f1"].items()}, f3={k: _f(v, 5) for k, v in test["f3"].items()}))
     from .thematic import diversification_data
     data["div"] = diversification_data([r["t"] for r in themes] + [r["t"] for r in anchors])
+    # lines whose last close is before the edition date (a gap in the export): read on their last close, named at the foot
+    data["late"] = [dict(n=r.name, t=r.ticker, d=f"{r.last_date.day} {r.last_date:%B}") for r in pd.concat([rv.themes, rv.anchors]).itertuples()
+                    if r.last_date is not None and pd.Timestamp(r.last_date) < rv.asof]
     bt = Path("output/thematics/backtest.json")               # written by syztech.research.theme_backtest (about three minutes)
     data["bt"] = json.loads(bt.read_text()) if bt.exists() else None
     html = (ASSETS / "thematic.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
@@ -129,4 +134,5 @@ def build(out_dir: Path = OUT, charts: bool = True, edition: str = "") -> Path:
 
 if __name__ == "__main__":
     import sys
-    build(charts="--no-charts" not in sys.argv)
+    a = sys.argv[sys.argv.index("--asof") + 1] if "--asof" in sys.argv else None
+    build(charts="--no-charts" not in sys.argv, asof=a)
