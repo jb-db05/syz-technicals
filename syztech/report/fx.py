@@ -101,10 +101,15 @@ def rotation_xy(s: pd.Series, tail: int = 20, step: int = 4, smooth: int = 5) ->
     return out
 
 
-def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/universe_fx.csv", charts: bool = True) -> Path:
+def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/universe_fx.csv", charts: bool = True,
+          asof=None) -> Path:
+    """`asof`: last day read (an export pulled during the trading day carries an intraday print for that day –
+    the edition then stops at the last completed day, as on the Thematic review)."""
     prices = load_prices(prices_dir)
     u = pd.read_csv(universe).fillna("")
     P = {t: prices.series(t).dropna() for t in u.ticker if t in prices.reports}
+    if asof is not None:
+        P = {t: s[s.index <= pd.Timestamp(asof)] for t, s in P.items()}
     missing = [t for t in u.ticker if t not in P or not len(P[t])]
     asof = max(s.index[-1] for s in P.values() if len(s))
     u = u[(u.group != "Crosses") | (u.base.isin(CUR) & u.quote.isin(CUR))]          # pairs of the ten currencies only
@@ -180,6 +185,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
 
 if __name__ == "__main__":
     import sys
-    pg = build(charts="--no-charts" not in sys.argv)
+    a = sys.argv[sys.argv.index("--asof") + 1] if "--asof" in sys.argv else None
+    pg = build(charts="--no-charts" not in sys.argv, asof=a)
     d = json.loads(pg.read_text(encoding="utf-8").split("const D = ", 1)[1].split(";\n", 1)[0])
     print("standalone:", standalone(pg, Path("output") / f"Syz_FX_Technicals_{d['asof'].replace(' ', '_')}.html"))
