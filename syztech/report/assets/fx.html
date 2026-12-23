@@ -245,8 +245,8 @@ tr.gh td { background: var(--surface); font-weight: 800; letter-spacing: .04em; 
 .bbt { display: inline-block; border: 1.5px solid var(--orange); color: var(--orange); border-radius: 999px; padding: 0 6px; font-size: 10.5px; font-weight: 800; margin-left: 4px }
 .fxm td.cell .fxm td.diag { background: var(--surface) !important; color: var(--muted); font-weight: 800; text-align: center; font-size: 12px }
 .fxm td.split span { font-size: 13px; padding: 0 } .fxm td.lc { text-align: center; font-weight: 800; font-size: 13px }
-#x-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 3.05vw, 26px) } #x-sub { min-height: 3.2em }
-@media (max-width: 600px) { #x-sub { min-height: 4.8em } }
+#x-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 3.05vw, 26px) } .hc { display: inline-block; min-width: 64px; border-radius: 6px; padding: 2px 8px; font-weight: 700; font-size: 12px; text-align: right }
+.stk { display: grid } .stk > * { grid-area: 1 / 1 } .stk .ghost { visibility: hidden }
 #o-sel .sc { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 6px 3px 10px; font-size: 12.5px; font-weight: 700; color: #fff }
 #o-sel .sc button { border: 0; background: rgba(255,255,255,.25); color: #fff; border-radius: 999px; width: 20px; height: 20px; cursor: pointer; font-weight: 800; line-height: 1 }
 #rotation select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink, inherit) }
@@ -278,7 +278,7 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
     <div class="kp" id="r-cards"></div>
   </section>
   <section id="matrix">
-    <div class="sh"><span class="k">FX matrix</span><h2 id="x-title"></h2><p id="h-date"></p><p id="x-sub"></p></div>
+    <div class="sh"><span class="k">FX matrix</span><h2 id="x-title"></h2><p id="h-date"></p><div class="stk" id="x-subw"><p id="x-sub"></p></div></div>
     <div class="tools" id="x-views" role="group" aria-label="Reading shown in the matrix" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-v="verdict" aria-pressed="true">Verdict</button><button class="chip" data-v="momentum" aria-pressed="false">Momentum (200-day)</button><button class="chip" data-v="both" aria-pressed="false">Momentum | Verdict</button><button class="chip" data-v="hedge" aria-pressed="false">Hedging cost</button></div>
     <div class="tools" id="x-asof" role="group" aria-label="Date of the matrix" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
     <div class="tools" id="x-order" role="group" aria-label="Order of the currencies" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-o="std" aria-pressed="true">Standard order</button><button class="chip" data-o="str" aria-pressed="false">Strongest first</button></div>
@@ -312,7 +312,7 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
     <div class="tw"><table class="t" id="d-table"></table></div>
   </section>
   <section id="crosses">
-    <div class="sh"><span class="k">All crosses</span><h2 id="c-title"></h2><p>Each pair as quoted in the market (first-named ÷ second-named): Bullish = the first-named currency leads. Strongest readings first. Click a row for the chart.</p></div>
+    <div class="sh"><span class="k">All crosses</span><h2 id="c-title"></h2><p>Each pair as quoted in the market (first-named ÷ second-named): Bullish = the first-named currency leads. Strongest readings first. Hedge: cost of hedging the first-named currency into the second with a 3-month forward, % a year (negative = cost; hover for the other side). Click a row for the chart.</p></div>
     <div class="tw"><table class="t" id="c-table"></table></div>
   </section>
   <section id="method">
@@ -404,6 +404,7 @@ const SUB = { verdict: "Each cell: the trend of the row currency against the col
   momentum: "Each cell: direction of the 200-day average of the row currency against the column currency. Click a cell for the chart.",
   both: "Each cell – left: direction of the 200-day average; right: verdict, both for the row currency against the column currency. Click a cell for the chart.",
   hedge: "Each cell: annualised carry of hedging an exposure in the row currency into the column currency with a 3-month forward – negative = cost (orange), positive = pick-up (blue). Read down a column: the cost for an investor whose base currency is that column. Avg: the row currency hedged into the other nine." };
+$("x-subw").insertAdjacentHTML("beforeend", Object.values(SUB).map(s => `<p class="ghost" aria-hidden="true">${esc(s)}</p>`).join(""));
 /* hedging: g[c] = 3-month forward ÷ spot, USD per unit of c (from the nine USD forwards); a into b = g[a] ÷ g[b] − 1 */
 const HG = k => (D.hedge || {})[k] || {};
 const hedgeOf = (a, b, k) => { const g = HG(k); return g[a] != null && g[b] != null ? g[a] / g[b] - 1 : null; };
@@ -551,17 +552,22 @@ $("b-table").onclick = e => { const tr = e.target.closest("tr.click"); if (tr) o
 drawBreaks();
 
 /* dollar and all crosses */
-const TH = l => `<thead><tr><th>${l}</th><th class="c">200-day</th><th class="r">vs 200d</th><th class="r">1m</th><th class="r">3m</th><th class="r">12m</th><th class="r">vs 52w high</th><th class="c">Trend</th></tr></thead>`;
-const trow = r => `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ (BGN Curncy|Curncy|Index)$/, ""))}</span>${tagsOf(r)}</td>
+const HX = Object.keys(HG("")).length > 1;
+const TH = (l, h) => `<thead><tr><th>${l}</th><th class="c">200-day</th><th class="r">vs 200d</th><th class="r">1m</th><th class="r">3m</th><th class="r">12m</th><th class="r">vs 52w high</th><th class="c">Trend</th>${h ? `<th class="r" title="Hedging the first-named currency into the second with a 3-month forward, annualised; negative = cost">Hedge, % a year</th>` : ""}</tr></thead>`;
+const hcell = r => { const v = hpa(hedgeOf(r.b, r.q, "")); if (v == null) return `<td class="r dim">${ND}</td>`;
+  const w = hpa(hedgeOf(r.q, r.b, ""));
+  return `<td class="r" title="${esc(`${r.b} hedged into ${r.q}: ${hFmt(v)} a year (${hFmt(v / 4)} over 3 months); ${r.q} hedged into ${r.b}: ${hFmt(w)} a year`)}"><span class="hc" style="${hStyle(v, HMX)}">${hFmt(v)}</span></td>`; };
+const HMX = Math.max(0.005, ...X.map(r => Math.abs(hpa(hedgeOf(r.b, r.q, "")) || 0)));
+const trow = (r, h) => `<tr class="click" data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.n)}</b><span class="tk">${esc(r.t.replace(/ (BGN Curncy|Curncy|Index)$/, ""))}</span>${tagsOf(r)}</td>
   <td class="c">${badge(SLO, r.s)}</td><td class="r ${cls(r.vs200)}">${pct(r.vs200)}</td><td class="r ${cls(r.c1)}">${pct(r.c1)}</td><td class="r ${cls(r.c3)}">${pct(r.c3)}</td><td class="r ${cls(r.c12)}">${pct(r.c12)}</td>
-  <td class="r ${r.fh != null && r.fh >= -0.02 ? "pos" : ""}">${pct(r.fh)}</td><td class="c">${pill(r.v)}</td></tr>`;
+  <td class="r ${r.fh != null && r.fh >= -0.02 ? "pos" : ""}">${pct(r.fh)}</td><td class="c">${pill(r.v)}</td>${h ? hcell(r) : ""}</tr>`;
 $("d-title").textContent = A.map(r => `${r.n.replace(" (DXY)", "")} ${D.vlabel[r.v] || "n/a"}`).join(" – ");
-$("d-table").innerHTML = TH("Index") + "<tbody>" + A.map(trow).join("") + "</tbody>";
+$("d-table").innerHTML = TH("Index") + "<tbody>" + A.map(r => trow(r)).join("") + "</tbody>";
 $("d-table").onclick = e => { const tr = e.target.closest("tr.click"); if (tr) openOne(tr.dataset.t, A); };
 const srt = a => a.slice().sort((x, y) => (VO[x.v] ?? 9) - (VO[y.v] ?? 9) || (y.vs200 ?? -9) - (x.vs200 ?? -9));
 const XS = [["USD pairs", "Pairs against the US dollar"], ["Crosses", "Other crosses"]].map(([g, l]) => [l, srt(X.filter(r => r.sub === g))]);
 $("c-title").textContent = `${cnt("Bullish")} Bullish, ${X.length - cnt("Bullish") - cnt("Bearish")} Neutral, ${cnt("Bearish")} Bearish, as quoted in the market`;
-$("c-table").innerHTML = TH("Pair") + "<tbody>" + XS.map(([l, a]) => `<tr class="gh"><td colspan="8">${l}</td></tr>` + a.map(trow).join("")).join("") + "</tbody>";
+$("c-table").innerHTML = TH("Pair", HX) + "<tbody>" + XS.map(([l, a]) => `<tr class="gh"><td colspan="${HX ? 9 : 8}">${l}</td></tr>` + a.map(r => trow(r, HX)).join("")).join("") + "</tbody>";
 $("c-table").onclick = e => { const tr = e.target.closest("tr.click"); if (tr) openOne(tr.dataset.t, XS.flatMap(x => x[1])); };
 
 $("m-list").innerHTML = [
