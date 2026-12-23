@@ -101,6 +101,38 @@ def rotation_xy(s: pd.Series, tail: int = 20, step: int = 4, smooth: int = 5) ->
     return out
 
 
+HEDGE_TENOR_YEARS = 0.25        # 3-month forward, annualised by simple scaling (× 4)
+HEDGE_MAX = 0.20                # |annualised carry vs USD| above 20%: points read on the wrong scale – left out, named
+HEDGE_STALE_DAYS = 10
+
+
+def hedge_factors(P: dict[str, pd.Series], fwd: pd.DataFrame, at) -> tuple[dict, list[str]]:
+    """Forward ÷ spot, 3 months, for each currency against the USD (USD per unit of the currency): g[c] = F / S.
+    Hedging an exposure in currency a into currency b by selling a forward 3 months: carry = g[a] ÷ g[b] − 1 (negative
+    = cost, positive = pick-up); a cross forward is the ratio of its two USD legs, so the nine USD forwards give all 45.
+    Points from Bloomberg (`<CCY>3M BGN Curncy`, the USD pair in market convention), divided by 10^decimals; spot and
+    points on the same day (last common close ≤ `at`). Nothing filled: a currency with no recent points is left out."""
+    g, out = {"USD": 1.0}, []
+    at = pd.Timestamp(at)
+    for f in fwd.itertuples():
+        c = f.quote if f.base == "USD" else f.base
+        spot = P.get(f"{f.base}{f.quote} BGN Curncy")
+        pts = P.get(f.ticker)
+        if spot is None or pts is None:
+            out.append(c); continue
+        j = pd.concat([spot, pts], axis=1, join="inner").dropna()
+        j = j[j.index <= at]
+        if not len(j) or (at - j.index[-1]).days > HEDGE_STALE_DAYS:
+            out.append(c); continue
+        s, pt = float(j.iloc[-1, 0]), float(j.iloc[-1, 1])
+        r = (s + pt / 10 ** int(f.decimals)) / s                 # forward ÷ spot of the market-convention pair
+        gc = r if f.quote == "USD" else 1 / r                    # USD per unit of c
+        if abs((gc - 1) / HEDGE_TENOR_YEARS) > HEDGE_MAX:
+            out.append(c); continue
+        g[c] = gc
+    return g, out
+
+
 def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/universe_fx.csv", charts: bool = True,
           asof=None) -> Path:
     """`asof`: last day read (an export pulled during the trading day carries an intraday print for that day –
@@ -110,8 +142,16 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
     P = {t: prices.series(t).dropna() for t in u.ticker if t in prices.reports}
     if asof is not None:
         P = {t: s[s.index <= pd.Timestamp(asof)] for t, s in P.items()}
-    missing = [t for t in u.ticker if t not in P or not len(P[t])]
-    asof = max(s.index[-1] for s in P.values() if len(s))
+    fwd = u[u.group == "Forwards"]
+    missing = [t for t in u.ticker if (t not in P or not len(P[t])) and t not in set(fwd.ticker)]
+    asof = max(s.index[-1] for t, s in P.items() if len(s) and t not in set(fwd.ticker))
+    hedge, hedge_out = {}, []
+    for k, at in [("", asof)] + [(f"{m}m", asof - pd.DateOffset(months=m)) for m in HIST_MONTHS]:
+        g, o = hedge_factors(P, fwd, at)
+        hedge[k] = {c: round(v, 7) for c, v in g.items()} if len(g) > 1 else {}
+        if not k:
+            hedge_out = o
+    u = u[u.group != "Forwards"]
     u = u[(u.group != "Crosses") | (u.base.isin(CUR) & u.quote.isin(CUR))]          # pairs of the ten currencies only
     cx = u[u.group == "Crosses"]
     pairs = {(r.base, r.quote): r.ticker for r in cx.itertuples() if r.ticker in P}
@@ -173,7 +213,7 @@ def build(out_dir: Path = OUT, prices_dir="data/prices_fx", universe="data/unive
             for m in HIST_MONTHS]
     data = dict(rot=rot, asof=f"{asof.day} {asof:%B %Y}", vlabel=VLABEL, cur=CUR, scur=STRENGTH_CUR, curnames=CUR_NAMES, hist=hist,
                 rows=[row(x) for x in rows], strength=[row(x) for x in strength], missing=missing,
-                si_start=f"{SI.index[0].day} {SI.index[0]:%B %Y}")
+                si_start=f"{SI.index[0].day} {SI.index[0]:%B %Y}", hedge=hedge, hedge_out=hedge_out)
     html = (ASSETS / "fx.html").read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
     page = out_dir / "index.html"
     page.write_text(html, encoding="utf-8")

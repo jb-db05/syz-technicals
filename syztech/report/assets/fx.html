@@ -279,7 +279,7 @@ td.rk { font-weight: 800; color: var(--muted); width: 34px }
   </section>
   <section id="matrix">
     <div class="sh"><span class="k">FX matrix</span><h2 id="x-title"></h2><p id="h-date"></p><p id="x-sub"></p></div>
-    <div class="tools" id="x-views" role="group" aria-label="Reading shown in the matrix" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-v="verdict" aria-pressed="true">Verdict</button><button class="chip" data-v="momentum" aria-pressed="false">Momentum (200-day)</button><button class="chip" data-v="both" aria-pressed="false">Momentum | Verdict</button></div>
+    <div class="tools" id="x-views" role="group" aria-label="Reading shown in the matrix" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-v="verdict" aria-pressed="true">Verdict</button><button class="chip" data-v="momentum" aria-pressed="false">Momentum (200-day)</button><button class="chip" data-v="both" aria-pressed="false">Momentum | Verdict</button><button class="chip" data-v="hedge" aria-pressed="false">Hedging cost</button></div>
     <div class="tools" id="x-asof" role="group" aria-label="Date of the matrix" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
     <div class="tools" id="x-order" role="group" aria-label="Order of the currencies" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="chip" data-o="std" aria-pressed="true">Standard order</button><button class="chip" data-o="str" aria-pressed="false">Strongest first</button></div>
     <div class="tw fxm"><table class="heat t" id="x-table"></table></div>
@@ -398,30 +398,43 @@ $("r-cards").innerHTML = [
 
 /* matrix */
 let xView = "verdict", xAsof = "", xOrder = "std";
-try { const v = localStorage.getItem("syz-fx-view"); if (["verdict", "momentum", "both"].includes(v)) xView = v; const o = localStorage.getItem("syz-fx-order"); if (["std", "str"].includes(o)) xOrder = o; } catch (e) {}
+try { const v = localStorage.getItem("syz-fx-view"); if (["verdict", "momentum", "both", "hedge"].includes(v)) xView = v; const o = localStorage.getItem("syz-fx-order"); if (["std", "str"].includes(o)) xOrder = o; } catch (e) {}
 const when = () => { const h = HIST.find(x => x.k === xAsof); return h ? `${h.label[0].toUpperCase()}${h.label.slice(1)} – data to ${h.date}` : `Today – data to ${D.asof}`; };
 const SUB = { verdict: "Each cell: the trend of the row currency against the column currency – ▲ Bullish (the row currency leads), ◆ Neutral, ▼ Bearish. Click a cell for the chart.",
   momentum: "Each cell: direction of the 200-day average of the row currency against the column currency. Click a cell for the chart.",
-  both: "Each cell – left: direction of the 200-day average; right: verdict, both for the row currency against the column currency. Click a cell for the chart." };
+  both: "Each cell – left: direction of the 200-day average; right: verdict, both for the row currency against the column currency. Click a cell for the chart.",
+  hedge: "Each cell: annualised carry of hedging an exposure in the row currency into the column currency with a 3-month forward – negative = cost (orange), positive = pick-up (blue). Read down a column: the cost for an investor whose base currency is that column. Avg: the row currency hedged into the other nine." };
+/* hedging: g[c] = 3-month forward ÷ spot, USD per unit of c (from the nine USD forwards); a into b = g[a] ÷ g[b] − 1 */
+const HG = k => (D.hedge || {})[k] || {};
+const hedgeOf = (a, b, k) => { const g = HG(k); return g[a] != null && g[b] != null ? g[a] / g[b] - 1 : null; };
+const hpa = v => v == null ? null : v * 4;
+const hFmt = v => v == null ? ND : (v >= 0 ? "+" : MINUS) + Math.abs(v * 100).toFixed(2) + "%";
+const hStyle = (v, mx) => { const a = Math.min(1, Math.abs(v) / mx), al = 0.18 + 0.82 * a;
+  return `background:${v < 0 ? `rgba(255,108,14,${al.toFixed(2)})` : `rgba(75,95,128,${al.toFixed(2)})`};color:${al < 0.55 ? "var(--ink)" : "#fff"}`; };
 function drawMatrix() {
   const k = xAsof, order = xOrder === "str" ? [...ranked(k), ...CUR.filter(c => !SC.includes(c))] : CUR;
   let nb = 0, nr = 0; X.forEach(r => { const st = k ? ((r.h || {})[k] || []) : [r.s, r.v]; if (fam(st[1]) !== "Neutral" && hasV(st[1])) nb++; if (st[0] && st[0] !== "flat") nr++; });
   const top = ranked(k)[0], sb = sscore(top, k);
-  $("x-title").textContent = xView === "momentum" ? `Momentum: ${nr} of ${X.length} pairs with a trending 200-day` : `${nb} of ${X.length} pairs in a defined trend – ${top} leads ${sb.b} of ${NS}`;
+  const hk = Object.keys(HG(k)).length > 1, hmx = Math.max(0.005, ...CUR.flatMap(a => CUR.map(b => Math.abs(hpa(hedgeOf(a, b, k)) || 0))));
+  $("x-title").textContent = xView === "hedge" ? (hk ? `Cost of a 3-month forward hedge, % a year – ${Object.keys(HG(k)).length} of ${CUR.length} currencies` : "Hedging cost – no forward points in this export")
+    : xView === "momentum" ? `Momentum: ${nr} of ${X.length} pairs with a trending 200-day` : `${nb} of ${X.length} pairs in a defined trend – ${top} leads ${sb.b} of ${NS}`;
   $("h-date").textContent = when(); $("x-sub").textContent = SUB[xView];
   document.querySelectorAll("#x-views .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === xView)));
   document.querySelectorAll("#x-asof .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === xAsof)));
   document.querySelectorAll("#x-order .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.o === xOrder)));
   const cell = (a, b) => {
     if (a === b) return `<td class="diag">${a}</td>`;
+    if (xView === "hedge") { const v = hpa(hedgeOf(a, b, k)), x = cellOf(a, b, k);
+      if (v == null) return `<td class="cell na" title="${esc(`${a} into ${b}: no forward points`)}">${ND}</td>`;
+      return `<td class="cell" ${x ? `data-t="${esc(x.r.t)}"` : ""} style="${hStyle(v, hmx)}" title="${esc(`Hedging a ${a} exposure into ${b} with a 3-month forward: ${hFmt(v)} a year (${hFmt(v / 4)} over 3 months)`)}">${hFmt(v)}</td>`; }
     const x = cellOf(a, b, k); if (!x) return `<td class="cell na">${ND}</td>`;
     const tip = `${a} vs ${b}: ${x.f === "na" ? "no reading" : x.f}, 200-day ${x.s || ND}` + (x.inv ? ` (read on ${x.r.b}/${x.r.q}, shown from the ${a} side)` : "");
     const sl = SLO[x.s], bk = !k && xView !== "both" ? (x.r.brk || []).map(z => (z.up !== x.inv) ? `<i class="bk bk-u" title="Breakout">BO</i>` : `<i class="bk bk-d" title="Breakdown">BD</i>`).join("") : "";
     if (xView === "both") return `<td class="cell split" data-t="${esc(x.r.t)}" title="${esc(tip)}"><div>${sl ? `<span class="f-${sl[2]}">${sl[0]}</span>` : `<span class="na">${ND}</span>`}${x.f !== "na" ? `<span class="f-${x.f}">${FG[x.f]}</span>` : `<span class="na">${ND}</span>`}</div></td>`;
     if (xView === "momentum") return sl ? `<td class="cell f-${sl[2]}" data-t="${esc(x.r.t)}" title="${esc(tip + btip(x))}">${sl[0]} ${sl[1]}${bk}</td>` : `<td class="cell na">${ND}</td>`;
     return x.f !== "na" ? `<td class="cell f-${x.f}" data-t="${esc(x.r.t)}" title="${esc(tip + btip(x))}">${FG[x.f]} ${x.f}${bk}</td>` : `<td class="cell na">${ND}</td>`; };
-  $("x-table").innerHTML = `<thead><tr><th>Row vs column</th>${order.map(c => `<th class="reg">${c}</th>`).join("")}<th class="reg lc">Leads</th></tr></thead><tbody>`
-    + order.map(a => { const s_ = score(a, k); return `<tr><td class="rh" data-t="${esc(a)} strength" title="${esc(D.curnames[a])}">${a}<small>${esc(D.curnames[a])}</small></td>${order.map(b => cell(a, b)).join("")}<td class="lc">${s_.b} / ${NS}</td></tr>`; }).join("") + "</tbody>";
+  $("x-table").innerHTML = `<thead><tr><th>Row vs column</th>${order.map(c => `<th class="reg">${c}</th>`).join("")}<th class="reg lc">${xView === "hedge" ? "Avg" : "Leads"}</th></tr></thead><tbody>`
+    + order.map(a => { const s_ = score(a, k); return `<tr><td class="rh" data-t="${esc(a)} strength" title="${esc(D.curnames[a])}">${a}<small>${esc(D.curnames[a])}</small></td>${order.map(b => cell(a, b)).join("")}<td class="lc">${xView === "hedge" ? (() => { const v = CUR.filter(b => b !== a).map(b => hpa(hedgeOf(a, b, k))).filter(z => z != null); return v.length ? hFmt(v.reduce((s, z) => s + z, 0) / v.length) : ND; })() : `${s_.b} / ${NS}`}</td></tr>`; }).join("") + "</tbody>";
   try { localStorage.setItem("syz-fx-view", xView); localStorage.setItem("syz-fx-order", xOrder); } catch (e) {}
 }
 $("x-asof").innerHTML = [["", "Today"], ...HIST.slice().reverse().map(h => [h.k, h.label])].map(([k, l]) => `<button class="chip" data-k="${k}" aria-pressed="${k === ""}">${l}</button>`).join("");
@@ -557,9 +570,10 @@ $("m-list").innerHTML = [
   ["Matrix", "Each pair is read once, on its market quote; the opposite cell is the same reading seen from the other currency. The rule is not symmetric when a series is inverted (Bullish needs intact support and the 50-day above the 200-day, Bearish a broken support), so reading the inverted series separately could give a Neutral against a Bullish on the same pair."],
   ["Currency strength", `For each currency, the equal-weight index of its value against the other nine (geometric mean of the nine crosses, rebased to 100 on ${D.si_start}), read with the same rules. Crosses led / trailed: the row of the matrix. The Hong Kong dollar is not covered: it is pegged to the US dollar.`],
   ["Breakouts and breakdowns", "A screen, not part of the verdict: first close above a resistance (below a support) within the last 20 trading days, a close since then at least 2% beyond it, the last close still beyond it. Levels: a 52-week closing high / low set at least 65 trading days earlier (base), or two or more swing highs / lows within 3%, at least 65 trading days apart. Each cross is screened once, on its market quote: a breakout of EUR/USD is a breakdown of USD against EUR. Also screened: the currency indices and the dollar indices. Thresholds set by Syz Research, not the result of a study."],
+  ["Hedging cost", "Annualised carry of a 3-month forward hedge: forward ÷ spot − 1, × 4, from Bloomberg 3-month forward points of the nine USD pairs on the same close as spot; a cross forward is the ratio of its two USD legs. Negative = the hedge costs, positive = it pays. Market information only – it never enters a verdict. Forward points change with rate expectations, so the figure is today's cost, not a forecast of the next roll."],
   ["Data", "Bloomberg BGN closing rates, daily. No relative trend on this page: every cross is itself a relative price."]]
   .map(([a, b]) => `<div class="mrow"><b>${a}</b><span>${b}</span></div>`).join("");
-$("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}.` + (D.missing.length ? ` No data: ${D.missing.join(", ")}.` : "");
+$("f-src").textContent = `Sources : Syz Research, Bloomberg. Data to ${D.asof}.` + (D.missing.length ? ` No data: ${D.missing.join(", ")}.` : "") + ((D.hedge_out || []).length ? ` Hedging cost not shown for ${D.hedge_out.join(", ")} (no 3-month forward points on a recent close).` : "");
 
 /* lightbox */
 let lbList = [], lbI = 0;
